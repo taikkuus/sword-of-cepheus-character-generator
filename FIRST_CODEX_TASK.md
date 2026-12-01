@@ -1,0 +1,9 @@
+# First Codex task — audit and establish foundation
+
+This repository is a fork of avorial/MG-traveller-character-generator. I want to convert it into a standalone guided fantasy lifepath generator using The Sword of Cepheus 2nd Edition, not simply reskin Traveller. Read AGENTS.md and docs/PROJECT_BRIEF.md first. Preserve the existing stack and general interaction design. Core rules take precedence over the condensed guide; optional rules and house rules must be explicit.
+
+Implement milestone 0 only. Inspect the checked-out commit and map the current API endpoints, models, term engine, rules loader, UI state handling, tests, exports and Docker startup. Identify reusable vs Traveller-specific components. Remove or disable the inherited Portainer deployment workflow without invoking it; ensure reference PDFs and extracted text cannot accidentally be committed. Preserve the MIT notice. Do not add copyrighted source files or assume the license covers all inherited content. Do not implement fantasy rule tables yet.
+
+Run available baseline tests and local startup checks where practical; report actual commands/results and preexisting failures. Create docs/UPSTREAM_AUDIT.md with a concrete file-by-file migration plan and docs/RULE_DECISIONS.md for open source discrepancies, including background zero skills, rank, event effects, skill caps and SOC allies/contacts. Propose the API/state model and deterministic dice test strategy for milestone 1. If the PDFs are unavailable, explicitly say so and use only the brief for architecture; do not fabricate rules or attempt to download paid sourcebooks.
+
+Make the minimal safe foundation changes on a feature branch, not upstream. Do not deploy. Summarize the diff, test results, blockers and recommended next task. Stop after milestone 0 for review.
