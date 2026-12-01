@@ -1,14 +1,17 @@
 """Local fantasy routes and atomic, versioned saves."""
+import errno
 import fcntl
 import os
+import stat
 import tempfile
 from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from random import SystemRandom
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import HTMLResponse
 from fastapi.templating import Jinja2Templates
 from pydantic import Field, StringConstraints
@@ -32,6 +35,15 @@ class Command(engine.Model):
     action_id: UuidText
     revision: Revision
     action: engine.Action
+
+
+class LibraryLookup(engine.Model):
+    ids: list[UuidText] = Field(max_length=100)
+
+
+class DeleteSave(engine.Model):
+    revision: Revision
+    confirm: bool
 
 
 class Receipt(engine.Model):
@@ -146,11 +158,50 @@ def write(root: Path, save: Save):
         Path(temporary).unlink(missing_ok=True)
 
 
-def read(root: Path, key: UUID) -> Save:
+def character_path(root: Path, key: UUID) -> Path:
+    path = root / f"{key}.json"
     try:
-        return migrate(Save.model_validate_json((root / f"{key}.json").read_bytes()))
+        mode = path.lstat().st_mode
     except FileNotFoundError as exc:
         raise HTTPException(404, "Character not found in this local save directory.") from exc
+    if not stat.S_ISREG(mode):
+        raise HTTPException(409, "This path does not identify a character save.")
+    return path
+
+
+def read(root: Path, key: UUID) -> Save:
+    try:
+        save = migrate(Save.model_validate_json(character_path(root, key).read_bytes()))
+    except FileNotFoundError as exc:
+        raise HTTPException(404, "Character not found in this local save directory.") from exc
+    except (ValueError, KeyError, TypeError) as exc:
+        raise HTTPException(409, "This file is not a readable character save.") from exc
+    if save.id != str(key):
+        raise HTTPException(409, "The saved character ID does not match its file.")
+    if save.state.data_version != save.data_version or (
+        save.state.career is not None and all(career.id != save.state.career for career in save.state.rules.careers)
+    ):
+        raise HTTPException(409, "The character save contains inconsistent rules data.")
+    return save
+
+
+@contextmanager
+def character_lock(root: Path, key: UUID):
+    # Reject unknown IDs before creating a lock. Callers read the save again
+    # under the lock in case a competing request deleted it.
+    path = character_path(root, key)
+    try:
+        fd = os.open(root / f"{key}.lock", os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    except OSError as exc:
+        if exc.errno not in (errno.ELOOP, errno.EISDIR):
+            raise
+        raise HTTPException(409, "This character save cannot be locked.") from exc
+    with os.fdopen(fd, "r+b") as lock:
+        if not stat.S_ISREG(os.fstat(lock.fileno()).st_mode):
+            raise HTTPException(409, "This character save cannot be locked.")
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield path
+    # Keep the lock inode available for requests that already opened it.
 
 
 def view(save: Save):
@@ -225,6 +276,24 @@ def import_save(document: dict, root: Annotated[Path, Depends(save_root)]):
     return view(save)
 
 
+@router.post("/api/soc2/characters/lookup")
+def lookup_characters(body: LibraryLookup, root: Annotated[Path, Depends(save_root)]):
+    characters = []
+    for key in dict.fromkeys(body.ids):
+        try:
+            save = read(root, UUID(key))
+        except HTTPException as exc:
+            characters.append({"id": key, "status": "missing" if exc.status_code == 404 else "unavailable"})
+            continue
+        state = save.state
+        status = {"done": "completed", "dead": "deceased"}.get(state.phase, "in_progress")
+        characters.append({
+            "id": key, "revision": save.revision, "name": state.name, "age": state.age,
+            "career": state.career_rules.name if state.career else None, "status": status,
+        })
+    return characters
+
+
 @router.get("/api/soc2/characters/{key}")
 def resume(key: UUID, root: Annotated[Path, Depends(save_root)]):
     return view(read(root, key))
@@ -235,13 +304,22 @@ def export(key: UUID, root: Annotated[Path, Depends(save_root)]) -> Save:
     return read(root, key)
 
 
+@router.delete("/api/soc2/characters/{key}", status_code=204)
+def delete_character(key: UUID, body: DeleteSave, root: Annotated[Path, Depends(save_root)]) -> Response:
+    if not body.confirm:
+        raise HTTPException(422, "Confirm permanent deletion before deleting the character.")
+    with character_lock(root, key) as path:
+        save = read(root, key)
+        if save.revision != body.revision:
+            raise HTTPException(409, "The character changed. Review the latest save before deleting it.")
+        path.unlink()
+    return Response(status_code=204)
+
+
 @router.post("/api/soc2/characters/{key}/actions")
 def action(key: UUID, body: Command, root: Annotated[Path, Depends(save_root)],
            die: Annotated[engine.Die, Depends(get_die)]):
-    if not (root / f"{key}.json").is_file():
-        raise HTTPException(404, "Character not found in this local save directory.")
-    with (root / f"{key}.lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    with character_lock(root, key):
         save = read(root, key)
         for index, receipt in enumerate(save.journal):
             if receipt.command.action_id == body.action_id:

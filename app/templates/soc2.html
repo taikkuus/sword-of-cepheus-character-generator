@@ -5,9 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Human Lifepath · Character Creator</title>
   <link rel="stylesheet" href="/static/css/style.css">
-  <link rel="stylesheet" href="/static/css/soc2.css?v=3">
+  <link rel="stylesheet" href="/static/css/soc2.css?v=4">
   <script id="soc2-catalog" type="application/json">{{ catalog | tojson }}</script>
-  <script src="/static/js/soc2.js?v=4" defer></script>
+  <script src="/static/js/soc2.js?v=5" defer></script>
+  <script src="/static/js/soc2-library.js" defer></script>
 </head>
 <body class="soc2">
   <header class="terminal-header">
@@ -17,6 +18,7 @@
   <nav class="save-controls" aria-label="Character saves">
     <button class="btn" id="new-character">New character</button>
     <label>Resume <select id="saved-character" aria-label="Resume"><option value="">Choose a saved character</option></select></label>
+    <button class="btn" id="manage-characters" type="button">Manage characters</button>
     <button class="btn" id="export-character" disabled>Export JSON</button>
     <label>Import JSON <input id="import-character" type="file" accept=".json,application/json"></label>
   </nav>
@@ -39,5 +41,35 @@
       <div id="history"></div>
     </aside>
   </main>
+  <dialog class="character-dialog" id="character-manager" aria-labelledby="character-manager-title">
+    <div class="manager-toolbar">
+      <h2 id="character-manager-title">Manage characters</h2>
+      <form method="dialog"><button type="submit" class="btn">Close</button></form>
+    </div>
+    <p>Remove from this browser leaves the server save intact. Permanent deletion erases the server save. Export a JSON backup first if you want to keep a copy.</p>
+    <div class="manager-toolbar">
+      <label>Search characters <input id="character-search" type="search" autofocus></label>
+      <label>Sort by name
+        <select id="character-sort" aria-label="Sort by name"><option value="asc">A–Z</option><option value="desc">Z–A</option></select>
+      </label>
+    </div>
+    <div class="manager-toolbar">
+      <button class="btn" id="remove-selected" type="button" disabled>Remove selected from browser</button>
+      <button class="btn delete-save" id="delete-selected" type="button" disabled>Permanently delete selected</button>
+      <button class="btn" id="clear-selected" type="button" disabled>Clear selection</button>
+    </div>
+    <p id="character-selection" aria-live="polite"></p>
+    <p id="character-manager-status" role="status"></p>
+    <ul id="character-list" class="character-list" aria-label="Saved characters"></ul>
+  </dialog>
+  <dialog class="character-dialog" id="confirm-deletion" aria-labelledby="confirm-deletion-title" aria-describedby="confirm-deletion-warning">
+    <h2 id="confirm-deletion-title">Permanently delete character saves?</h2>
+    <p id="confirm-deletion-warning">This erases the listed server saves and removes them from this browser. You can only restore a deleted save from a separate JSON backup.</p>
+    <ul id="confirm-deletion-list"></ul>
+    <form method="dialog">
+      <button class="btn" value="cancel" autofocus>Cancel</button>
+      <button class="btn delete-save" value="delete">Delete permanently</button>
+    </form>
+  </dialog>
 </body>
 </html>

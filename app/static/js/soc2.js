@@ -3,6 +3,7 @@
 const API = "/api/soc2";
 const ACTIVE = "soc2-v1-active";
 const LIBRARY = "soc2-v1-library";
+const CHARACTER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const STATS = ["STR", "DEX", "END", "INT", "EDU", "SOC"];
 const byId = id => document.getElementById(id);
 let character = null;
@@ -52,15 +53,49 @@ function element(tag, text, className) {
 }
 
 function library() {
-  try { return JSON.parse(localStorage.getItem(LIBRARY)) || {}; }
+  try {
+    const saved = JSON.parse(localStorage.getItem(LIBRARY)) || {};
+    return Object.fromEntries(Object.entries(saved).filter(([id, name]) =>
+      CHARACTER_ID.test(id) && typeof name === "string"));
+  }
   catch { return {}; }
 }
 
 function renderLibrary() {
   const select = byId("saved-character");
   select.replaceChildren(new Option("Choose a saved character", ""));
-  for (const [id, name] of Object.entries(library())) select.add(new Option(name, id));
+  const saves = Object.entries(library()).sort((a, b) => a[1].localeCompare(b[1]));
+  for (const [id, name] of saves) select.add(new Option(name, id));
   select.value = character?.id || "";
+}
+
+function rememberCharacter(data) {
+  const saves = library();
+  saves[data.id] = data.state.name + (data.state.phase === "dead" ? " (deceased)" : "");
+  localStorage.setItem(LIBRARY, JSON.stringify(saves));
+  renderLibrary();
+}
+
+function clearCharacter() {
+  character = retry = null;
+  drafts.clear();
+  assigned = [];
+  pickedStat = null;
+  swapFeedback = "";
+  renderLibrary();
+  render();
+}
+
+function forgetCharacters(ids, {deleted = false} = {}) {
+  const saves = library();
+  for (const id of ids) {
+    delete saves[id];
+    if (deleted) localStorage.removeItem(`soc2-spell-draft-${id}`);
+  }
+  localStorage.setItem(LIBRARY, JSON.stringify(saves));
+  if (ids.includes(localStorage.getItem(ACTIVE))) localStorage.removeItem(ACTIVE);
+  if (ids.includes(character?.id)) clearCharacter();
+  else renderLibrary();
 }
 
 function stageKey(game) {
@@ -88,11 +123,8 @@ function useCharacter(data) {
   }
   character = data;
   retry = null;
-  const saves = library();
-  saves[data.id] = data.state.name + (data.state.phase === "dead" ? " (deceased)" : "");
-  localStorage.setItem(LIBRARY, JSON.stringify(saves));
+  rememberCharacter(data);
   localStorage.setItem(ACTIVE, data.id);
-  renderLibrary();
   render(changedCharacter);
   if (previousStage !== stageKey(character)) {
     byId("phase-title").closest(".stage").scrollTop = 0;
@@ -101,9 +133,9 @@ function useCharacter(data) {
   notice.textContent = "Progress saved.";
 }
 
-async function api(path, payload) {
+async function api(path, payload, method = "POST") {
   const response = await fetch(API + path, payload === undefined ? {} : {
-    method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload),
+    method, headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload),
   });
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
@@ -111,16 +143,16 @@ async function api(path, payload) {
     error.status = response.status;
     throw error;
   }
-  return response.json();
+  if (response.status !== 204) return response.json();
 }
 
-async function perform(operation) {
+async function perform(operation, status = notice) {
   if (busy) return;
   busy = true;
   const buttons = [...document.querySelectorAll("button:not(:disabled), #saved-character, #import-character")];
   buttons.forEach(button => button.disabled = true);
   try { await operation(); }
-  catch (error) { notice.textContent = error.message; }
+  catch (error) { status.textContent = error.message; }
   finally {
     busy = false;
     buttons.forEach(button => button.disabled = false);
@@ -137,7 +169,7 @@ function actionId() {
 }
 
 function submit(action) {
-  if (busy) return;
+  if (busy || !character) return;
   const {id, revision} = character;
   const signature = JSON.stringify([id, revision, action]);
   if (retry?.signature !== signature) {
@@ -146,6 +178,7 @@ function submit(action) {
   return perform(async () => {
     try {
       const updated = await api(`/characters/${id}/actions`, retry.command);
+      if (!Object.hasOwn(library(), id) || character?.id !== id) return;
       drafts.delete(action.kind);
       if (["gold", "material", "package", "exchange"].includes(action.kind)) {
         drafts.delete("benefit-menu");
@@ -162,9 +195,11 @@ function submit(action) {
     }
     catch (error) {
       if (error.status === 409) {
-        useCharacter(await api(`/characters/${id}`));
-        notice.textContent = "This character changed in another request. Current progress loaded.";
+        if (await loadCharacter(id)) {
+          notice.textContent = "This character changed in another request. Current progress loaded.";
+        }
       } else {
+        if (error.status === 404) forgetCharacters([id], {deleted: true});
         throw error;
       }
     }
@@ -1225,20 +1260,37 @@ function exportName(name) {
 
 byId("new-character").addEventListener("click", () => {
   if (busy) return;
-  character = retry = null;
-  drafts.clear();
-  assigned = [];
-  pickedStat = null;
-  localStorage.removeItem(ACTIVE);
+  if (localStorage.getItem(ACTIVE) === character?.id) localStorage.removeItem(ACTIVE);
+  clearCharacter();
   notice.textContent = "Existing characters remain available under Resume.";
-  renderLibrary();
-  render();
   byId("phase-title").focus();
 });
 
-function resume(id) {
-  if (id) return perform(async () => useCharacter(await api(`/characters/${id}`)));
+async function loadCharacter(id) {
+  try {
+    const data = await api(`/characters/${id}`);
+    if (!Object.hasOwn(library(), id)) return false;
+    useCharacter(data);
+    return true;
+  } catch (error) {
+    if (error.status === 404) forgetCharacters([id], {deleted: true});
+    throw error;
+  }
 }
+
+function resume(id) {
+  if (id && Object.hasOwn(library(), id)) return perform(() => loadCharacter(id));
+}
+
+window.addEventListener("storage", event => {
+  if (event.key !== LIBRARY && event.key !== null) return;
+  if (character && !Object.hasOwn(library(), character.id)) {
+    clearCharacter();
+    notice.textContent = "The active character was removed from this browser’s list.";
+  } else {
+    renderLibrary();
+  }
+});
 
 byId("saved-character").addEventListener("change", event => resume(event.target.value));
 byId("import-character").addEventListener("change", event => {
@@ -1250,16 +1302,28 @@ byId("import-character").addEventListener("change", event => {
   });
 });
 
-byId("export-character").addEventListener("click", () => perform(async () => {
-  const data = await api(`/characters/${character.id}/export`);
+async function downloadCharacter(id) {
+  let data;
+  try {
+    data = await api(`/characters/${id}/export`);
+  } catch (error) {
+    if (error.status === 404) forgetCharacters([id], {deleted: true});
+    throw error;
+  }
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type: "application/json"}));
   const link = element("a");
   link.href = url;
   link.download = exportName(data.state.name);
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-}));
+}
+
+byId("export-character").addEventListener("click", () => {
+  if (character) perform(() => downloadCharacter(character.id));
+});
 
 renderLibrary();
 render();
-resume(localStorage.getItem(ACTIVE));
+const savedActive = localStorage.getItem(ACTIVE);
+if (savedActive && !Object.hasOwn(library(), savedActive)) localStorage.removeItem(ACTIVE);
+else resume(savedActive);

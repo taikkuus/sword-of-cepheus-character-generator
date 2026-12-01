@@ -164,3 +164,24 @@
   .soc2 .fantasy-panel { height: auto; overflow: visible; overscroll-behavior: auto; }
   .soc2 .layout { gap: .6rem; padding-bottom: .8rem; }
 }
+
+.soc2 .character-dialog {
+  margin: auto;
+  padding: clamp(.75rem, 3vw, 1.4rem);
+  width: min(45rem, calc(100% - 1.2rem));
+  max-height: calc(100dvh - 1.2rem);
+  color: var(--text);
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.soc2 .character-dialog::backdrop { background: rgb(0 0 0 / .65); }
+.soc2 .manager-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.soc2 .manager-toolbar h2 { flex: 1; margin: 0; }
+.soc2 .manager-toolbar + .manager-toolbar { margin-top: .65rem; }
+.soc2 .character-list { display: grid; gap: .5rem; list-style: none; padding: 0; }
+.soc2 .character-list li { margin: 0; }
+.soc2 .character-list details { margin-top: .5rem; }
+.soc2 .character-dialog .delete-save { border-color: var(--danger, #eb7777); }

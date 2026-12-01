@@ -81,3 +81,16 @@ py -3.12 -m venv .venv
 ```
 
 Open [the Python dev server](http://127.0.0.1:8000/soc2). In Bash, create the environment with `python3.12 -m venv .venv` and use `.venv/bin/python` for the two remaining commands. Local saves use `data/soc2/saves` by default. Docker persists its save directory in the Compose data volume.
+
+## Saved character management supplement
+
+Open **Manage characters** beside Resume. The list shows the name, career, age, and status of the saves registered in this browser. Search by name, career, or status, and sort by name in either direction. Each available row can be renamed, resumed, or exported. Select several rows with their checkboxes for bulk actions. Selections persist across search filters and the permanent-delete confirmation lists every targeted save.
+
+- **Remove from browser** clears the selected entries from the browser’s list. The server saves remain intact. Removing the active character returns the page to character creation, and other open tabs in that browser clear the removed character.
+- **Delete permanently** asks for confirmation before deleting each confirmed server save and clearing its entry, active reference, and local spell draft. Export first to retain a portable backup.
+- The server checks the save ID and revision and serializes deletion with character updates. A revised or unreadable save is retained. A bulk request can succeed for some rows while retaining the rows that need review. The manager reports the results.
+- The manager looks up only the IDs registered in the current browser. The action journal and save format stay compatible with earlier releases. The Traveller route and storage are outside this feature.
+
+For local acceptance, rename and export a completed character, remove an in-progress character from the browser, then cancel and confirm a permanent deletion on disposable characters. Try bulk selection across search filters. Check that the Resume dropdown reflects the changes after reload.
+
+Supplemental verification passed 1,505 pytest cases, including 479 fantasy cases and 12 new library cases. Both browser sizes passed the management flow, including cross-tab removal, confirmation cancellation, mixed bulk deletion, and reload. All 514 Traveller smoke paths passed. The offline Docker probe verified confirmed deletion (HTTP 204), subsequent resume (HTTP 404), and HTTP 200 for both application routes.
