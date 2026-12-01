@@ -39,7 +39,7 @@ class TargetEffect(Model):
 
 
 class SimpleEffect(Model):
-    op: Literal["injury", "lose_benefits", "betray", "lose_ally", "retire", "allies", "crisis", "aging_roll", "wager", "worst_injury", "random_item", "familiar", "land", "spell_item"]
+    op: Literal["injury", "lose_benefits", "betray", "lose_ally", "retire", "allies", "crisis", "aging_roll", "wager", "worst_injury", "random_item", "familiar", "land", "spell_item", "spirit_spell"]
 
 
 class CheckEffect(Model):
@@ -150,6 +150,7 @@ def standard_rules():
             for key in ("spells", "familiars", "potions"):
                 if key in extra:
                     definition[key] = extra[key]
+    definition["careers"].sort(key=lambda career: int(definition["pages"][career["event_table"]]))
     return Rules.model_validate_json(json.dumps(definition))
 
 
@@ -245,7 +246,7 @@ class State(Model):
     injury_candidates: list[int] = Field(default_factory=list)
     spell_rewards: int = 0
     known_spells: list[str] = Field(default_factory=list)
-    thematic_spells: list[str] = Field(default_factory=list)
+    thematic_spells: int = 0
     gold: int = 0
     assets: list[Asset] = Field(default_factory=list)
     traits: list[str] = Field(default_factory=list)
@@ -554,10 +555,14 @@ def resolve_effects(state: State, die: Die, *, trigger_roll=False):
         elif op == "random_item":
             tens, _ = roll(state, die, "Potion tens", count=1)
             units, _ = roll(state, die, "Potion units", count=1)
-            asset(state, "Potion: " + state.rules.potions[(tens - 1)*6 + units - 1])
-        elif op == "spell_item":
+            asset(state, "Potion: " + state.rules.potions[((tens - 1) // 2) * 6 + units - 1])
+        elif op in {"spell_item", "spirit_spell"}:
             state.spell_rewards += 1
-            entry(state, "Gained one additional known spell; select it when finalizing.")
+            if op == "spirit_spell":
+                state.thematic_spells += 1
+                entry(state, "Gained one spell related to your spirit animal; confirm its theme with the referee when selecting spells.")
+            else:
+                entry(state, "Gained one additional known spell; select it when finalizing.")
         elif op == "land":
             material_reward(state, "Holding" if state.career == "noble" else "Freehold")
         elif op == "referee":

@@ -1,0 +1,1745 @@
+{
+  "careers": [
+    {
+      "id": "priest",
+      "name": "Priest",
+      "event_table": "Priest",
+      "martial": false,
+      "description": "Serve a faith as a priest, cleric, or spiritual leader.",
+      "special": "Dark Arts may grant Sorcery, and Sorcery is available through Advanced Education.",
+      "prerequisites": {},
+      "service": [
+        "Religion",
+        "Liaison",
+        "Leadership",
+        "Govern",
+        "Streetwise",
+        "Steward"
+      ],
+      "specialist": [
+        "Religion",
+        "Survival",
+        "Craft",
+        "Alchemy",
+        "Animals",
+        "Riding"
+      ],
+      "advanced": [
+        "Leadership",
+        "Deception",
+        "Natural Philosophy",
+        "Healing",
+        "Insight",
+        "Sorcery"
+      ],
+      "gold": [
+        10,
+        10,
+        20,
+        50,
+        50,
+        100
+      ],
+      "materials": [
+        "Holy Symbol",
+        "+1 INT",
+        "Mount",
+        "+1 SOC",
+        "Magic Item",
+        "Holding"
+      ],
+      "package_items": [
+        "Simple holy symbol",
+        "Lantern",
+        "Common oil",
+        "Flint and steel",
+        "Staff"
+      ],
+      "package_gold": 1,
+      "package_silver": 0,
+      "package_copper": 0
+    },
+    {
+      "id": "scholar",
+      "name": "Scholar",
+      "event_table": "Scholar",
+      "martial": false,
+      "description": "Study and work as an academic, physician, advocate, or related professional.",
+      "special": "Danger compares two injury Effects. Cheating can grant modifiers to two separate benefit rolls. The Magic event can grant Sorcery.",
+      "prerequisites": {
+        "EDU": 8
+      },
+      "service": [
+        "Govern",
+        "Craft",
+        "Healing",
+        "Liaison",
+        "Insight",
+        "Natural Philosophy"
+      ],
+      "specialist": [
+        "Alchemy",
+        "Govern",
+        "Healing",
+        "Natural Philosophy",
+        "Healing",
+        "Carousing"
+      ],
+      "advanced": [
+        "Religion",
+        "Alchemy",
+        "Artifice",
+        "Battle",
+        "Jack o’ Trades",
+        "Natural Philosophy"
+      ],
+      "gold": [
+        10,
+        50,
+        50,
+        100,
+        100,
+        200
+      ],
+      "materials": [
+        "+2 EDU",
+        "Ally",
+        "Instrument",
+        "Holding",
+        "+1 SOC",
+        "Magic Item"
+      ],
+      "package_items": [
+        "7 days of standard rations",
+        "Lantern",
+        "Common oil",
+        "Flint and steel",
+        "Healer’s kit",
+        "2 bottles of black ink",
+        "Dagger"
+      ],
+      "package_gold": 3,
+      "package_silver": 0,
+      "package_copper": 0
+    },
+    {
+      "id": "shaman",
+      "name": "Shaman",
+      "event_table": "Shaman",
+      "martial": false,
+      "description": "Serve a tribal community as a healer, spiritual guide, or leader away from settled lands.",
+      "special": "Spirit Animal can grant a spell suited to the animal. Spirit Guide offers either a spell or a campaign-appropriate magic item.",
+      "prerequisites": {
+        "END": 8
+      },
+      "service": [
+        "Religion",
+        "Sorcery",
+        "Survival",
+        "Alchemy",
+        "Healing",
+        "Animals"
+      ],
+      "specialist": [
+        "Archery",
+        "Deception",
+        "Scout",
+        "Riding",
+        "Liaison",
+        "Leadership"
+      ],
+      "advanced": [
+        "Healing",
+        "Craft",
+        "Alchemy",
+        "Artifice",
+        "Jack o’ Trades",
+        "Melee"
+      ],
+      "gold": [
+        10,
+        10,
+        20,
+        20,
+        50,
+        100
+      ],
+      "materials": [
+        "Weapon",
+        "Spell",
+        "Spell",
+        "Mount",
+        "Magic Item",
+        "Hound"
+      ],
+      "package_items": [
+        "Fur armor",
+        "Staff",
+        "Simple holy symbol",
+        "Bedroll",
+        "Backpack"
+      ],
+      "package_gold": 0,
+      "package_silver": 0,
+      "package_copper": 0
+    },
+    {
+      "id": "sorcerer",
+      "name": "Sorcerer",
+      "event_table": "Sorcerer",
+      "martial": false,
+      "description": "Pursue forbidden knowledge, magical experiments, and the practice of sorcery.",
+      "special": "Each final Sorcery level grants two starting spells. Spell benefits add known spells. A duplicate Familiar benefit grants a magic item.",
+      "prerequisites": {
+        "INT": 8
+      },
+      "service": [
+        "Natural Philosophy",
+        "Alchemy",
+        "Deception",
+        "Insight",
+        "Artifice",
+        "Sorcery"
+      ],
+      "specialist": [
+        "Religion",
+        "Streetwise",
+        "Craft",
+        "Healing",
+        "Liaison",
+        "Sneak"
+      ],
+      "advanced": [
+        "Alchemy",
+        "Religion",
+        "Leadership",
+        "Jack o’ Trades",
+        "Healing",
+        "Natural Philosophy"
+      ],
+      "gold": [
+        20,
+        50,
+        50,
+        100,
+        200,
+        300
+      ],
+      "materials": [
+        "+1 EDU",
+        "Spell",
+        "Familiar",
+        "Spell",
+        "Spell",
+        "Magic Item"
+      ],
+      "package_items": [
+        "Dagger",
+        "Spell codex",
+        "Common oil",
+        "Flask of acid",
+        "Steel mirror"
+      ],
+      "package_gold": 10,
+      "package_silver": 0,
+      "package_copper": 0
+    }
+  ],
+  "tables": {
+    "Priest": {
+      "2": {
+        "title": "Injured",
+        "description": "An injury from this term leaves you to determine its lasting effects.",
+        "effects": [
+          {
+            "op": "injury"
+          }
+        ]
+      },
+      "3": {
+        "title": "Dark Arts",
+        "description": "You are drawn to the darker side of your religion.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "INT",
+            "target": 8,
+            "passed": [
+              {
+                "op": "choice",
+                "prompt": "Choose what you gain.",
+                "options": {
+                  "Sorcery": [
+                    {
+                      "op": "skill",
+                      "key": "Sorcery"
+                    }
+                  ],
+                  "Religion": [
+                    {
+                      "op": "skill",
+                      "key": "Religion"
+                    }
+                  ],
+                  "Natural Philosophy": [
+                    {
+                      "op": "skill",
+                      "key": "Natural Philosophy"
+                    }
+                  ]
+                }
+              }
+            ],
+            "failed": [
+              {
+                "op": "injury"
+              }
+            ]
+          }
+        ]
+      },
+      "4": {
+        "title": "Holy War",
+        "description": "Your faith attacks or comes under attack from another religion or sect.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose which check to make.",
+            "options": {
+              "Melee": [
+                {
+                  "op": "check",
+                  "key": "Melee",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "skill",
+                      "key": "Melee"
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    },
+                    {
+                      "op": "skill",
+                      "key": "Melee"
+                    }
+                  ]
+                }
+              ],
+              "Athletics": [
+                {
+                  "op": "check",
+                  "key": "Athletics",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "skill",
+                      "key": "Athletics"
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    },
+                    {
+                      "op": "skill",
+                      "key": "Athletics"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "5": {
+        "title": "Conversion",
+        "description": "You lose faith in your god and change religions, forfeiting this term’s benefit.",
+        "effects": [
+          {
+            "op": "benefit",
+            "amount": -1
+          }
+        ]
+      },
+      "6": {
+        "title": "Pilgrimage",
+        "description": "You journey to a holy site.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "EDU",
+            "target": 8,
+            "passed": [
+              {
+                "op": "choice",
+                "prompt": "Choose what you gain.",
+                "options": {
+                  "Survival": [
+                    {
+                      "op": "skill",
+                      "key": "Survival"
+                    }
+                  ],
+                  "Streetwise": [
+                    {
+                      "op": "skill",
+                      "key": "Streetwise"
+                    }
+                  ],
+                  "Steward": [
+                    {
+                      "op": "skill",
+                      "key": "Steward"
+                    }
+                  ]
+                }
+              }
+            ],
+            "failed": []
+          }
+        ]
+      },
+      "7": {
+        "title": "Life event",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Where did this happen?",
+            "options": {
+              "Hinterlands": [
+                {
+                  "op": "table",
+                  "key": "Hinterlands"
+                }
+              ],
+              "Village": [
+                {
+                  "op": "table",
+                  "key": "Village"
+                }
+              ],
+              "City": [
+                {
+                  "op": "table",
+                  "key": "City"
+                }
+              ]
+            }
+          }
+        ],
+        "description": "An event outside your usual duties affects your life. Roll on the table appropriate to your homeland or current location."
+      },
+      "8": {
+        "title": "Secret Knowledge",
+        "description": "You learn information that could disgrace a superior.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Disclose the secret or keep it?",
+            "options": {
+              "Disclose it": [
+                {
+                  "op": "benefit",
+                  "amount": 1
+                },
+                {
+                  "op": "asset",
+                  "key": "Enemy",
+                  "amount": 1
+                }
+              ],
+              "Keep it secret": [
+                {
+                  "op": "asset",
+                  "key": "Ally",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "9": {
+        "title": "Purge",
+        "description": "You spend time expelling heretics from your sect.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose what you gain.",
+            "options": {
+              "Insight": [
+                {
+                  "op": "skill",
+                  "key": "Insight"
+                }
+              ],
+              "Sneak": [
+                {
+                  "op": "skill",
+                  "key": "Sneak"
+                }
+              ],
+              "Scout": [
+                {
+                  "op": "skill",
+                  "key": "Scout"
+                }
+              ]
+            }
+          },
+          {
+            "op": "asset",
+            "key": "Enemy",
+            "amount": 1
+          }
+        ]
+      },
+      "10": {
+        "title": "Recruiting",
+        "description": "You try to convert people to your faith.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose what you gain.",
+            "options": {
+              "Carousing": [
+                {
+                  "op": "skill",
+                  "key": "Carousing"
+                }
+              ],
+              "Healing": [
+                {
+                  "op": "skill",
+                  "key": "Healing"
+                }
+              ],
+              "Streetwise": [
+                {
+                  "op": "skill",
+                  "key": "Streetwise"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "11": {
+        "title": "Miracle",
+        "description": "You witness a miracle performed by your god.",
+        "effects": [
+          {
+            "op": "stat",
+            "key": "SOC",
+            "amount": 1
+          },
+          {
+            "op": "asset",
+            "key": "Holy Symbol",
+            "amount": 1
+          }
+        ]
+      },
+      "12": {
+        "title": "Divine Blessing",
+        "description": "You meet or speak with your god directly.",
+        "effects": [
+          {
+            "op": "skill",
+            "key": "Religion"
+          }
+        ]
+      }
+    },
+    "Scholar": {
+      "2": {
+        "title": "Injured",
+        "description": "An injury from this term leaves you to determine its lasting effects.",
+        "effects": [
+          {
+            "op": "injury"
+          }
+        ]
+      },
+      "3": {
+        "title": "Attacked",
+        "description": "A wild animal attacks while you are conducting field research.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "DEX",
+            "target": 8,
+            "passed": [],
+            "failed": [
+              {
+                "op": "injury"
+              }
+            ]
+          }
+        ]
+      },
+      "4": {
+        "title": "Valuable",
+        "description": "You discover something that may be valuable.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "INT",
+            "target": 8,
+            "passed": [
+              {
+                "op": "benefit",
+                "amount": 1
+              }
+            ],
+            "failed": []
+          }
+        ]
+      },
+      "5": {
+        "title": "Danger",
+        "description": "You work on a dangerous project that may pay off. Failure calls for two injury checks and only the lower Effect is applied.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose which check to make.",
+            "options": {
+              "DEX": [
+                {
+                  "op": "check",
+                  "key": "DEX",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "choice",
+                      "prompt": "Choose what you gain.",
+                      "options": {
+                        "Insight": [
+                          {
+                            "op": "skill",
+                            "key": "Insight"
+                          }
+                        ],
+                        "Natural Philosophy": [
+                          {
+                            "op": "skill",
+                            "key": "Natural Philosophy"
+                          }
+                        ],
+                        "Healing": [
+                          {
+                            "op": "skill",
+                            "key": "Healing"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "op": "benefit",
+                      "amount": 1
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "worst_injury"
+                    }
+                  ]
+                }
+              ],
+              "Insight": [
+                {
+                  "op": "check",
+                  "key": "Insight",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "choice",
+                      "prompt": "Choose what you gain.",
+                      "options": {
+                        "Insight": [
+                          {
+                            "op": "skill",
+                            "key": "Insight"
+                          }
+                        ],
+                        "Natural Philosophy": [
+                          {
+                            "op": "skill",
+                            "key": "Natural Philosophy"
+                          }
+                        ],
+                        "Healing": [
+                          {
+                            "op": "skill",
+                            "key": "Healing"
+                          }
+                        ]
+                      }
+                    },
+                    {
+                      "op": "benefit",
+                      "amount": 1
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "worst_injury"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "6": {
+        "title": "Criminal",
+        "description": "A criminal organization wants you to carry out illegal dissections or forbidden research.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Accept the commission?",
+            "options": {
+              "Accept": [
+                {
+                  "op": "choice",
+                  "prompt": "Choose which check to make.",
+                  "options": {
+                    "Insight": [
+                      {
+                        "op": "check",
+                        "key": "Insight",
+                        "target": 8,
+                        "passed": [
+                          {
+                            "op": "skill",
+                            "key": "Insight"
+                          },
+                          {
+                            "op": "gold",
+                            "amount": 10
+                          }
+                        ],
+                        "failed": [
+                          {
+                            "op": "benefit",
+                            "amount": -1
+                          },
+                          {
+                            "op": "asset",
+                            "key": "Enemy",
+                            "amount": 1
+                          }
+                        ]
+                      }
+                    ],
+                    "Healing": [
+                      {
+                        "op": "check",
+                        "key": "Healing",
+                        "target": 8,
+                        "passed": [
+                          {
+                            "op": "skill",
+                            "key": "Healing"
+                          },
+                          {
+                            "op": "gold",
+                            "amount": 10
+                          }
+                        ],
+                        "failed": [
+                          {
+                            "op": "benefit",
+                            "amount": -1
+                          },
+                          {
+                            "op": "asset",
+                            "key": "Enemy",
+                            "amount": 1
+                          }
+                        ]
+                      }
+                    ],
+                    "Natural Philosophy": [
+                      {
+                        "op": "check",
+                        "key": "Natural Philosophy",
+                        "target": 8,
+                        "passed": [
+                          {
+                            "op": "skill",
+                            "key": "Natural Philosophy"
+                          },
+                          {
+                            "op": "gold",
+                            "amount": 10
+                          }
+                        ],
+                        "failed": [
+                          {
+                            "op": "benefit",
+                            "amount": -1
+                          },
+                          {
+                            "op": "asset",
+                            "key": "Enemy",
+                            "amount": 1
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ],
+              "Decline": [
+                {
+                  "op": "asset",
+                  "key": "Enemy",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "7": {
+        "title": "Life event",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Where did this happen?",
+            "options": {
+              "Hinterlands": [
+                {
+                  "op": "table",
+                  "key": "Hinterlands"
+                }
+              ],
+              "Village": [
+                {
+                  "op": "table",
+                  "key": "Village"
+                }
+              ],
+              "City": [
+                {
+                  "op": "table",
+                  "key": "City"
+                }
+              ]
+            }
+          }
+        ],
+        "description": "An event outside your usual duties affects your life. Roll on the table appropriate to your homeland or current location."
+      },
+      "8": {
+        "title": "Famous",
+        "description": "Your intellect brings public recognition.",
+        "effects": [
+          {
+            "op": "stat",
+            "key": "SOC",
+            "amount": 1
+          }
+        ]
+      },
+      "9": {
+        "title": "Cheating",
+        "description": "You have an opportunity to advance by cheating.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Cheat or refuse?",
+            "options": {
+              "Cheat": [
+                {
+                  "op": "choice",
+                  "prompt": "Choose which check to make.",
+                  "options": {
+                    "Deception": [
+                      {
+                        "op": "check",
+                        "key": "Deception",
+                        "target": 8,
+                        "passed": [
+                          {
+                            "op": "benefit_bonus",
+                            "amount": 2
+                          },
+                          {
+                            "op": "asset",
+                            "key": "Enemy",
+                            "amount": 1
+                          }
+                        ],
+                        "failed": [
+                          {
+                            "op": "benefit",
+                            "amount": -1
+                          },
+                          {
+                            "op": "asset",
+                            "key": "Enemy",
+                            "amount": 1
+                          }
+                        ]
+                      }
+                    ],
+                    "Govern": [
+                      {
+                        "op": "check",
+                        "key": "Govern",
+                        "target": 8,
+                        "passed": [
+                          {
+                            "op": "benefit_bonus",
+                            "amount": 2
+                          },
+                          {
+                            "op": "asset",
+                            "key": "Enemy",
+                            "amount": 1
+                          }
+                        ],
+                        "failed": [
+                          {
+                            "op": "benefit",
+                            "amount": -1
+                          },
+                          {
+                            "op": "asset",
+                            "key": "Enemy",
+                            "amount": 1
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ],
+              "Refuse": []
+            }
+          }
+        ]
+      },
+      "10": {
+        "title": "Nobles",
+        "description": "You work for a noble patron.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose what you gain.",
+            "options": {
+              "Increase SOC": [
+                {
+                  "op": "stat",
+                  "key": "SOC",
+                  "amount": 1
+                }
+              ],
+              "Noble Ally": [
+                {
+                  "op": "asset",
+                  "key": "Noble ally",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "11": {
+        "title": "Magic",
+        "description": "You research magic or the gods.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose what you gain.",
+            "options": {
+              "Alchemy": [
+                {
+                  "op": "skill",
+                  "key": "Alchemy"
+                }
+              ],
+              "Artifice": [
+                {
+                  "op": "skill",
+                  "key": "Artifice"
+                }
+              ],
+              "Religion": [
+                {
+                  "op": "skill",
+                  "key": "Religion"
+                }
+              ],
+              "Sorcery": [
+                {
+                  "op": "skill",
+                  "key": "Sorcery"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "12": {
+        "title": "Reward",
+        "description": "Hard work and dedication to research bring recognition.",
+        "effects": [
+          {
+            "op": "stat",
+            "key": "SOC",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    "Shaman": {
+      "2": {
+        "title": "Injured",
+        "description": "An injury from this term leaves you to determine its lasting effects.",
+        "effects": [
+          {
+            "op": "injury"
+          }
+        ]
+      },
+      "3": {
+        "title": "Pilgrimage",
+        "description": "A vision sends you on a quest.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "END",
+            "target": 8,
+            "passed": [
+              {
+                "op": "skill",
+                "key": "Survival"
+              }
+            ],
+            "failed": [
+              {
+                "op": "injury"
+              }
+            ]
+          }
+        ]
+      },
+      "4": {
+        "title": "Conversion",
+        "description": "Missionaries from another faith approach your tribe.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose which check to make.",
+            "options": {
+              "Leadership": [
+                {
+                  "op": "check",
+                  "key": "Leadership",
+                  "target": 8,
+                  "passed": [],
+                  "failed": [
+                    {
+                      "op": "benefit",
+                      "amount": -1
+                    }
+                  ]
+                }
+              ],
+              "Religion": [
+                {
+                  "op": "check",
+                  "key": "Religion",
+                  "target": 8,
+                  "passed": [],
+                  "failed": [
+                    {
+                      "op": "benefit",
+                      "amount": -1
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "5": {
+        "title": "Demons",
+        "description": "You confront demons encountered in your visions.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose which check to make.",
+            "options": {
+              "Religion": [
+                {
+                  "op": "check",
+                  "key": "Religion",
+                  "target": 8,
+                  "passed": [],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ],
+              "Sorcery": [
+                {
+                  "op": "check",
+                  "key": "Sorcery",
+                  "target": 8,
+                  "passed": [],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "6": {
+        "title": "Spirit Animal",
+        "description": "You seek a spirit animal. Success grants a spell related to that animal; failure costs one benefit.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose which check to make.",
+            "options": {
+              "Religion": [
+                {
+                  "op": "check",
+                  "key": "Religion",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "spirit_spell"
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "benefit",
+                      "amount": -1
+                    }
+                  ]
+                }
+              ],
+              "Sorcery": [
+                {
+                  "op": "check",
+                  "key": "Sorcery",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "spirit_spell"
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "benefit",
+                      "amount": -1
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "7": {
+        "title": "Life event",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Where did this happen?",
+            "options": {
+              "Hinterlands": [
+                {
+                  "op": "table",
+                  "key": "Hinterlands"
+                }
+              ],
+              "Village": [
+                {
+                  "op": "table",
+                  "key": "Village"
+                }
+              ],
+              "City": [
+                {
+                  "op": "table",
+                  "key": "City"
+                }
+              ]
+            }
+          }
+        ],
+        "description": "An event outside your usual duties affects your life. Roll on the table appropriate to your homeland or current location."
+      },
+      "8": {
+        "title": "Nature",
+        "description": "You study the natural world and ways to help your tribe.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose what you gain.",
+            "options": {
+              "Animals": [
+                {
+                  "op": "skill",
+                  "key": "Animals"
+                }
+              ],
+              "Healing": [
+                {
+                  "op": "skill",
+                  "key": "Healing"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "9": {
+        "title": "Attacked",
+        "description": "Your tribe is attacked and you help defend it.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose which check to make.",
+            "options": {
+              "Melee": [
+                {
+                  "op": "check",
+                  "key": "Melee",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "skill",
+                      "key": "Melee"
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ],
+              "Archery": [
+                {
+                  "op": "check",
+                  "key": "Archery",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "skill",
+                      "key": "Archery"
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "10": {
+        "title": "Counselor",
+        "description": "A powerful member of your clan or tribe seeks your advice.",
+        "effects": [
+          {
+            "op": "asset",
+            "key": "Ally",
+            "amount": 1
+          }
+        ]
+      },
+      "11": {
+        "title": "Spirit Guide",
+        "description": "A spirit guide opens a new area of understanding.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose the gift.",
+            "options": {
+              "Spell": [
+                {
+                  "op": "spell_item"
+                }
+              ],
+              "Magic Item": [
+                {
+                  "op": "material",
+                  "key": "Magic Item"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "12": {
+        "title": "Spirit Walker",
+        "description": "Your command of magic earns recognition.",
+        "effects": [
+          {
+            "op": "stat",
+            "key": "SOC",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    "Sorcerer": {
+      "2": {
+        "title": "Injured",
+        "description": "An injury from this term leaves you to determine its lasting effects.",
+        "effects": [
+          {
+            "op": "injury"
+          }
+        ]
+      },
+      "3": {
+        "title": "Daemons",
+        "description": "You encounter a daemon while working with magic.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "How do you face it?",
+            "options": {
+              "Sorcery": [
+                {
+                  "op": "check",
+                  "key": "Sorcery",
+                  "target": 8,
+                  "passed": [],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ],
+              "Melee": [
+                {
+                  "op": "check",
+                  "key": "Melee",
+                  "target": 10,
+                  "passed": [],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "4": {
+        "title": "Adventure",
+        "description": "You join a band of vagabonds on an adventure.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose which check to make.",
+            "options": {
+              "END": [
+                {
+                  "op": "check",
+                  "key": "END",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "choice",
+                      "prompt": "Choose what you gain.",
+                      "options": {
+                        "Animals": [
+                          {
+                            "op": "skill",
+                            "key": "Animals"
+                          }
+                        ],
+                        "Survival": [
+                          {
+                            "op": "skill",
+                            "key": "Survival"
+                          }
+                        ],
+                        "Riding": [
+                          {
+                            "op": "skill",
+                            "key": "Riding"
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ],
+              "Sorcery": [
+                {
+                  "op": "check",
+                  "key": "Sorcery",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "choice",
+                      "prompt": "Choose what you gain.",
+                      "options": {
+                        "Animals": [
+                          {
+                            "op": "skill",
+                            "key": "Animals"
+                          }
+                        ],
+                        "Survival": [
+                          {
+                            "op": "skill",
+                            "key": "Survival"
+                          }
+                        ],
+                        "Riding": [
+                          {
+                            "op": "skill",
+                            "key": "Riding"
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "op": "benefit",
+            "amount": 1
+          }
+        ]
+      },
+      "5": {
+        "title": "Nobility",
+        "description": "A noble commissions you to perform a magical ritual.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "Sorcery",
+            "target": 8,
+            "passed": [
+              {
+                "op": "asset",
+                "key": "Noble ally",
+                "amount": 1
+              }
+            ],
+            "failed": [
+              {
+                "op": "asset",
+                "key": "Noble enemy",
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      },
+      "6": {
+        "title": "Religion",
+        "description": "You encounter a miracle during your magical studies.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "EDU",
+            "target": 8,
+            "passed": [
+              {
+                "op": "skill",
+                "key": "Religion"
+              }
+            ],
+            "failed": [
+              {
+                "op": "benefit",
+                "amount": -1
+              }
+            ]
+          }
+        ]
+      },
+      "7": {
+        "title": "Life event",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Where did this happen?",
+            "options": {
+              "Hinterlands": [
+                {
+                  "op": "table",
+                  "key": "Hinterlands"
+                }
+              ],
+              "Village": [
+                {
+                  "op": "table",
+                  "key": "Village"
+                }
+              ],
+              "City": [
+                {
+                  "op": "table",
+                  "key": "City"
+                }
+              ]
+            }
+          }
+        ],
+        "description": "An event outside your usual duties affects your life. Roll on the table appropriate to your homeland or current location."
+      },
+      "8": {
+        "title": "Travel",
+        "description": "Searching for rare magical ingredients takes you far from home.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose what you gain.",
+            "options": {
+              "Animals": [
+                {
+                  "op": "skill",
+                  "key": "Animals"
+                }
+              ],
+              "Riding": [
+                {
+                  "op": "skill",
+                  "key": "Riding"
+                }
+              ],
+              "Survival": [
+                {
+                  "op": "skill",
+                  "key": "Survival"
+                }
+              ],
+              "Language": [
+                {
+                  "op": "asset",
+                  "key": "Language",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "9": {
+        "title": "Hard Work",
+        "description": "Even a sorcerer sometimes has to work for a living.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose what you gain.",
+            "options": {
+              "Craft": [
+                {
+                  "op": "skill",
+                  "key": "Craft"
+                }
+              ],
+              "Healing": [
+                {
+                  "op": "skill",
+                  "key": "Healing"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "10": {
+        "title": "Relic",
+        "description": "You create, discover, or steal an enchanted object. Determine the item randomly.",
+        "effects": [
+          {
+            "op": "random_item"
+          }
+        ]
+      },
+      "11": {
+        "title": "Study",
+        "description": "Your research expands your theoretical knowledge.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose what your research taught you.",
+            "options": {
+              "Increase EDU by 2": [
+                {
+                  "op": "stat",
+                  "key": "EDU",
+                  "amount": 2
+                }
+              ],
+              "Natural Philosophy": [
+                {
+                  "op": "skill",
+                  "key": "Natural Philosophy"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "12": {
+        "title": "Fame",
+        "description": "Your magical abilities become widely known.",
+        "effects": [
+          {
+            "op": "stat",
+            "key": "SOC",
+            "amount": 1
+          }
+        ]
+      }
+    }
+  },
+  "pages": {
+    "Priest": "41",
+    "Scholar": "44",
+    "Shaman": "45",
+    "Sorcerer": "47",
+    "spells": "177, 193–231, 376–377",
+    "familiars": "52–53",
+    "potions": "285–287"
+  },
+  "spells": [
+    "Animate Dead",
+    "Battle Zeal",
+    "Blood Boil",
+    "Call the Pride of the Savannah",
+    "Capsizing Wave",
+    "Carve the Land",
+    "Celerity",
+    "Cloud of Death",
+    "Command the Weather",
+    "Commune with Plants",
+    "Creeping Doom",
+    "Crushing Quest",
+    "Curse of the Toad",
+    "Cursed Banquet",
+    "Death Cage",
+    "Enthrall",
+    "Exorcism",
+    "Expunge Curse",
+    "Feeblemind",
+    "Fire Storm",
+    "Gate Crashing",
+    "Summon Riding Mounts",
+    "Immunity to Elements",
+    "Invisibility",
+    "Invoke the Evil Eye",
+    "Invoke the Frozen Wastes",
+    "Invoke Tectonics",
+    "Mirage",
+    "Mutate",
+    "Paralysis",
+    "Pestilence",
+    "Petrification",
+    "Quell Enchantment",
+    "Respite",
+    "Restoration",
+    "Scrying",
+    "Serpent’s Kiss",
+    "Slay!",
+    "Soul Probe",
+    "Tentacles",
+    "Tongues",
+    "True Seeing",
+    "Vengeance of the Gods",
+    "Ward Alarm",
+    "Ward Rune",
+    "Water Breathing",
+    "Winged Flight",
+    "Wrath of the Storm",
+    "Banishment",
+    "Binding",
+    "Blight",
+    "Commune with the Gods",
+    "Dream Communication",
+    "Construct Servitor",
+    "Heart Stealing Obeisance",
+    "Image of the Old One",
+    "Nightmarish Suggestion",
+    "Prophetic Destiny",
+    "Rebirth",
+    "Rend Reality",
+    "Summon Demon",
+    "Summon Elemental",
+    "Summon Ooze",
+    "Summon the Kraken",
+    "Teleportation"
+  ],
+  "familiars": [
+    "Bat",
+    "Cat",
+    "Hawk",
+    "Miniature dragon",
+    "Monkey",
+    "Owl",
+    "Rat",
+    "Raven",
+    "Snake",
+    "Spider",
+    "Toad",
+    "Weasel"
+  ],
+  "potions": [
+    "Arachnotrophia",
+    "Berserker!",
+    "Bug Bomb",
+    "Choking Vial",
+    "Clay of Molding",
+    "Draught of Invisibility",
+    "Ironwood Bark",
+    "Mutagen Potion",
+    "Oil of Sharpness",
+    "Potion of Comprehension",
+    "Potion of Love",
+    "Potion of the Rat",
+    "Potion of Respite",
+    "Purification Potion",
+    "Song of the Sea",
+    "Star Dust",
+    "Truth Serum",
+    "The Wolf Inside You"
+  ]
+}

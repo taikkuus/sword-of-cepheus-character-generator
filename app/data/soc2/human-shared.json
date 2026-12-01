@@ -1,0 +1,883 @@
+{
+  "tables": {
+    "Barbarian": {
+      "2": {
+        "title": "Injured",
+        "effects": [
+          {
+            "op": "injury"
+          }
+        ],
+        "description": "An injury from this term leaves you to determine its lasting effects."
+      },
+      "3": {
+        "title": "Civilized",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose your reward.",
+            "options": {
+              "Carousing": [
+                {
+                  "op": "skill",
+                  "key": "Carousing"
+                }
+              ],
+              "Craft": [
+                {
+                  "op": "skill",
+                  "key": "Craft"
+                }
+              ],
+              "Streetwise": [
+                {
+                  "op": "skill",
+                  "key": "Streetwise"
+                }
+              ],
+              "language": [
+                {
+                  "op": "asset",
+                  "key": "Language",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        ],
+        "description": "You spend time in a city or another settled place and have a chance to learn an urban skill or a language."
+      },
+      "4": {
+        "title": "Spy",
+        "effects": [
+          {
+            "op": "check",
+            "key": "INT",
+            "passed": [
+              {
+                "op": "choice",
+                "prompt": "Choose your reward.",
+                "options": {
+                  "Deception": [
+                    {
+                      "op": "skill",
+                      "key": "Deception"
+                    }
+                  ],
+                  "Scout": [
+                    {
+                      "op": "skill",
+                      "key": "Scout"
+                    }
+                  ]
+                }
+              }
+            ],
+            "failed": []
+          }
+        ],
+        "description": "Your tribe sends you to spy on another tribe. An Intelligence check determines whether you learn something useful."
+      },
+      "5": {
+        "title": "Hard Times",
+        "effects": [
+          {
+            "op": "check",
+            "key": "END",
+            "passed": [
+              {
+                "op": "skill",
+                "key": "Survival"
+              }
+            ],
+            "failed": [
+              {
+                "op": "injury"
+              }
+            ]
+          }
+        ],
+        "description": "Your tribe falls on difficult times. Success on the Endurance check teaches you more about survival; failure leaves you injured."
+      },
+      "6": {
+        "title": "Enslaved",
+        "effects": [
+          {
+            "op": "benefit",
+            "amount": -1
+          }
+        ],
+        "description": "Another tribe captures and enslaves you. You eventually escape, at the cost of this term’s benefit."
+      },
+      "7": {
+        "title": "Life Event",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Where did this happen?",
+            "options": {
+              "Hinterlands": [
+                {
+                  "op": "table",
+                  "key": "Hinterlands"
+                }
+              ],
+              "Village": [
+                {
+                  "op": "table",
+                  "key": "Village"
+                }
+              ],
+              "City": [
+                {
+                  "op": "table",
+                  "key": "City"
+                }
+              ]
+            }
+          }
+        ],
+        "description": "Roll on the table appropriate to your homeland or current location."
+      },
+      "8": {
+        "title": "Savior",
+        "effects": [
+          {
+            "op": "asset",
+            "key": "Ally",
+            "amount": 1
+          }
+        ],
+        "description": "You save the life of a fellow member of your tribe and gain an ally."
+      },
+      "9": {
+        "title": "Travel",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose your reward.",
+            "options": {
+              "Survival": [
+                {
+                  "op": "skill",
+                  "key": "Survival"
+                }
+              ],
+              "Animals": [
+                {
+                  "op": "skill",
+                  "key": "Animals"
+                }
+              ],
+              "Riding": [
+                {
+                  "op": "skill",
+                  "key": "Riding"
+                }
+              ],
+              "language": [
+                {
+                  "op": "asset",
+                  "key": "Language",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        ],
+        "description": "Your journeys take you to strange and distant lands, where you can practise a skill or learn a language."
+      },
+      "10": {
+        "title": "Hero",
+        "effects": [
+          {
+            "op": "benefit",
+            "amount": 1
+          },
+          {
+            "op": "check",
+            "key": "END",
+            "passed": [
+              {
+                "op": "asset",
+                "key": "Ally",
+                "amount": 1
+              }
+            ],
+            "failed": [
+              {
+                "op": "injury"
+              }
+            ]
+          }
+        ],
+        "description": "During a daring raid on or by a nearby tribe, you risk injury to save several members of your own tribe. You earn a benefit whether or not the Endurance check succeeds."
+      },
+      "11": {
+        "title": "Treasure",
+        "effects": [
+          {
+            "op": "benefit",
+            "amount": 1
+          }
+        ],
+        "description": "You discover or steal valuable treasure that earns you an additional retirement benefit."
+      },
+      "12": {
+        "title": "Benefactor",
+        "effects": [
+          {
+            "op": "stat",
+            "key": "SOC",
+            "amount": 1
+          }
+        ],
+        "description": "One of the tribe’s jarls befriends you, raising your social standing."
+      }
+    },
+    "Hinterlands": {
+      "2": {
+        "title": "Hunting attack",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose a combat skill to test.",
+            "options": {
+              "Archery": [
+                {
+                  "op": "check",
+                  "key": "Archery",
+                  "passed": [],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ],
+              "Melee": [
+                {
+                  "op": "check",
+                  "key": "Melee",
+                  "passed": [],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "op": "skill",
+            "key": "Survival"
+          }
+        ],
+        "description": "You are attacked during a hunt. You learn about survival regardless of whether you are injured."
+      },
+      "3": {
+        "title": "Disaster",
+        "effects": [
+          {
+            "op": "benefit",
+            "amount": -1
+          }
+        ],
+        "description": "War or a natural disaster turns your fortunes for the worse."
+      },
+      "4": {
+        "title": "Betrayal",
+        "effects": [
+          {
+            "op": "betray"
+          }
+        ],
+        "description": "A close friend betrays you. An existing ally becomes an enemy, or you gain a new enemy if you had no allies."
+      },
+      "5": {
+        "title": "The local noble",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose a relationship and its consequence.",
+            "options": {
+              "Ally and lose a benefit": [
+                {
+                  "op": "asset",
+                  "key": "Ally",
+                  "amount": 1
+                },
+                {
+                  "op": "benefit",
+                  "amount": -1
+                }
+              ],
+              "Enemy and gain a benefit": [
+                {
+                  "op": "asset",
+                  "key": "Enemy",
+                  "amount": 1
+                },
+                {
+                  "op": "benefit",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        ],
+        "description": "A local noble takes an interest in you. Choose between a costly friendship or a feud that comes with a benefit."
+      },
+      "6": {
+        "title": "Time in the city",
+        "effects": [
+          {
+            "op": "table",
+            "key": "City"
+          }
+        ],
+        "description": "You spend time in a big city and roll on the City Life Event table."
+      },
+      "7": {
+        "title": "Close bond",
+        "effects": [
+          {
+            "op": "asset",
+            "key": "Ally",
+            "amount": 1
+          }
+        ],
+        "description": "You form a close relationship with someone and gain an ally."
+      },
+      "8": {
+        "title": "Far travels",
+        "effects": [
+          {
+            "op": "asset",
+            "key": "Language",
+            "amount": 1
+          }
+        ],
+        "description": "You meet people in distant places and learn a language."
+      },
+      "9": {
+        "title": "Traders",
+        "effects": [
+          {
+            "op": "stat",
+            "key": "EDU",
+            "amount": 1
+          }
+        ],
+        "description": "Traders teach you about the outside world."
+      },
+      "10": {
+        "title": "Inheritance",
+        "effects": [
+          {
+            "op": "gold",
+            "amount": 10
+          }
+        ],
+        "description": "An unexpected inheritance brings you gold."
+      },
+      "11": {
+        "title": "Good year",
+        "effects": [
+          {
+            "op": "benefit",
+            "amount": 1
+          }
+        ],
+        "description": "A good year earns you another benefit."
+      },
+      "12": {
+        "title": "Unusual event",
+        "effects": [
+          {
+            "op": "table",
+            "key": "Unusual"
+          }
+        ],
+        "description": "Something strange happens. Roll on the Unusual Events table."
+      }
+    },
+    "Village": {
+      "2": {
+        "title": "Injury or illness",
+        "effects": [
+          {
+            "op": "injury"
+          }
+        ],
+        "description": "An injury or illness calls for an injury roll."
+      },
+      "3": {
+        "title": "Raid",
+        "effects": [
+          {
+            "op": "benefit",
+            "amount": -1
+          },
+          {
+            "op": "choice",
+            "prompt": "Choose your reward.",
+            "options": {
+              "Melee": [
+                {
+                  "op": "skill",
+                  "key": "Melee"
+                }
+              ],
+              "Archery": [
+                {
+                  "op": "skill",
+                  "key": "Archery"
+                }
+              ]
+            }
+          }
+        ],
+        "description": "Raiders or barbarians attack your village. You lose a benefit but learn a weapon skill."
+      },
+      "4": {
+        "title": "Romance ends",
+        "effects": [
+          {
+            "op": "asset",
+            "key": "Enemy",
+            "amount": 1
+          }
+        ],
+        "description": "A romantic relationship ends badly and leaves you with an enemy."
+      },
+      "5": {
+        "title": "Village prosperity",
+        "effects": [
+          {
+            "op": "asset",
+            "key": "Ally",
+            "amount": 1
+          },
+          {
+            "op": "asset",
+            "key": "Enemy",
+            "amount": 1
+          }
+        ],
+        "description": "Your work helps the village prosper. You earn an ally and a jealous enemy."
+      },
+      "6": {
+        "title": "Travel",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose your reward.",
+            "options": {
+              "Streetwise": [
+                {
+                  "op": "skill",
+                  "key": "Streetwise"
+                }
+              ],
+              "language": [
+                {
+                  "op": "asset",
+                  "key": "Language",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        ],
+        "description": "A visit to a city or another unfamiliar place gives you a chance to learn a language or Streetwise."
+      },
+      "7": {
+        "title": "Marriage or close bond",
+        "effects": [
+          {
+            "op": "asset",
+            "key": "Ally",
+            "amount": 1
+          }
+        ],
+        "description": "You marry or form a close bond and gain an ally."
+      },
+      "8": {
+        "title": "Heroism",
+        "effects": [
+          {
+            "op": "stat",
+            "key": "SOC",
+            "amount": 1
+          }
+        ],
+        "description": "People see you do something heroic and your social standing rises."
+      },
+      "9": {
+        "title": "Valuable discovery",
+        "effects": [
+          {
+            "op": "benefit",
+            "amount": 1
+          }
+        ],
+        "description": "Visiting traders discover you have something valuable."
+      },
+      "10": {
+        "title": "Good fortune",
+        "effects": [
+          {
+            "op": "gold",
+            "amount": 10
+          }
+        ],
+        "description": "Good fortune brings you gold."
+      },
+      "11": {
+        "title": "Noble demand",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose what to give up.",
+            "options": {
+              "Lose a benefit": [
+                {
+                  "op": "benefit",
+                  "amount": -1
+                }
+              ],
+              "Lose an ally": [
+                {
+                  "op": "lose_ally"
+                }
+              ]
+            }
+          }
+        ],
+        "description": "A noble wants something you have. Give up an ally or a benefit."
+      },
+      "12": {
+        "title": "Unusual event",
+        "effects": [
+          {
+            "op": "table",
+            "key": "Unusual"
+          }
+        ],
+        "description": "Weird things happen. Roll on the Unusual Events table."
+      }
+    },
+    "City": {
+      "2": {
+        "title": "Mugging",
+        "effects": [
+          {
+            "op": "injury"
+          }
+        ],
+        "description": "You are mugged on the way home from a tavern."
+      },
+      "3": {
+        "title": "Betrayal",
+        "effects": [
+          {
+            "op": "betray"
+          }
+        ],
+        "description": "A relationship ends badly. Turn an ally into an enemy, or gain an enemy if you had no allies."
+      },
+      "4": {
+        "title": "Plague",
+        "effects": [
+          {
+            "op": "check",
+            "key": "Healing",
+            "passed": [],
+            "failed": [
+              {
+                "op": "choice",
+                "prompt": "Choose how to resolve the illness.",
+                "options": {
+                  "Lose 1 STR and END": [
+                    {
+                      "op": "stat",
+                      "key": "STR",
+                      "amount": -1
+                    },
+                    {
+                      "op": "stat",
+                      "key": "END",
+                      "amount": -1
+                    }
+                  ],
+                  "Resolve an injury": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ],
+        "description": "Plague sweeps through the city and you barely survive. Treat it with Healing or face a physical loss or injury."
+      },
+      "5": {
+        "title": "Fire",
+        "effects": [
+          {
+            "op": "check",
+            "key": "DEX",
+            "passed": [
+              {
+                "op": "benefit",
+                "amount": -1
+              }
+            ],
+            "failed": [
+              {
+                "op": "injury"
+              }
+            ]
+          }
+        ],
+        "description": "Fire sweeps through your neighborhood. On a successful Dexterity check you lose a benefit; otherwise the fire injures you."
+      },
+      "6": {
+        "title": "Crime",
+        "effects": [
+          {
+            "op": "lose_benefits"
+          },
+          {
+            "op": "retire"
+          }
+        ],
+        "description": "You commit a crime or fall victim to one and must flee, ending your career and losing your existing benefits. The core allows a referee-approved Rogue or Vagabond term with only its own benefits."
+      },
+      "7": {
+        "title": "Important friend",
+        "effects": [
+          {
+            "op": "asset",
+            "key": "Ally",
+            "amount": 1
+          }
+        ],
+        "description": "You gain an important friend or lover as an ally."
+      },
+      "8": {
+        "title": "Far travels",
+        "effects": [
+          {
+            "op": "asset",
+            "key": "Language",
+            "amount": 1
+          }
+        ],
+        "description": "Your travels to far-off lands teach you a language."
+      },
+      "9": {
+        "title": "Unexpected wealth",
+        "effects": [
+          {
+            "op": "gold",
+            "amount": 10
+          }
+        ],
+        "description": "An unexpected windfall brings you gold."
+      },
+      "10": {
+        "title": "Good fortune",
+        "effects": [
+          {
+            "op": "benefit",
+            "amount": 1
+          }
+        ],
+        "description": "Good fortune earns you an extra benefit."
+      },
+      "11": {
+        "title": "Royal encounter",
+        "effects": [
+          {
+            "op": "check",
+            "key": "SOC",
+            "passed": [
+              {
+                "op": "asset",
+                "key": "Royal ally",
+                "amount": 1
+              }
+            ],
+            "failed": []
+          }
+        ],
+        "description": "You briefly meet royalty or a high noble. Your standing may earn you a royal ally."
+      },
+      "12": {
+        "title": "Unusual event",
+        "effects": [
+          {
+            "op": "table",
+            "key": "Unusual"
+          }
+        ],
+        "description": "Something strange happens. Roll on the Unusual Events table."
+      }
+    },
+    "Unusual": {
+      "2": {
+        "title": "Magical talent",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose your reward.",
+            "options": {
+              "Alchemy": [
+                {
+                  "op": "skill",
+                  "key": "Alchemy"
+                }
+              ],
+              "Artifice": [
+                {
+                  "op": "skill",
+                  "key": "Artifice"
+                }
+              ],
+              "Sorcery": [
+                {
+                  "op": "skill",
+                  "key": "Sorcery"
+                }
+              ]
+            }
+          }
+        ],
+        "description": "You discover that you have a talent for Alchemy, Artifice, or Sorcery."
+      },
+      "3": {
+        "title": "Noble parentage",
+        "effects": [
+          {
+            "op": "land"
+          },
+          {
+            "op": "asset",
+            "key": "Noble enemy",
+            "amount": 1
+          }
+        ],
+        "description": "A noble acknowledges you as their child on their deathbed and gives you a freehold, or a holding if you are already noble. You also gain a noble enemy. The referee determines family details."
+      },
+      "4": {
+        "title": "Devastating accident",
+        "effects": [
+          {
+            "op": "lose_benefits"
+          }
+        ],
+        "description": "A devastating accident wipes out every benefit earned so far."
+      },
+      "5": {
+        "title": "Left for dead",
+        "effects": [
+          {
+            "op": "check",
+            "key": "END",
+            "passed": [],
+            "failed": [
+              {
+                "op": "injury"
+              },
+              {
+                "op": "injury"
+              }
+            ]
+          }
+        ],
+        "description": "You are attacked and left for dead. If the Endurance check fails, roll for two injuries and apply both independently."
+      },
+      "6": {
+        "title": "Hatred",
+        "effects": [
+          {
+            "op": "asset",
+            "key": "Enemy",
+            "amount": 1
+          }
+        ],
+        "description": "Somebody bears you a lasting grudge and becomes an enemy."
+      },
+      "7": {
+        "title": "Close friends",
+        "effects": [
+          {
+            "op": "allies"
+          }
+        ],
+        "description": "You develop a close group of friends. Roll to determine how many allies you gain."
+      },
+      "8": {
+        "title": "Familiar",
+        "effects": [
+          {
+            "op": "material",
+            "key": "Familiar"
+          }
+        ],
+        "description": "A magical creature is attracted to you and becomes a familiar, subject to the one-familiar limit."
+      },
+      "9": {
+        "title": "Magic item",
+        "effects": [
+          {
+            "op": "material",
+            "key": "Magic Item"
+          }
+        ],
+        "description": "You find something strange and wonderful. The referee determines a suitable magic item."
+      },
+      "10": {
+        "title": "Unexpected fortune",
+        "effects": [
+          {
+            "op": "gold",
+            "amount": 100
+          }
+        ],
+        "description": "You come into a large, unexpected sum of gold."
+      },
+      "11": {
+        "title": "Missing memories",
+        "effects": [
+          {
+            "op": "asset",
+            "key": "Memory gap",
+            "amount": 1
+          }
+        ],
+        "description": "Nearly a year is absent from your memory. You know neither what happened nor who was with you; the referee can use this as a plot hook."
+      },
+      "12": {
+        "title": "Supernatural encounter",
+        "effects": [
+          {
+            "op": "skill",
+            "key": "Religion"
+          },
+          {
+            "op": "stat",
+            "key": "SOC",
+            "amount": 1
+          }
+        ],
+        "description": "You encounter a god or other supernatural being and grow in both religious knowledge and social standing."
+      }
+    }
+  },
+  "pages": {}
+}
