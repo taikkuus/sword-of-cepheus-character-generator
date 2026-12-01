@@ -79,3 +79,7 @@ tmp/
 
 # Visitor counter (salted IP hashes) — runtime data, not for version control
 /data/
+
+# Local rules references and source extracts
+/references/
+*.[Pp][Dd][Ff]

@@ -15,3 +15,6 @@ env/
 .idea
 .DS_Store
 *.log
+references/
+*.[Pp][Dd][Ff]
+**/*.[Pp][Dd][Ff]

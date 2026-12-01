@@ -1,0 +1,17 @@
+# Rules decisions and open source checks
+
+Use the 2024 core second edition as the default. The condensed v1.1 guide is secondary and its variants require explicit, persisted selection when implemented. Neither PDF was available for this milestone. References below are printed-page ranges from the project brief and need direct source verification.
+
+| Topic | Working direction from the brief | Source check or unresolved behavior |
+| --- | --- | --- |
+| Background skills | Core grants one associated skill at 1. The condensed guide also grants the other two at 0. Preserve absent and zero as distinct states. | Verify core pp. 27–35 and worked example pp. 72–73. Confirm overlap with starting Service skill increments and verify all background options before encoding. |
+| Rank | Optional core rule derived from SOC with a random adjustment and promotion linked to benefit spending. Condensed uses SOC plus terms. | Verify core pp. 34–35, Noble distinctions, modifier/boundary behavior and benefit-spending order. Defer to a later milestone. |
+| Event effects | Use typed effects and continuations with one application per ID. Use event-specific checks and record how the dice and choices produced the result. | Verify core p. 29 and pp. 36–51 against natural 2/12, nested choices, forced exits and exact rewards. The brief flags Barbarian event 10 as a condensed change from +1 Benefit to +1 SOC; verify both texts. |
+| Skill caps | First-term ceiling of 2 and final total at most INT + EDU per brief. Individual cap of 3 is an optional recommended core rule and standard in condensed. | Verify pp. 27–35 and 72–73. Determine first-term event overflow, what counts toward the total, when reductions happen, and ordering with traits and optional packages. |
+| SOC relationships | Represent relationships with provenance and resolve the core wording before granting automatic relationships. | Compare contacts and allies language on pp. 25 and 52. Avoid granting both from the same SOC contribution pending a ruling. |
+| Allocation and advancement | Core defaults to fixed array. Training uses total term number; one normal pick may buy a characteristic increase per term. | Verify array, optional point allocation bounds, raw EDU threshold timing and ordering of initial Service, normal training and events on pp. 14–35. |
+| Aging and injury | Separate aging choice/crisis from event injury and preserve unresolved choices. | Verify pp. 58–71 for result thresholds, injury effect ranges and the retirement/death sequence. Determine handling below aging result −6 before extending terms. |
+| Career exit and benefits | Ledger records earned, adjusted and spent rolls by source and career, including changes from events. | Verify pp. 27–35 and 52–57 for first roll attribution, which balance absorbs switch/event costs, forced exit ordering, package spending, duplicates and spending limits. Defer optional switching until settled. |
+| Finalization | Validate traits, derived values and equipment against verified inputs. | Check pp. 52–71 and 143–176 for prerequisites/effect ordering, gold, equipment and referee descriptors. Record a manual resolution where the rules explicitly leave a decision to the table. |
+
+Record the chosen ruling, exact citation, profile, rationale and regression cases here before implementing an ambiguous rule. Keep unrestricted architectural tests synthetic and clearly labeled until the source gate is met.
