@@ -735,14 +735,16 @@ function benefitTable(career, mode = "preview") {
   career.gold.forEach((gold, index) => {
     const row = element("tr");
     const material = materials[index];
-    const description = character.data_version === "human-2" && material === "Endurance"
-      ? "Record an Endurance entitlement (preserved legacy rule)." : catalog.materials[material] || material;
-    const cells = [
-      ...(numbered ? [index + 1] : []),
-      ...(mode !== "material" ? [`${gold} GP`] : []),
-      ...(mode !== "gold" ? [description] : []),
-    ];
-    for (const cell of cells) row.append(element("td", cell));
+    if (numbered) row.append(element("td", index + 1));
+    if (mode !== "material") row.append(element("td", `${gold} GP`));
+    if (mode !== "gold") {
+      const description = character.data_version === "human-2" && material === "Endurance"
+        ? "Records an entitlement under the original rules for this save." : catalog.materials[material];
+      const cell = element("td");
+      cell.append(element("strong", material));
+      if (description) cell.append(element("div", description));
+      row.append(cell);
+    }
     body.append(row);
   });
   table.append(caption, head, body);
