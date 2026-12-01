@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sword of Cepheus 2e · Character Creator</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/soc2.css">
+  <script src="/static/js/soc2.js" defer></script>
+</head>
+<body class="soc2">
+  <header class="terminal-header">
+    <h1>Sword of Cepheus 2e</h1>
+    <p>Unofficial character creator · Human Barbarian</p>
+  </header>
+  <nav class="save-controls" aria-label="Character saves">
+    <button class="btn" id="new-character">New character</button>
+    <label>Resume <select id="saved-character" aria-label="Resume"><option value="">Choose a saved character</option></select></label>
+    <button class="btn" id="export-character" disabled>Export JSON</button>
+    <label>Import JSON <input id="import-character" type="file" accept=".json,application/json"></label>
+  </nav>
+  <p id="notice" role="status" aria-live="polite"></p>
+  <main class="layout">
+    <aside class="sheet fantasy-panel" aria-labelledby="sheet-title">
+      <h2 id="sheet-title">Character summary</h2>
+      <div id="summary"></div>
+    </aside>
+    <section class="stage fantasy-panel" aria-labelledby="phase-title">
+      <h2 id="phase-title" tabindex="-1">Create a character</h2>
+      <p id="explanation"></p>
+      <div id="last-roll" aria-live="polite"></div>
+      <div id="controls"></div>
+    </section>
+    <aside class="log-panel fantasy-panel" aria-labelledby="log-title">
+      <h2 id="log-title">Lifepath log</h2>
+      <ol id="history"></ol>
+    </aside>
+  </main>
+</body>
+</html>
