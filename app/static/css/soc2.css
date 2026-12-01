@@ -110,3 +110,21 @@
   .soc2 .stage { grid-row: auto; }
   .soc2 .sheet, .soc2 .log-panel { position: static; max-height: none; }
 }
+
+.soc2 .roll-readout::before, .soc2 .dice-visual::before { content: none; animation: none; }
+.soc2 .check-pass { border-inline-start: 3px solid var(--success, #42bb83); }
+.soc2 .check-fail { border-inline-start: 3px solid var(--danger, #eb7777); padding-inline-start: .6rem; }
+.soc2 .injury-result { border-inline-start: 3px solid var(--amber, #d7aa64); }
+.soc2 .assignment-rolls { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: .35rem; }
+.soc2 .assignment-rolls span { border: 1px solid var(--border); border-radius: 4px; padding: .35rem; }
+.soc2 .career-card { text-align: left; cursor: pointer; }
+.soc2 .career-card span, .soc2 .career-card strong { display: block; margin-top: .35rem; }
+.soc2 .career-card[aria-pressed="true"], .soc2 .selected-career {
+  border-color: var(--accent, #7ef2cb);
+  background: color-mix(in srgb, var(--accent, #7ef2cb) 13%, var(--bg, #111b1b));
+}
+.soc2 .career-preview th, .soc2 .career-preview td { white-space: normal; overflow-wrap: anywhere; }
+.soc2 .option-card input[type="radio"] { accent-color: var(--accent, #7ef2cb); margin-inline-end: .35rem; }
+.soc2 .career-card:focus-visible, .soc2 .stat-card:focus-visible, .soc2 .option-card:focus-within {
+  outline: 2px solid var(--accent, #7ef2cb); outline-offset: 2px;
+}

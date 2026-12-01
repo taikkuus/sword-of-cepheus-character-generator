@@ -18,3 +18,7 @@ env/
 references/
 *.[Pp][Dd][Ff]
 **/*.[Pp][Dd][Ff]
+/data/
+/app/data/saves/
+/attachments/
+!licenses/RULES-CONTENT.md

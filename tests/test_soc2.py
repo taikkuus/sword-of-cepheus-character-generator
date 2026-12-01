@@ -207,6 +207,7 @@ def client(tmp_path):
 
     app.dependency_overrides[api.save_root] = lambda: tmp_path
     app.dependency_overrides[api.get_die] = lambda: die
+    app.dependency_overrides[api.get_rules_version] = lambda: "barbarian-1"
     try:
         with TestClient(app) as tester:
             yield tester, faces, requests

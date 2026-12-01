@@ -1,0 +1,2637 @@
+{
+  "careers": [
+    {
+      "id": "commoner",
+      "name": "Commoner",
+      "event_table": "Commoner",
+      "martial": false,
+      "description": "Earn a living as a farmer, artisan, or guild worker.",
+      "special": "",
+      "prerequisites": {},
+      "service": [
+        "Animals",
+        "Riding",
+        "Craft",
+        "Streetwise",
+        "Athletics",
+        "Carousing"
+      ],
+      "specialist": [
+        "Steward",
+        "Liaison",
+        "Carousing",
+        "Craft",
+        "Watercraft",
+        "Jack o’ Trades"
+      ],
+      "advanced": [
+        "Religion",
+        "Healing",
+        "Leadership",
+        "Liaison",
+        "Govern",
+        "Animals"
+      ],
+      "gold": [
+        10,
+        10,
+        20,
+        50,
+        100,
+        200
+      ],
+      "materials": [
+        "+1 STR",
+        "Hound",
+        "Ally",
+        "Weapon",
+        "Mount",
+        "Freehold"
+      ],
+      "package_items": [
+        "6 torches",
+        "Dagger",
+        "Knuckle duster",
+        "Hide armor",
+        "Sling",
+        "20 sling bullets"
+      ],
+      "package_gold": 3,
+      "package_silver": 8,
+      "package_copper": 0
+    },
+    {
+      "id": "noble",
+      "name": "Noble",
+      "event_table": "Noble",
+      "martial": true,
+      "description": "Live among the ruling class, with responsibilities at court, on estates, and in the field.",
+      "special": "A Steed benefit provides a 150 GP allowance. A Holding earns 150 GP per season.",
+      "prerequisites": {
+        "SOC": 10
+      },
+      "service": [
+        "Riding",
+        "Carousing",
+        "Govern",
+        "Leadership",
+        "Melee",
+        "Archery"
+      ],
+      "specialist": [
+        "Govern",
+        "Animals",
+        "Liaison",
+        "Watercraft",
+        "Deception",
+        "Carousing"
+      ],
+      "advanced": [
+        "Healing",
+        "Battle",
+        "Insight",
+        "Artillery",
+        "Natural Philosophy",
+        "Religion"
+      ],
+      "gold": [
+        100,
+        200,
+        400,
+        600,
+        600,
+        1000
+      ],
+      "materials": [
+        "Ally",
+        "Weapon",
+        "Steed",
+        "Hound",
+        "Retainer",
+        "Holding"
+      ],
+      "package_items": [
+        "Saber",
+        "Plate armor",
+        "Small shield",
+        "Riding saddle",
+        "4 saddlebags",
+        "Lance",
+        "2 hunting dogs",
+        "Light war horse",
+        "Wineskin with rare wine",
+        "Tent"
+      ],
+      "package_gold": 81,
+      "package_silver": 0,
+      "package_copper": 0
+    },
+    {
+      "id": "pirate",
+      "name": "Pirate",
+      "event_table": "Pirate",
+      "martial": true,
+      "description": "Sail as a corsair in pursuit of plunder and reputation.",
+      "special": "A second Ship material result is rerolled. The Wizards event can grant Sorcery.",
+      "prerequisites": {},
+      "service": [
+        "Streetwise",
+        "Watercraft",
+        "Archery",
+        "Melee",
+        "Carousing",
+        "Athletics"
+      ],
+      "specialist": [
+        "Craft",
+        "Scout",
+        "Deception",
+        "Artillery",
+        "Sneak",
+        "Watercraft"
+      ],
+      "advanced": [
+        "Battle",
+        "Insight",
+        "Jack o’ Trades",
+        "Healing",
+        "Govern",
+        "Natural Philosophy"
+      ],
+      "gold": [
+        20,
+        50,
+        100,
+        200,
+        400,
+        500
+      ],
+      "materials": [
+        "Weapon",
+        "Armor",
+        "+1 INT",
+        "+1 DEX",
+        "Ally",
+        "Ship"
+      ],
+      "package_items": [
+        "Leather armor",
+        "Cutlass",
+        "Grappling hook",
+        "100 m rope",
+        "Dagger",
+        "Crossbow",
+        "20 bolts",
+        "Bedroll",
+        "Crowbar",
+        "6 torches",
+        "Wineskin with rare wine"
+      ],
+      "package_gold": 10,
+      "package_silver": 9,
+      "package_copper": 0
+    },
+    {
+      "id": "rogue",
+      "name": "Rogue",
+      "event_table": "Rogue",
+      "martial": true,
+      "description": "Make your living outside the law as an outlaw, bandit, or rebel.",
+      "special": "Gambling can risk accrued benefits. Hiring a barrister requires a referee ruling.",
+      "prerequisites": {},
+      "service": [
+        "Streetwise",
+        "Craft",
+        "Carousing",
+        "Deception",
+        "Sneak",
+        "Scout"
+      ],
+      "specialist": [
+        "Archery",
+        "Liaison",
+        "Melee",
+        "Riding",
+        "Sneak",
+        "Deception"
+      ],
+      "advanced": [
+        "Survival",
+        "Govern",
+        "Jack o’ Trades",
+        "Healing",
+        "Insight",
+        "Battle"
+      ],
+      "gold": [
+        20,
+        20,
+        100,
+        200,
+        400,
+        1000
+      ],
+      "materials": [
+        "Thieves’ Tools",
+        "+1 INT",
+        "Weapon",
+        "Ally",
+        "Ally",
+        "Magic Item"
+      ],
+      "package_items": [
+        "Leather armor",
+        "Dagger",
+        "Short bow",
+        "20 arrows",
+        "Thieves’ tools",
+        "Lute",
+        "Wineskin with rare wine"
+      ],
+      "package_gold": 7,
+      "package_silver": 0,
+      "package_copper": 0
+    },
+    {
+      "id": "sailor",
+      "name": "Sailor",
+      "event_table": "Sailor",
+      "martial": true,
+      "description": "Work at sea in a navy or aboard trading or exploration ships.",
+      "special": "",
+      "prerequisites": {},
+      "service": [
+        "Craft",
+        "Watercraft",
+        "Archery",
+        "Steward",
+        "Melee",
+        "Survival"
+      ],
+      "specialist": [
+        "Jack o’ Trades",
+        "Craft",
+        "Liaison",
+        "Artillery",
+        "Carousing",
+        "Athletics"
+      ],
+      "advanced": [
+        "Govern",
+        "Leadership",
+        "Religion",
+        "Healing",
+        "Natural Philosophy",
+        "Battle"
+      ],
+      "gold": [
+        10,
+        50,
+        50,
+        100,
+        100,
+        200
+      ],
+      "materials": [
+        "Weapon",
+        "+1 INT",
+        "+1 EDU",
+        "Ally",
+        "+1 SOC",
+        "Ship"
+      ],
+      "package_items": [
+        "Dagger",
+        "Crowbar",
+        "Wineskin with rare wine",
+        "Cutlass",
+        "Leather armor"
+      ],
+      "package_gold": 10,
+      "package_silver": 0,
+      "package_copper": 0
+    },
+    {
+      "id": "soldier",
+      "name": "Soldier",
+      "event_table": "Soldier",
+      "martial": true,
+      "description": "Train and fight in an organized army or mercenary company.",
+      "special": "",
+      "prerequisites": {},
+      "service": [
+        "Athletics",
+        "Archery",
+        "Artillery",
+        "Melee",
+        "Scout",
+        "Riding"
+      ],
+      "specialist": [
+        "Craft",
+        "Carousing",
+        "Sneak",
+        "Liaison",
+        "Survival",
+        "Battle"
+      ],
+      "advanced": [
+        "Healing",
+        "Govern",
+        "Jack o’ Trades",
+        "Leadership",
+        "Leadership",
+        "Steward"
+      ],
+      "gold": [
+        10,
+        50,
+        50,
+        100,
+        100,
+        200
+      ],
+      "materials": [
+        "Weapon",
+        "Hound",
+        "Armor",
+        "Mount",
+        "Steed",
+        "+1 SOC"
+      ],
+      "package_items": [
+        "Scale armor",
+        "Short sword",
+        "Spear",
+        "Small shield",
+        "Wineskin with rare wine"
+      ],
+      "package_gold": 1,
+      "package_silver": 0,
+      "package_copper": 0
+    },
+    {
+      "id": "vagabond",
+      "name": "Vagabond",
+      "event_table": "Vagabond",
+      "martial": false,
+      "description": "Drift from place to place, taking work and opportunities as they arise.",
+      "special": "",
+      "prerequisites": {},
+      "service": [
+        "Survival",
+        "Streetwise",
+        "Melee",
+        "Deception",
+        "Sneak",
+        "Scout"
+      ],
+      "specialist": [
+        "Liaison",
+        "Craft",
+        "Jack o’ Trades",
+        "Animals",
+        "Athletics",
+        "Riding"
+      ],
+      "advanced": [
+        "Watercraft",
+        "Insight",
+        "Leadership",
+        "Govern",
+        "Healing",
+        "Natural Philosophy"
+      ],
+      "gold": [
+        10,
+        20,
+        30,
+        30,
+        100,
+        200
+      ],
+      "materials": [
+        "Weapon",
+        "Hound",
+        "Ally",
+        "Weapon",
+        "Ally",
+        "Mount"
+      ],
+      "package_items": [
+        "Dagger",
+        "Bedroll",
+        "Cudgel",
+        "Hide armor",
+        "Coarse bread"
+      ],
+      "package_gold": 9,
+      "package_silver": 0,
+      "package_copper": 98
+    }
+  ],
+  "tables": {
+    "Commoner": {
+      "2": {
+        "title": "Injured",
+        "description": "An injury from this term leaves you to determine its lasting effects.",
+        "effects": [
+          {
+            "op": "injury"
+          }
+        ]
+      },
+      "3": {
+        "title": "Criminals",
+        "description": "You run afoul of criminals or a thieves’ guild.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose which check to make.",
+            "options": {
+              "Streetwise": [
+                {
+                  "op": "check",
+                  "key": "Streetwise",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "asset",
+                      "key": "Ally",
+                      "amount": 1
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "benefit",
+                      "amount": -1
+                    }
+                  ]
+                }
+              ],
+              "Carousing": [
+                {
+                  "op": "check",
+                  "key": "Carousing",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "asset",
+                      "key": "Ally",
+                      "amount": 1
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "benefit",
+                      "amount": -1
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "4": {
+        "title": "Hard Times",
+        "description": "Disease or another disaster strikes your town.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "END",
+            "target": 8,
+            "passed": [],
+            "failed": [
+              {
+                "op": "injury"
+              }
+            ]
+          }
+        ]
+      },
+      "5": {
+        "title": "Stolen Goods",
+        "description": "You are offered a deal in stolen goods.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Take the deal or refuse?",
+            "options": {
+              "Accept": [
+                {
+                  "op": "check",
+                  "key": "Streetwise",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "gold",
+                      "amount": 10
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "benefit",
+                      "amount": -1
+                    }
+                  ]
+                },
+                {
+                  "op": "skill_minimum",
+                  "key": "Streetwise"
+                }
+              ],
+              "Refuse": [
+                {
+                  "op": "asset",
+                  "key": "Enemy",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "6": {
+        "title": "Conscripted",
+        "description": "A local noble conscripts you into the militia.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose what you gain.",
+            "options": {
+              "Scout": [
+                {
+                  "op": "skill",
+                  "key": "Scout"
+                }
+              ],
+              "Melee": [
+                {
+                  "op": "skill",
+                  "key": "Melee"
+                }
+              ],
+              "Archery": [
+                {
+                  "op": "skill",
+                  "key": "Archery"
+                }
+              ],
+              "Athletics": [
+                {
+                  "op": "skill",
+                  "key": "Athletics"
+                }
+              ]
+            }
+          },
+          {
+            "op": "check",
+            "key": "END",
+            "target": 8,
+            "passed": [],
+            "failed": [
+              {
+                "op": "injury"
+              }
+            ]
+          }
+        ]
+      },
+      "7": {
+        "title": "Life event",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Where did this happen?",
+            "options": {
+              "Hinterlands": [
+                {
+                  "op": "table",
+                  "key": "Hinterlands"
+                }
+              ],
+              "Village": [
+                {
+                  "op": "table",
+                  "key": "Village"
+                }
+              ],
+              "City": [
+                {
+                  "op": "table",
+                  "key": "City"
+                }
+              ]
+            }
+          }
+        ],
+        "description": "An event outside your usual duties affects your life. Roll on the table appropriate to your homeland or current location."
+      },
+      "8": {
+        "title": "Travel",
+        "description": "Your journeys take you to unfamiliar places.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose what you gain.",
+            "options": {
+              "Riding": [
+                {
+                  "op": "skill",
+                  "key": "Riding"
+                }
+              ],
+              "Survival": [
+                {
+                  "op": "skill",
+                  "key": "Survival"
+                }
+              ],
+              "Language": [
+                {
+                  "op": "asset",
+                  "key": "Language",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "9": {
+        "title": "Adventurers",
+        "description": "Adventurers visit your town, spend freely, and cause trouble.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose what you gain.",
+            "options": {
+              "Melee": [
+                {
+                  "op": "skill",
+                  "key": "Melee"
+                }
+              ],
+              "Carousing": [
+                {
+                  "op": "skill",
+                  "key": "Carousing"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "10": {
+        "title": "Apprenticed",
+        "description": "You take an apprenticeship under a local merchant.",
+        "effects": [
+          {
+            "op": "skill",
+            "key": "Craft"
+          }
+        ]
+      },
+      "11": {
+        "title": "Lucky",
+        "description": "An unusually good year improves one retirement roll.",
+        "effects": [
+          {
+            "op": "benefit_bonus",
+            "amount": 1
+          }
+        ]
+      },
+      "12": {
+        "title": "Fame",
+        "description": "Your town recognizes you as a natural leader.",
+        "effects": [
+          {
+            "op": "stat",
+            "key": "SOC",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    "Noble": {
+      "2": {
+        "title": "Injured",
+        "description": "An injury from this term leaves you to determine its lasting effects.",
+        "effects": [
+          {
+            "op": "injury"
+          }
+        ]
+      },
+      "3": {
+        "title": "Invaded",
+        "description": "Monsters overrun one of your estates.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose which check to make.",
+            "options": {
+              "Leadership": [
+                {
+                  "op": "check",
+                  "key": "Leadership",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "skill",
+                      "key": "Leadership"
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "benefit",
+                      "amount": -1
+                    }
+                  ]
+                }
+              ],
+              "Melee": [
+                {
+                  "op": "check",
+                  "key": "Melee",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "skill",
+                      "key": "Melee"
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "benefit",
+                      "amount": -1
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "4": {
+        "title": "Attacked",
+        "description": "Peasants attack you.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "END",
+            "target": 8,
+            "passed": [
+              {
+                "op": "skill",
+                "key": "Melee"
+              }
+            ],
+            "failed": [
+              {
+                "op": "injury"
+              }
+            ]
+          }
+        ]
+      },
+      "5": {
+        "title": "Duel",
+        "description": "Someone challenges you over a point of honor.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Accept the duel or refuse?",
+            "options": {
+              "Accept": [
+                {
+                  "op": "check",
+                  "key": "Melee",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "stat",
+                      "key": "SOC",
+                      "amount": 1
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    },
+                    {
+                      "op": "stat",
+                      "key": "SOC",
+                      "amount": -1
+                    }
+                  ]
+                },
+                {
+                  "op": "choice",
+                  "prompt": "Choose what you gain.",
+                  "options": {
+                    "Battle": [
+                      {
+                        "op": "skill",
+                        "key": "Battle"
+                      }
+                    ],
+                    "Deception": [
+                      {
+                        "op": "skill",
+                        "key": "Deception"
+                      }
+                    ]
+                  }
+                }
+              ],
+              "Refuse": [
+                {
+                  "op": "stat",
+                  "key": "SOC",
+                  "amount": -1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "6": {
+        "title": "Hunting",
+        "description": "You hunt on your estates or join other hunters.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose what you gain.",
+            "options": {
+              "Animals": [
+                {
+                  "op": "skill",
+                  "key": "Animals"
+                }
+              ],
+              "Scout": [
+                {
+                  "op": "skill",
+                  "key": "Scout"
+                }
+              ],
+              "Survival": [
+                {
+                  "op": "skill",
+                  "key": "Survival"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "7": {
+        "title": "Life event",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Where did this happen?",
+            "options": {
+              "Hinterlands": [
+                {
+                  "op": "table",
+                  "key": "Hinterlands"
+                }
+              ],
+              "Village": [
+                {
+                  "op": "table",
+                  "key": "Village"
+                }
+              ],
+              "City": [
+                {
+                  "op": "table",
+                  "key": "City"
+                }
+              ]
+            }
+          }
+        ],
+        "description": "An event outside your usual duties affects your life. Roll on the table appropriate to your homeland or current location."
+      },
+      "8": {
+        "title": "Politics",
+        "description": "You become involved in the intrigues of government.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose what you gain.",
+            "options": {
+              "Deception": [
+                {
+                  "op": "skill",
+                  "key": "Deception"
+                }
+              ],
+              "Liaison": [
+                {
+                  "op": "skill",
+                  "key": "Liaison"
+                }
+              ],
+              "Govern": [
+                {
+                  "op": "skill",
+                  "key": "Govern"
+                }
+              ]
+            }
+          },
+          {
+            "op": "asset",
+            "key": "Enemy",
+            "amount": 1
+          }
+        ]
+      },
+      "9": {
+        "title": "War",
+        "description": "Your country goes to war and your ruler calls up the banners.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose which check to make.",
+            "options": {
+              "Leadership": [
+                {
+                  "op": "check",
+                  "key": "Leadership",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "stat",
+                      "key": "SOC",
+                      "amount": 1
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "skill",
+                      "key": "Leadership"
+                    }
+                  ]
+                }
+              ],
+              "Battle": [
+                {
+                  "op": "check",
+                  "key": "Battle",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "stat",
+                      "key": "SOC",
+                      "amount": 1
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "skill",
+                      "key": "Battle"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "10": {
+        "title": "Travel",
+        "description": "You travel widely and may learn from the experience.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "EDU",
+            "target": 8,
+            "passed": [
+              {
+                "op": "choice",
+                "prompt": "Choose what you gain.",
+                "options": {
+                  "Carousing": [
+                    {
+                      "op": "skill",
+                      "key": "Carousing"
+                    }
+                  ],
+                  "Riding": [
+                    {
+                      "op": "skill",
+                      "key": "Riding"
+                    }
+                  ],
+                  "Language": [
+                    {
+                      "op": "asset",
+                      "key": "Language",
+                      "amount": 1
+                    }
+                  ]
+                }
+              }
+            ],
+            "failed": []
+          }
+        ]
+      },
+      "11": {
+        "title": "Party",
+        "description": "Balls and formal dances fill your calendar.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose what you gain.",
+            "options": {
+              "Carousing": [
+                {
+                  "op": "skill",
+                  "key": "Carousing"
+                }
+              ],
+              "Deception": [
+                {
+                  "op": "skill",
+                  "key": "Deception"
+                }
+              ],
+              "Streetwise": [
+                {
+                  "op": "skill",
+                  "key": "Streetwise"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "12": {
+        "title": "Elevated",
+        "description": "Your work or connections improve your standing.",
+        "effects": [
+          {
+            "op": "stat",
+            "key": "SOC",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    "Pirate": {
+      "2": {
+        "title": "Injured",
+        "description": "An injury from this term leaves you to determine its lasting effects.",
+        "effects": [
+          {
+            "op": "injury"
+          }
+        ]
+      },
+      "3": {
+        "title": "Battle",
+        "description": "You fight in a major action at sea.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose which check to make.",
+            "options": {
+              "Watercraft": [
+                {
+                  "op": "check",
+                  "key": "Watercraft",
+                  "target": 8,
+                  "passed": [],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ],
+              "Archery": [
+                {
+                  "op": "check",
+                  "key": "Archery",
+                  "target": 8,
+                  "passed": [],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ],
+              "Artillery": [
+                {
+                  "op": "check",
+                  "key": "Artillery",
+                  "target": 8,
+                  "passed": [],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "4": {
+        "title": "Informant",
+        "description": "A noble offers you work as an informant.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Accept the offer?",
+            "options": {
+              "Accept": [
+                {
+                  "op": "choice",
+                  "prompt": "Choose which check to make.",
+                  "options": {
+                    "Deception": [
+                      {
+                        "op": "check",
+                        "key": "Deception",
+                        "target": 8,
+                        "passed": [
+                          {
+                            "op": "benefit_bonus",
+                            "amount": 1
+                          },
+                          {
+                            "op": "skill",
+                            "key": "Deception"
+                          }
+                        ],
+                        "failed": [
+                          {
+                            "op": "asset",
+                            "key": "Enemy",
+                            "amount": 1
+                          },
+                          {
+                            "op": "skill",
+                            "key": "Deception"
+                          }
+                        ]
+                      }
+                    ],
+                    "Sneak": [
+                      {
+                        "op": "check",
+                        "key": "Sneak",
+                        "target": 8,
+                        "passed": [
+                          {
+                            "op": "benefit_bonus",
+                            "amount": 1
+                          },
+                          {
+                            "op": "skill",
+                            "key": "Sneak"
+                          }
+                        ],
+                        "failed": [
+                          {
+                            "op": "asset",
+                            "key": "Enemy",
+                            "amount": 1
+                          },
+                          {
+                            "op": "skill",
+                            "key": "Sneak"
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ],
+              "Refuse": []
+            }
+          }
+        ]
+      },
+      "5": {
+        "title": "Slavery",
+        "description": "A crew dealing in slavery offers you a place.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Join the crew or refuse?",
+            "options": {
+              "Join": [
+                {
+                  "op": "choice",
+                  "prompt": "Choose which check to make.",
+                  "options": {
+                    "INT": [
+                      {
+                        "op": "check",
+                        "key": "INT",
+                        "target": 8,
+                        "passed": [
+                          {
+                            "op": "benefit_bonus",
+                            "amount": 1
+                          }
+                        ],
+                        "failed": [
+                          {
+                            "op": "asset",
+                            "key": "Enemy",
+                            "amount": 1
+                          }
+                        ]
+                      }
+                    ],
+                    "Deception": [
+                      {
+                        "op": "check",
+                        "key": "Deception",
+                        "target": 8,
+                        "passed": [
+                          {
+                            "op": "benefit_bonus",
+                            "amount": 1
+                          }
+                        ],
+                        "failed": [
+                          {
+                            "op": "asset",
+                            "key": "Enemy",
+                            "amount": 1
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  "op": "stat",
+                  "key": "SOC",
+                  "amount": -1
+                }
+              ],
+              "Refuse": [
+                {
+                  "op": "asset",
+                  "key": "Enemy",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "6": {
+        "title": "Landlubber",
+        "description": "A long spell in port gives you time to learn.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose what you gain.",
+            "options": {
+              "Craft": [
+                {
+                  "op": "skill",
+                  "key": "Craft"
+                }
+              ],
+              "Streetwise": [
+                {
+                  "op": "skill",
+                  "key": "Streetwise"
+                }
+              ],
+              "Language": [
+                {
+                  "op": "asset",
+                  "key": "Language",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "7": {
+        "title": "Life event",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Where did this happen?",
+            "options": {
+              "Hinterlands": [
+                {
+                  "op": "table",
+                  "key": "Hinterlands"
+                }
+              ],
+              "Village": [
+                {
+                  "op": "table",
+                  "key": "Village"
+                }
+              ],
+              "City": [
+                {
+                  "op": "table",
+                  "key": "City"
+                }
+              ]
+            }
+          }
+        ],
+        "description": "An event outside your usual duties affects your life. Roll on the table appropriate to your homeland or current location."
+      },
+      "8": {
+        "title": "Scholarly Pursuit",
+        "description": "You study the working of your ship, including navigation, shipboard craft, and seamanship. Navigation uses Watercraft.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose what you gain.",
+            "options": {
+              "Craft": [
+                {
+                  "op": "skill",
+                  "key": "Craft"
+                }
+              ],
+              "Watercraft": [
+                {
+                  "op": "skill",
+                  "key": "Watercraft"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "9": {
+        "title": "Bonus",
+        "description": "Your crew raids a particularly wealthy merchant vessel.",
+        "effects": [
+          {
+            "op": "gold",
+            "amount": 100
+          }
+        ]
+      },
+      "10": {
+        "title": "Smuggling",
+        "description": "Your ship takes on a smuggling job.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose which check to make.",
+            "options": {
+              "Deception": [
+                {
+                  "op": "check",
+                  "key": "Deception",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "benefit_bonus",
+                      "amount": 1
+                    }
+                  ],
+                  "failed": []
+                }
+              ],
+              "Watercraft": [
+                {
+                  "op": "check",
+                  "key": "Watercraft",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "benefit_bonus",
+                      "amount": 1
+                    }
+                  ],
+                  "failed": []
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "11": {
+        "title": "Wizards",
+        "description": "A friendly wizard teaches you something about magic or natural philosophy.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose what you gain.",
+            "options": {
+              "Sorcery": [
+                {
+                  "op": "skill",
+                  "key": "Sorcery"
+                }
+              ],
+              "Natural Philosophy": [
+                {
+                  "op": "skill",
+                  "key": "Natural Philosophy"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "12": {
+        "title": "Legendary",
+        "description": "Your exploits make you famous among pirates.",
+        "effects": [
+          {
+            "op": "benefit",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    "Rogue": {
+      "2": {
+        "title": "Injured",
+        "description": "An injury from this term leaves you to determine its lasting effects.",
+        "effects": [
+          {
+            "op": "injury"
+          }
+        ]
+      },
+      "3": {
+        "title": "Arrested",
+        "description": "You are arrested and charged. You can defend yourself or hire a barrister. The rulebook leaves the barrister’s terms and outcome unspecified.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "How do you answer the charges?",
+            "options": {
+              "Defend yourself": [
+                {
+                  "op": "choice",
+                  "prompt": "Choose your defense.",
+                  "options": {
+                    "Govern": [
+                      {
+                        "op": "check",
+                        "key": "Govern",
+                        "target": 8,
+                        "passed": [],
+                        "failed": [
+                          {
+                            "op": "benefit",
+                            "amount": -1
+                          },
+                          {
+                            "op": "asset",
+                            "key": "Enemy",
+                            "amount": 1
+                          }
+                        ]
+                      }
+                    ],
+                    "Liaison": [
+                      {
+                        "op": "check",
+                        "key": "Liaison",
+                        "target": 10,
+                        "passed": [],
+                        "failed": [
+                          {
+                            "op": "benefit",
+                            "amount": -1
+                          },
+                          {
+                            "op": "asset",
+                            "key": "Enemy",
+                            "amount": 1
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ],
+              "Hire a barrister": [
+                {
+                  "op": "referee",
+                  "key": "Barrister fee and disposition of the criminal charges"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "4": {
+        "title": "Slavery",
+        "description": "You are invited to join slavers.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Join or refuse?",
+            "options": {
+              "Join": [
+                {
+                  "op": "choice",
+                  "prompt": "Choose which check to make.",
+                  "options": {
+                    "Deception": [
+                      {
+                        "op": "check",
+                        "key": "Deception",
+                        "target": 8,
+                        "passed": [
+                          {
+                            "op": "benefit_bonus",
+                            "amount": 1
+                          }
+                        ],
+                        "failed": [
+                          {
+                            "op": "asset",
+                            "key": "Enemy",
+                            "amount": 1
+                          }
+                        ]
+                      }
+                    ],
+                    "INT": [
+                      {
+                        "op": "check",
+                        "key": "INT",
+                        "target": 8,
+                        "passed": [
+                          {
+                            "op": "benefit_bonus",
+                            "amount": 1
+                          }
+                        ],
+                        "failed": [
+                          {
+                            "op": "asset",
+                            "key": "Enemy",
+                            "amount": 1
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                }
+              ],
+              "Refuse": [
+                {
+                  "op": "asset",
+                  "key": "Enemy",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "5": {
+        "title": "Thieves’ Guild",
+        "description": "The local thieves’ guild pressures you to take its offer.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Do you take the guild’s offer?",
+            "options": {
+              "Accept": [
+                {
+                  "op": "benefit",
+                  "amount": -1
+                },
+                {
+                  "op": "stat",
+                  "key": "SOC",
+                  "amount": 1
+                }
+              ],
+              "Refuse": [
+                {
+                  "op": "asset",
+                  "key": "Enemy",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "6": {
+        "title": "Betrayal",
+        "description": "You can betray a fellow rogue for personal gain.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "What do you do?",
+            "options": {
+              "Betray the rogue": [
+                {
+                  "op": "stat",
+                  "key": "SOC",
+                  "amount": 1
+                },
+                {
+                  "op": "asset",
+                  "key": "Enemy",
+                  "amount": 1
+                }
+              ],
+              "Protect the rogue": [
+                {
+                  "op": "asset",
+                  "key": "Ally",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "7": {
+        "title": "Life event",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Where did this happen?",
+            "options": {
+              "Hinterlands": [
+                {
+                  "op": "table",
+                  "key": "Hinterlands"
+                }
+              ],
+              "Village": [
+                {
+                  "op": "table",
+                  "key": "Village"
+                }
+              ],
+              "City": [
+                {
+                  "op": "table",
+                  "key": "City"
+                }
+              ]
+            }
+          }
+        ],
+        "description": "An event outside your usual duties affects your life. Roll on the table appropriate to your homeland or current location."
+      },
+      "8": {
+        "title": "Jail",
+        "description": "You spend time in jail and lose social standing.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "Streetwise",
+            "target": 8,
+            "passed": [
+              {
+                "op": "choice",
+                "prompt": "Choose what you gain.",
+                "options": {
+                  "Deception": [
+                    {
+                      "op": "skill",
+                      "key": "Deception"
+                    }
+                  ],
+                  "Battle": [
+                    {
+                      "op": "skill",
+                      "key": "Battle"
+                    }
+                  ],
+                  "Melee": [
+                    {
+                      "op": "skill",
+                      "key": "Melee"
+                    }
+                  ]
+                }
+              }
+            ],
+            "failed": [
+              {
+                "op": "skill_minimum",
+                "key": "Streetwise"
+              },
+              {
+                "op": "asset",
+                "key": "Enemy",
+                "amount": 1
+              }
+            ]
+          },
+          {
+            "op": "stat",
+            "key": "SOC",
+            "amount": -1
+          }
+        ]
+      },
+      "9": {
+        "title": "Gambling",
+        "description": "A gambling ring teaches you Carousing. You can wager earned benefits. A successful Carousing 8+ check keeps the stake and adds half the wager, rounded down with a minimum gain of one. Failure loses the stake.",
+        "effects": [
+          {
+            "op": "skill",
+            "key": "Carousing"
+          },
+          {
+            "op": "wager"
+          }
+        ]
+      },
+      "10": {
+        "title": "Street Cred",
+        "description": "You work to raise your status in a gang or guild.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose what you gain.",
+            "options": {
+              "Carousing": [
+                {
+                  "op": "skill",
+                  "key": "Carousing"
+                }
+              ],
+              "Deception": [
+                {
+                  "op": "skill",
+                  "key": "Deception"
+                }
+              ],
+              "Leadership": [
+                {
+                  "op": "skill",
+                  "key": "Leadership"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "11": {
+        "title": "Heist",
+        "description": "A successful theft pays off.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose your reward.",
+            "options": {
+              "One benefit": [
+                {
+                  "op": "benefit",
+                  "amount": 1
+                }
+              ],
+              "Thieves’ Tools": [
+                {
+                  "op": "asset",
+                  "key": "Thieves’ Tools",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "12": {
+        "title": "Legend",
+        "description": "Your crime will be talked about for years.",
+        "effects": [
+          {
+            "op": "benefit",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    "Sailor": {
+      "2": {
+        "title": "Injured",
+        "description": "An injury from this term leaves you to determine its lasting effects.",
+        "effects": [
+          {
+            "op": "injury"
+          }
+        ]
+      },
+      "3": {
+        "title": "Severe Weather",
+        "description": "A storm or hurricane threatens your ship or home.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "Watercraft",
+            "target": 8,
+            "passed": [],
+            "failed": [
+              {
+                "op": "benefit",
+                "amount": -1
+              }
+            ]
+          }
+        ]
+      },
+      "4": {
+        "title": "Travel",
+        "description": "You meet unfamiliar peoples and learn a language.",
+        "effects": [
+          {
+            "op": "asset",
+            "key": "Language",
+            "amount": 1
+          }
+        ]
+      },
+      "5": {
+        "title": "Outpost",
+        "description": "Your ship helps establish a trading outpost in a distant land.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "EDU",
+            "target": 8,
+            "passed": [
+              {
+                "op": "choice",
+                "prompt": "Choose what you gain.",
+                "options": {
+                  "Survival": [
+                    {
+                      "op": "skill",
+                      "key": "Survival"
+                    }
+                  ],
+                  "Liaison": [
+                    {
+                      "op": "skill",
+                      "key": "Liaison"
+                    }
+                  ],
+                  "Craft": [
+                    {
+                      "op": "skill",
+                      "key": "Craft"
+                    }
+                  ]
+                }
+              }
+            ],
+            "failed": []
+          }
+        ]
+      },
+      "6": {
+        "title": "Thief",
+        "description": "You discover a fellow sailor stealing.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Report the sailor or take a share?",
+            "options": {
+              "Report the theft": [
+                {
+                  "op": "benefit",
+                  "amount": 1
+                },
+                {
+                  "op": "asset",
+                  "key": "Enemy",
+                  "amount": 1
+                }
+              ],
+              "Take a share": [
+                {
+                  "op": "check",
+                  "key": "Deception",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "benefit",
+                      "amount": 1
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "benefit",
+                      "amount": -1
+                    },
+                    {
+                      "op": "asset",
+                      "key": "Enemy",
+                      "amount": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "7": {
+        "title": "Life event",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Where did this happen?",
+            "options": {
+              "Hinterlands": [
+                {
+                  "op": "table",
+                  "key": "Hinterlands"
+                }
+              ],
+              "Village": [
+                {
+                  "op": "table",
+                  "key": "Village"
+                }
+              ],
+              "City": [
+                {
+                  "op": "table",
+                  "key": "City"
+                }
+              ]
+            }
+          }
+        ],
+        "description": "An event outside your usual duties affects your life. Roll on the table appropriate to your homeland or current location."
+      },
+      "8": {
+        "title": "This and That",
+        "description": "You pick up bits of many trades.",
+        "effects": [
+          {
+            "op": "skill",
+            "key": "Jack o’ Trades"
+          }
+        ]
+      },
+      "9": {
+        "title": "Bored",
+        "description": "You spend idle hours at sea socializing.",
+        "effects": [
+          {
+            "op": "skill",
+            "key": "Carousing"
+          }
+        ]
+      },
+      "10": {
+        "title": "Really Bored",
+        "description": "Shipboard tedium drives you to study a new subject.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose what you gain.",
+            "options": {
+              "Healing": [
+                {
+                  "op": "skill",
+                  "key": "Healing"
+                }
+              ],
+              "Religion": [
+                {
+                  "op": "skill",
+                  "key": "Religion"
+                }
+              ],
+              "Natural Philosophy": [
+                {
+                  "op": "skill",
+                  "key": "Natural Philosophy"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "11": {
+        "title": "Reward",
+        "description": "A profitable trading run earns you another benefit.",
+        "effects": [
+          {
+            "op": "benefit",
+            "amount": 1
+          }
+        ]
+      },
+      "12": {
+        "title": "Promoted",
+        "description": "Your naval exploits become the talk of the town.",
+        "effects": [
+          {
+            "op": "skill",
+            "key": "Watercraft"
+          }
+        ]
+      }
+    },
+    "Soldier": {
+      "2": {
+        "title": "Injured",
+        "description": "An injury from this term leaves you to determine its lasting effects.",
+        "effects": [
+          {
+            "op": "injury"
+          }
+        ]
+      },
+      "3": {
+        "title": "Command",
+        "description": "You lead soldiers into battle.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose what you gain.",
+            "options": {
+              "Leadership": [
+                {
+                  "op": "skill",
+                  "key": "Leadership"
+                }
+              ],
+              "Battle": [
+                {
+                  "op": "skill",
+                  "key": "Battle"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "4": {
+        "title": "Barbarians",
+        "description": "Barbarian raiders attack you.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "Melee",
+            "target": 8,
+            "passed": [],
+            "failed": [
+              {
+                "op": "injury"
+              }
+            ]
+          }
+        ]
+      },
+      "5": {
+        "title": "War",
+        "description": "Your army wages war against another kingdom.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose which check to make.",
+            "options": {
+              "INT": [
+                {
+                  "op": "check",
+                  "key": "INT",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "benefit",
+                      "amount": 1
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ],
+              "Survival": [
+                {
+                  "op": "check",
+                  "key": "Survival",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "benefit",
+                      "amount": 1
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "6": {
+        "title": "Impressed",
+        "description": "You are attacked and forced into service aboard a seagoing ship.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "END",
+            "target": 8,
+            "passed": [
+              {
+                "op": "skill",
+                "key": "Watercraft"
+              }
+            ],
+            "failed": [
+              {
+                "op": "benefit",
+                "amount": -1
+              }
+            ]
+          }
+        ]
+      },
+      "7": {
+        "title": "Life event",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Where did this happen?",
+            "options": {
+              "Hinterlands": [
+                {
+                  "op": "table",
+                  "key": "Hinterlands"
+                }
+              ],
+              "Village": [
+                {
+                  "op": "table",
+                  "key": "Village"
+                }
+              ],
+              "City": [
+                {
+                  "op": "table",
+                  "key": "City"
+                }
+              ]
+            }
+          }
+        ],
+        "description": "An event outside your usual duties affects your life. Roll on the table appropriate to your homeland or current location."
+      },
+      "8": {
+        "title": "Art of War",
+        "description": "You study the conduct of war.",
+        "effects": [
+          {
+            "op": "skill",
+            "key": "Battle"
+          }
+        ]
+      },
+      "9": {
+        "title": "Bureaucracy",
+        "description": "You become embroiled in military politics.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "INT",
+            "target": 8,
+            "passed": [
+              {
+                "op": "choice",
+                "prompt": "Choose what you gain.",
+                "options": {
+                  "Govern": [
+                    {
+                      "op": "skill",
+                      "key": "Govern"
+                    }
+                  ],
+                  "Leadership": [
+                    {
+                      "op": "skill",
+                      "key": "Leadership"
+                    }
+                  ]
+                }
+              }
+            ],
+            "failed": []
+          }
+        ]
+      },
+      "10": {
+        "title": "Construction",
+        "description": "You help build military machines.",
+        "effects": [
+          {
+            "op": "skill",
+            "key": "Craft"
+          }
+        ]
+      },
+      "11": {
+        "title": "Cavalry",
+        "description": "You serve with a mounted unit.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose what you gain.",
+            "options": {
+              "Animals": [
+                {
+                  "op": "skill",
+                  "key": "Animals"
+                }
+              ],
+              "Riding": [
+                {
+                  "op": "skill",
+                  "key": "Riding"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "12": {
+        "title": "Hero!",
+        "description": "You fight heroically in battle.",
+        "effects": [
+          {
+            "op": "benefit",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    "Vagabond": {
+      "2": {
+        "title": "Injured",
+        "description": "An injury from this term leaves you to determine its lasting effects.",
+        "effects": [
+          {
+            "op": "injury"
+          }
+        ]
+      },
+      "3": {
+        "title": "Beggar",
+        "description": "Circumstances reduce you to begging.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "END",
+            "target": 8,
+            "passed": [],
+            "failed": [
+              {
+                "op": "injury"
+              }
+            ]
+          }
+        ]
+      },
+      "4": {
+        "title": "Traveller",
+        "description": "You travel with other vagabonds.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose which check to make.",
+            "options": {
+              "INT": [
+                {
+                  "op": "check",
+                  "key": "INT",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "choice",
+                      "prompt": "Choose what you gain.",
+                      "options": {
+                        "Survival": [
+                          {
+                            "op": "skill",
+                            "key": "Survival"
+                          }
+                        ],
+                        "Streetwise": [
+                          {
+                            "op": "skill",
+                            "key": "Streetwise"
+                          }
+                        ],
+                        "Deception": [
+                          {
+                            "op": "skill",
+                            "key": "Deception"
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "benefit",
+                      "amount": -1
+                    }
+                  ]
+                }
+              ],
+              "Deception": [
+                {
+                  "op": "check",
+                  "key": "Deception",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "choice",
+                      "prompt": "Choose what you gain.",
+                      "options": {
+                        "Survival": [
+                          {
+                            "op": "skill",
+                            "key": "Survival"
+                          }
+                        ],
+                        "Streetwise": [
+                          {
+                            "op": "skill",
+                            "key": "Streetwise"
+                          }
+                        ],
+                        "Deception": [
+                          {
+                            "op": "skill",
+                            "key": "Deception"
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "benefit",
+                      "amount": -1
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "5": {
+        "title": "Foreigners",
+        "description": "You travel among strangers.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose what comes of your travels.",
+            "options": {
+              "Ally": [
+                {
+                  "op": "asset",
+                  "key": "Ally",
+                  "amount": 1
+                }
+              ],
+              "Language": [
+                {
+                  "op": "asset",
+                  "key": "Language",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "6": {
+        "title": "Tramp",
+        "description": "Your wandering takes you across the seas.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "INT",
+            "target": 8,
+            "passed": [
+              {
+                "op": "skill",
+                "key": "Watercraft"
+              }
+            ],
+            "failed": []
+          }
+        ]
+      },
+      "7": {
+        "title": "Life event",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Where did this happen?",
+            "options": {
+              "Hinterlands": [
+                {
+                  "op": "table",
+                  "key": "Hinterlands"
+                }
+              ],
+              "Village": [
+                {
+                  "op": "table",
+                  "key": "Village"
+                }
+              ],
+              "City": [
+                {
+                  "op": "table",
+                  "key": "City"
+                }
+              ]
+            }
+          }
+        ],
+        "description": "An event outside your usual duties affects your life. Roll on the table appropriate to your homeland or current location."
+      },
+      "8": {
+        "title": "Work",
+        "description": "You find a chance for honest work.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose which check to make.",
+            "options": {
+              "END": [
+                {
+                  "op": "check",
+                  "key": "END",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "choice",
+                      "prompt": "Choose what you gain.",
+                      "options": {
+                        "Craft": [
+                          {
+                            "op": "skill",
+                            "key": "Craft"
+                          }
+                        ],
+                        "Steward": [
+                          {
+                            "op": "skill",
+                            "key": "Steward"
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "failed": []
+                }
+              ],
+              "INT": [
+                {
+                  "op": "check",
+                  "key": "INT",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "choice",
+                      "prompt": "Choose what you gain.",
+                      "options": {
+                        "Craft": [
+                          {
+                            "op": "skill",
+                            "key": "Craft"
+                          }
+                        ],
+                        "Steward": [
+                          {
+                            "op": "skill",
+                            "key": "Steward"
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "failed": []
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "9": {
+        "title": "Unskilled",
+        "description": "You take a job as an unskilled laborer.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "END",
+            "target": 8,
+            "passed": [
+              {
+                "op": "stat",
+                "key": "END",
+                "amount": 1
+              }
+            ],
+            "failed": []
+          }
+        ]
+      },
+      "10": {
+        "title": "Thief",
+        "description": "You do what you must to survive.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose what you gain.",
+            "options": {
+              "Deception": [
+                {
+                  "op": "skill",
+                  "key": "Deception"
+                }
+              ],
+              "Sneak": [
+                {
+                  "op": "skill",
+                  "key": "Sneak"
+                }
+              ],
+              "Craft": [
+                {
+                  "op": "skill",
+                  "key": "Craft"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "11": {
+        "title": "Scavenger",
+        "description": "You uncover something magical in your wanderings.",
+        "effects": [
+          {
+            "op": "material",
+            "key": "Magic Item"
+          }
+        ]
+      },
+      "12": {
+        "title": "Legend",
+        "description": "Your reputation spreads among wanderers.",
+        "effects": [
+          {
+            "op": "benefit",
+            "amount": 1
+          }
+        ]
+      }
+    }
+  },
+  "pages": {
+    "Commoner": "38",
+    "Noble": "39",
+    "Pirate": "40",
+    "Rogue": "42",
+    "Sailor": "43",
+    "Soldier": "46",
+    "Vagabond": "48"
+  }
+}
