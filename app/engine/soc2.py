@@ -650,6 +650,8 @@ def resolve_effects(state: State, die: Die, *, trigger_roll=False):
             state.spell_rewards += 1
             if op == "spirit_spell":
                 state.thematic_spells += 1
+                if state.full_traits:
+                    asset(state, "Referee review: Spirit-animal spell choice")
                 entry(state, "Gained one spell related to your spirit animal; confirm its theme with the referee when selecting spells.")
             else:
                 entry(state, "Gained one additional known spell; select it when finalizing.")
@@ -956,7 +958,15 @@ def asset_category(item: Asset) -> str:
         return "Injuries"
     if label.startswith("Referee review") or label == "Memory gap":
         return "Referee notes"
-    return "Equipment and entitlements"
+    if label.startswith(("Magic Item", "Potion: ")):
+        return "Magical items and potions"
+    if label.endswith(" budget (GP)"):
+        return "Material allowances"
+    if label.startswith(("Familiar: ", "Retainer")):
+        return "Familiars and retainers"
+    if label.startswith(("Holding", "Freehold", "Ship:")):
+        return "Material allowances"
+    return "Equipment"
 
 
 def annotatable(item: Asset):

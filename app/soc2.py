@@ -158,6 +158,8 @@ def view(save: Save):
     return {
         **save.model_dump(exclude={"journal"}),
         "actions": engine.selections(state),
+        "initial_assignment": next((receipt.command.action.scores for receipt in reversed(save.journal)
+                                    if receipt.command.action.kind == "assign"), None),
         "scene": presentation.scene_view(state),
         "narrative": {entry.id: details for entry in state.log
                       if (details := presentation.narrative(entry, state))},

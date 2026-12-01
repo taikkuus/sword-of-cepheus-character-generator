@@ -52,9 +52,9 @@ MATERIALS = {
     "Endurance": "Increase Endurance by 1.",
     "Retainer": "Retainer with relevant skill 1, morale +2, and normal wage.",
     "Hound": "Choose a war dog or hunting dog.",
-    "Mount": "Mount allowance of 60 GP. Results combine.",
-    "Steed": "Steed allowance of 150 GP. Results combine.",
-    "Ally": "Gain an important relationship.",
+    "Mount": "Up to 60 GP toward a mount. The referee determines available species and breeds. Repeated rewards can buy several mounts or a more expensive one.",
+    "Steed": "Up to 150 GP toward a mount suited to a noble. The referee sets available species, breeds, and special qualities. Repeated rewards combine.",
+    "Ally": "Gain an ally who can provide meaningful favors. Agree their identity, role, and ties to your career with the referee.",
     "Holy Symbol": "Gain a fine symbol of your faith.",
     "Instrument": "Choose scientific or healing instruments.",
     "Ship": "Gain a small galley or sailing ship. Reroll duplicates.",
@@ -151,11 +151,14 @@ def reward_reference(label):
         return reference.REWARDS.get(label.removeprefix("Potion: "))
     if label.startswith("Familiar: "):
         return dict(pages="52–53, 62", description=(
-            "An intelligent animal bound to the character by magic. It can speak with its owner. "
+            "A magically bonded animal, at least as intelligent as a young child, that can speak with its owner. "
             "The referee adjudicates species-specific abilities. One familiar is permitted. "
             "A further Familiar benefit becomes a single-use magic item."
         ))
     for prefix, pages, description in (
+        ("Referee review: Spirit-animal spell choice", "45, 177", "Choose one additional known spell that fits your spirit animal. Agree its theme and the selected spell with the referee."),
+        ("Ally", "52", MATERIALS["Ally"]),
+        ("Enemy", "52", "A significant rival who sometimes interferes with your character's life. Work with the referee to establish their motive and connection to your career."),
         ("Magic Item", "54", "The referee chooses a campaign-appropriate single-use magic item, such as a potion. Record its name, effects, and limitations when agreed."),
         ("Retainer", "54", "A loyal companion with highest relevant skill 1 and +2 Morale. Their normal monthly salary is still owed."),
         ("Holding", "54", "A minor estate that generates 150 GP per season (600 GP per year). It grants no title. The referee determines the estate and its ties to nearby adventures."),

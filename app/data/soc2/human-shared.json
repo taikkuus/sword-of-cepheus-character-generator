@@ -771,7 +771,7 @@
             "amount": 1
           }
         ],
-        "description": "A noble acknowledges you as their child on their deathbed and gives you a freehold, or a holding if you are already noble. You also gain a noble enemy. The referee determines family details."
+        "description": "You discover you are a noble’s child born outside marriage. They acknowledge you on their deathbed and gives you a freehold, or a holding if you are already noble. You also gain a noble enemy. The referee determines family details."
       },
       "4": {
         "title": "Devastating accident",
@@ -860,7 +860,7 @@
             "amount": 1
           }
         ],
-        "description": "Nearly a year is absent from your memory. You know neither what happened nor who was with you; the referee can use this as a plot hook."
+        "description": "Nearly a year is absent from your memory. You remember neither what happened, where you were, nor who was with you. The referee can use the missing year as a plot hook."
       },
       "12": {
         "title": "Supernatural encounter",

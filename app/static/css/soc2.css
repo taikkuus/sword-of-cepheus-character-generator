@@ -128,3 +128,39 @@
 .soc2 .career-card:focus-visible, .soc2 .stat-card:focus-visible, .soc2 .option-card:focus-within {
   outline: 2px solid var(--accent, #7ef2cb); outline-offset: 2px;
 }
+
+.soc2 .terminal-header, .soc2 .save-controls, .soc2 #notice { flex: none; }
+.soc2 .layout { min-height: 0; }
+.soc2 .fantasy-panel { min-height: 0; }
+.soc2 .reference-picker, .soc2 .benefit-details, .soc2 .spell-results { display: grid; gap: .55rem; }
+.soc2 .reference-filters { display: flex; flex-wrap: wrap; gap: .45rem .8rem; }
+.soc2 .reference-filters input { min-width: min(12rem, 100%); }
+.soc2 .reference-detail { margin-block: .3rem; }
+.soc2 .trait-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr)); }
+.soc2 .spell-card :is(details, label) { width: 100%; }
+.soc2 .spell-card label, .soc2 .trait-grid label { font-weight: bold; }
+.soc2 label:has(> input:is([type="radio"], [type="checkbox"])) { cursor: pointer; }
+.soc2 input[type="checkbox"] { accent-color: var(--accent, #7ef2cb); }
+.soc2 .career-card:disabled { opacity: .6; cursor: not-allowed; }
+.soc2 .completed-sheet { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: .65rem; }
+.soc2 .completed-sheet > section { border: 1px solid var(--border); border-radius: 4px; padding: .65rem; }
+.soc2 .completed-sheet > section > h3 { margin-top: 0; }
+.soc2 .career-preview h3 { margin-top: 1.2rem; }
+.soc2 .event-card h4 { margin: .6rem 0 .3rem; }
+.soc2 .benefit-details h3 { margin-top: .2rem; }
+
+@media (min-width: 841px) {
+  .soc2 { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+  .soc2 .layout {
+    flex: 1;
+    align-items: stretch;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    overflow: hidden;
+  }
+  .soc2 .fantasy-panel { height: auto; max-height: none; top: auto; position: relative; overflow: auto; overscroll-behavior: contain; }
+}
+@media (max-width: 840px) {
+  .soc2 .fantasy-panel { height: auto; overflow: visible; overscroll-behavior: auto; }
+  .soc2 .layout { gap: .6rem; padding-bottom: .8rem; }
+}
