@@ -161,6 +161,14 @@ def view(save: Save):
         "scene": presentation.scene_view(state),
         "narrative": {entry.id: details for entry in state.log
                       if (details := presentation.narrative(entry, state))},
+        "reward_references": {asset.id: ref for asset in state.assets
+                              if (ref := presentation.reward_reference(asset.label))},
+        "editable_assets": [asset.id for asset in state.assets if engine.annotatable(asset)],
+        "trait_choices": {
+            "reasons": {name: engine.trait_unavailable(state, name) for name in engine.reference.TRAITS},
+            "requirements": {name: engine.trait_requirements(state, name) for name in engine.reference.TRAITS},
+            "weapons": engine.signature_choices(state),
+        },
         "asset_categories": {asset.id: engine.asset_category(asset) for asset in state.assets},
         "derived": {
             "career_name": state.career_rules.name if state.career else None,
@@ -201,7 +209,7 @@ def import_save(document: dict, root: Annotated[Path, Depends(save_root)]):
     if document.get("ruleset") != "sword-of-cepheus-2e":
         raise HTTPException(422, "Choose a Sword of Cepheus 2e save. Traveller saves are incompatible.")
     version = document.get("schema_version")
-    if type(version) is not int or version not in (1, 2) or document.get("data_version") not in ("barbarian-1", "human-2", "human-3"):
+    if type(version) is not int or version not in (1, 2) or document.get("data_version") not in ("barbarian-1", "human-2", "human-3", "human-4"):
         raise HTTPException(422, "This save version is unsupported.")
     try:
         save = Save.model_validate(document)

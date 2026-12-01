@@ -1,5 +1,6 @@
 """Player-facing paraphrases and previews for the fantasy lifepath."""
 from app.engine import soc2 as rules
+from app.engine import soc2_reference as reference
 
 STAT_NAMES = dict(zip(rules.STATS, (
     "Strength", "Dexterity", "Endurance", "Intelligence", "Education", "Social Standing",
@@ -44,16 +45,6 @@ SKILLS = {
     "Watercraft": "Handle boats and travel on water.",
 }
 
-TRAITS = {
-    "Awareness": "Gain Advantage (roll 3d6, keep the best two) on Scout throws to avoid surprise. The usual untrained penalty still applies if you lack Scout. Does not help when setting an ambush.",
-    "Armor Piercing": "Ignore the target’s armor on a melee hit with Effect +6 or higher.",
-    "Backstab": "Against an unaware target in melee, roll with Advantage and add 1d6 damage to the attack.",
-    "Blind Fighting": "Melee attacks have no dim-light penalty. In complete darkness, take only a −1 penalty to hit.",
-    "Beast Friendship": "Roll with Advantage on Animals or Natural Philosophy checks to identify flora and fauna. Animal retainers can serve with morale +2.",
-    "Berserker": "When injured in combat and still conscious, you can rage until the encounter ends. Your melee attacks gain +1 to hit and +2 damage, and enemies gain +1 to hit you. A later encounter requires a new injury to trigger it.",
-    "Combat Healer": "Spend a combat action and pass Healing/INT 8+ to revive an unconscious wounded character. They remain wounded and prone, and can act in the following round.",
-    "Battlemage": "Gain +1 initiative while attempting to channel in combat, and Advantage on opposed dispelling or magic-resistance throws.",
-}
 
 MATERIALS = {
     "Weapon": "Weapon allowance of 60 GP. Repeated weapon rewards combine.",
@@ -94,9 +85,9 @@ def describe(effects):
             case "stat":
                 lines.append(f"{item.key} {item.amount:+d}.")
             case "benefit":
-                lines.append(f"{item.amount:+d} retirement benefit.")
+                lines.append(f"{item.amount:+d} retirement " + ("benefit." if abs(item.amount) == 1 else "benefits."))
             case "asset":
-                lines.append(f"Gain {item.amount} × {item.key}.")
+                lines.append(f"Gain {item.key}." if item.amount == 1 else f"Gain {item.amount} × {item.key}.")
             case "gold":
                 lines.append(f"Gain 1d6 × {item.amount} GP.")
             case "allies":
@@ -104,7 +95,8 @@ def describe(effects):
             case "skill_minimum":
                 lines.append(f"Gain {item.key} 1 if your current level is lower.")
             case "benefit_bonus":
-                lines.append(f"Gain +1 on {item.amount} separate future benefit roll(s).")
+                lines.append("Gain +1 on one future benefit roll." if item.amount == 1
+                             else f"Gain +1 on {item.amount} separate future benefit rolls.")
             case "material":
                 lines.append(MATERIALS.get(item.key, "Gain " + item.key + "."))
             case "spell_item" | "spirit_spell":
@@ -134,6 +126,51 @@ def describe(effects):
     return lines
 
 
+def consequences(effects):
+    """A tree retains choice and check branches without flattening them into prose."""
+    nodes = []
+    for item in effects:
+        if item.op == "choice":
+            nodes.append(dict(text=item.prompt, children=[
+                dict(text="Language" if name == "language" else name,
+                     children=consequences(branch) or [dict(text="No additional effect.")])
+                for name, branch in item.options.items()
+            ]))
+        elif item.op == "check":
+            nodes.append(dict(text=f"{item.key} check ({item.target}+)", children=[
+                dict(text=label, children=consequences(branch) or [dict(text="No additional effect.")])
+                for label, branch in (("Success", item.passed), ("Failure", item.failed))
+            ]))
+        else:
+            nodes.extend(dict(text=text) for text in describe([item]))
+    return nodes
+
+
+def reward_reference(label):
+    if label.startswith("Potion: "):
+        return reference.REWARDS.get(label.removeprefix("Potion: "))
+    if label.startswith("Familiar: "):
+        return dict(pages="52–53, 62", description=(
+            "An intelligent animal bound to the character by magic. It can speak with its owner. "
+            "The referee adjudicates species-specific abilities. One familiar is permitted. "
+            "A further Familiar benefit becomes a single-use magic item."
+        ))
+    for prefix, pages, description in (
+        ("Magic Item", "54", "The referee chooses a campaign-appropriate single-use magic item, such as a potion. Record its name, effects, and limitations when agreed."),
+        ("Retainer", "54", "A loyal companion with highest relevant skill 1 and +2 Morale. Their normal monthly salary is still owed."),
+        ("Holding", "54", "A minor estate that generates 150 GP per season (600 GP per year). It grants no title. The referee determines the estate and its ties to nearby adventures."),
+        ("Freehold", "54", "A minor property that may serve as a secure base or be rented for 10 GP/month. The referee determines its details."),
+        ("Ship:", "54", "A small galley or sailing ship. The owner pays crew and upkeep or may sell it. Duplicate rewards are rerolled."),
+        ("Weapon budget", "55", MATERIALS["Weapon"]),
+        ("Armor budget", "52", MATERIALS["Armor"]),
+        ("Mount budget", "54", MATERIALS["Mount"]),
+        ("Steed budget", "55", MATERIALS["Steed"]),
+    ):
+        if label.startswith(prefix):
+            return dict(pages=pages, description=description)
+    return None
+
+
 def success_chance(dm, target, *, natural=True):
     def success(raw):
         return (raw == 12) if natural and raw in (2, 12) else raw + dm >= target
@@ -145,7 +182,6 @@ def roll_step(state):
         return None
     item = state.queue[0]
     if item.op == "check":
-        lines = describe([item])
         if item.key in rules.STATS:
             dm = rules.modifier(state.characteristics[item.key])
             basis = f"{STAT_NAMES[item.key]} DM"
@@ -153,7 +189,7 @@ def roll_step(state):
             dm = state.skills.get(item.key, 0)
             basis = "skill level only"
         chance = success_chance(dm, item.target)
-        return f"Roll {item.key} check", f"Roll 2d6 with {dm:+d} ({basis}). Success chance {chance:.1%}. {lines[0]}"
+        return f"Roll {item.key} check", f"{item.key} check ({item.target}+) · 2d6 {dm:+d} ({basis}) · Success chance {chance:.1%}."
     if item.op == "table":
         return f"Roll {item.key} event", f"Roll 2d6 on the {item.key} event table to see what happens."
     if item.op == "aging_roll":
@@ -218,7 +254,7 @@ def narrative(entry, state=None):
     row = tables[table][entry.total]
     description = row.description or rules.HUMAN_RULES.tables[table][entry.total].description
     return dict(table=table, title=row.title, description=description,
-                effects=describe(row.effects))
+                effects=describe(row.effects), consequences=consequences(row.effects))
 
 
 def scene_view(state):
@@ -245,6 +281,8 @@ def scene_view(state):
 def catalog():
     return dict(
         stats=STAT_NAMES, backgrounds=rules.RULES.backgrounds, background_text=BACKGROUNDS,
-        skills=SKILLS, traits=rules.RULES.traits, trait_text=TRAITS, materials=MATERIALS,
+        skills=SKILLS, traits=rules.RULES.traits, materials=MATERIALS,
+        trait_reference={key: item.model_dump() for key, item in reference.TRAITS.items()},
+        spell_reference={key: item.model_dump() for key, item in reference.SPELLS.items()},
         careers=[career.model_dump() for career in rules.HUMAN_RULES.careers],
     )

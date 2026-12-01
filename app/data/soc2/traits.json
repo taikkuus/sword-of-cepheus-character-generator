@@ -1,0 +1,315 @@
+{
+  "Awareness": {
+    "page": 58,
+    "prerequisites": {
+      "INT": 9
+    },
+    "acquisition": "",
+    "description": "Advantage on Scout to avoid surprise, even when the untrained penalty applies. It does not help you set an ambush."
+  },
+  "Armor Piercing": {
+    "page": 59,
+    "prerequisites": {
+      "Melee": 1
+    },
+    "acquisition": "",
+    "description": "A melee hit with Effect +6 or higher ignores the target's armor."
+  },
+  "Backstab": {
+    "page": 59,
+    "prerequisites": {
+      "Melee": 1
+    },
+    "acquisition": "",
+    "description": "Gain Advantage and add 1d6 damage when attacking an unaware target in melee."
+  },
+  "Battlemage": {
+    "page": 59,
+    "prerequisites": {
+      "Sorcery": 1
+    },
+    "acquisition": "",
+    "description": "Gain +1 initiative when attempting to channel a spell and Advantage on opposed rolls to dispel magic or overcome magic resistance."
+  },
+  "Beast Friendship": {
+    "page": 59,
+    "prerequisites": {
+      "Animals": 1
+    },
+    "acquisition": "",
+    "description": "Gain Advantage on Animals or Natural Philosophy to identify flora and fauna. You can take animal retainers at morale +2."
+  },
+  "Berserker": {
+    "page": 60,
+    "prerequisites": {
+      "END": 9
+    },
+    "acquisition": "",
+    "description": "When injured in combat and still conscious, choose to rage until that combat ends. Gain +1 to hit and +2 melee damage. Enemies gain +1 to hit you. Trigger separately in any encounter where you take new damage."
+  },
+  "Blind Fighting": {
+    "page": 60,
+    "prerequisites": {
+      "Melee": 1
+    },
+    "acquisition": "",
+    "description": "Take no penalty to hit in melee in dim light and only −1 in complete darkness."
+  },
+  "Combat Healer": {
+    "page": 60,
+    "prerequisites": {
+      "Healing": 1
+    },
+    "acquisition": "",
+    "description": "As a combat action, pass Healing/INT 8+ to revive an unconscious wounded character. They remain wounded and prone and may act the following round."
+  },
+  "Combat Readiness": {
+    "page": 61,
+    "prerequisites": {
+      "Archery": 1,
+      "Melee": 1
+    },
+    "acquisition": "",
+    "description": "Gain +1 on all initiative throws."
+  },
+  "Ally": {
+    "page": 61,
+    "prerequisites": {},
+    "acquisition": "allies",
+    "description": "Gain 1d3+1 allies. Name them and establish their roles with the referee."
+  },
+  "Contortionism": {
+    "page": 61,
+    "prerequisites": {
+      "DEX": 9
+    },
+    "acquisition": "",
+    "description": "Throw DEX 10+ to escape restraints or squeeze through bars or a portcullis. Retry only after circumstances change."
+  },
+  "Danger Sense": {
+    "page": 61,
+    "prerequisites": {
+      "DEX": 9
+    },
+    "acquisition": "",
+    "description": "When attacked by an assailant you were unaware of, throw DEX 8+. On success, apply your Dodge or Parry bonus."
+  },
+  "Empath": {
+    "page": 62,
+    "prerequisites": {},
+    "acquisition": "",
+    "description": "Use opposed Insight/INT with Advantage to read an NPC's emotions, spot lies, or read a rival during gambling or bluffing. The referee may extend this to appropriate Carousing or Liaison throws and decides whether the talent is magical."
+  },
+  "Familiar": {
+    "page": 62,
+    "prerequisites": {
+      "Sorcery": 1
+    },
+    "acquisition": "familiar",
+    "description": "Gain an intelligent magical animal that can speak with you. Its species and referee determine its special abilities. You may have only one familiar. This trait is for characters without one from another reward."
+  },
+  "Ghost": {
+    "page": 62,
+    "prerequisites": {
+      "Sneak": 1
+    },
+    "acquisition": "",
+    "description": "Gain Advantage on Sneak in darkness severe enough to impose the −2 darkness penalty to hit."
+  },
+  "Hardy": {
+    "page": 63,
+    "prerequisites": {
+      "END": 9
+    },
+    "acquisition": "",
+    "description": "Reduce damage from the first successful attack against you in each battle by 2d6. Later hits are unaffected."
+  },
+  "Hunter": {
+    "page": 63,
+    "prerequisites": {
+      "Scout": 1
+    },
+    "acquisition": "",
+    "description": "Gain Advantage on Surprise throws when you set an ambush."
+  },
+  "Illusion Resistance": {
+    "page": 63,
+    "prerequisites": {
+      "INT": 9
+    },
+    "acquisition": "",
+    "description": "Gain Advantage when resisting magical illusions. The referee may also allow it on relevant opposed Deception checks."
+  },
+  "Immunity": {
+    "page": 63,
+    "prerequisites": {
+      "END": 9
+    },
+    "acquisition": "",
+    "description": "Gain Advantage to resist disease or poison. A healer treating you for either also rolls Healing with Advantage."
+  },
+  "Low Profile": {
+    "page": 64,
+    "prerequisites": {
+      "DEX": 9
+    },
+    "acquisition": "",
+    "description": "Hard cover counts as heavy cover for you, giving attackers DM −3."
+  },
+  "Marksman": {
+    "page": 64,
+    "prerequisites": {
+      "Archery": 1
+    },
+    "acquisition": "",
+    "description": "Add 1d6 damage to an aimed ranged attack against a target unaware of it."
+  },
+  "Martial Artist": {
+    "page": 64,
+    "prerequisites": {
+      "Melee": 1
+    },
+    "acquisition": "",
+    "description": "Unarmed damage becomes 1d6 + STR DM instead of STR DM alone."
+  },
+  "Master Sailor": {
+    "page": 64,
+    "prerequisites": {
+      "Watercraft": 1
+    },
+    "acquisition": "",
+    "description": "Gain Advantage when determining Position in a naval chase."
+  },
+  "Merchant": {
+    "page": 65,
+    "prerequisites": {
+      "Liaison": 1,
+      "Streetwise": 1
+    },
+    "acquisition": "",
+    "description": "Pay 90% of list price when buying and receive 110% of base price when selling. If both parties have Merchant, an opposed Liaison/SOC or Streetwise/INT throw determines who gets the benefit."
+  },
+  "Mystic Aura": {
+    "page": 65,
+    "prerequisites": {
+      "Sorcery": 1
+    },
+    "acquisition": "",
+    "description": "Gain Advantage on reaction throws to impress or intimidate. A natural 12 makes the target act as if under Enthrall while in your presence. The effect ends within one hour, but the favorable impression lasts."
+  },
+  "Packrat": {
+    "page": 65,
+    "prerequisites": {},
+    "acquisition": "",
+    "description": "Carry up to twice STR in items unencumbered or three times STR with a Heavy Load."
+  },
+  "Passing Without Trace": {
+    "page": 65,
+    "prerequisites": {
+      "Survival": 1
+    },
+    "acquisition": "",
+    "description": "You cannot be tracked in wilderness settings. Conceal the tracks of two companions per Survival rank."
+  },
+  "Profession": {
+    "page": 66,
+    "prerequisites": {
+      "EDU": 9
+    },
+    "acquisition": "profession",
+    "description": "Choose a civil profession. Earn 25 GP/month when practicing it and gain Advantage on relevant throws. It provides no skill rank and cannot augment Melee, Archery, Artillery, Sorcery, Alchemy, or Artifice."
+  },
+  "Prophecy": {
+    "page": 66,
+    "prerequisites": {
+      "Religion": 1
+    },
+    "acquisition": "",
+    "description": "The referee supplies cryptic visions of past or future. Once weekly enter the referenced Prophetic Trance without a Sorcery roll or mishap. The core spell list has no entry by that title, so its procedure needs referee clarification."
+  },
+  "Rain of Arrows": {
+    "page": 66,
+    "prerequisites": {
+      "Archery": 1
+    },
+    "acquisition": "",
+    "description": "When an arrow from your bow knocks out or kills a target, immediately attack another enemy with that bow. This grants at most one additional attack per round."
+  },
+  "Rider": {
+    "page": 67,
+    "prerequisites": {
+      "Riding": 1
+    },
+    "acquisition": "",
+    "description": "Gain Advantage to stay mounted and when rolling Position in a chase."
+  },
+  "Runner": {
+    "page": 67,
+    "prerequisites": {
+      "DEX": 9
+    },
+    "acquisition": "",
+    "description": "Add 1d6 metres per combat action spent moving."
+  },
+  "Sage": {
+    "page": 67,
+    "prerequisites": {
+      "EDU": 9
+    },
+    "acquisition": "field of knowledge",
+    "description": "Choose a particular field such as astronomy or mathematics. Gain Advantage on throws related to that field."
+  },
+  "Sensing Power": {
+    "page": 67,
+    "prerequisites": {
+      "Sorcery": 1
+    },
+    "acquisition": "",
+    "description": "Immediately sense spellcasting within 30 m, including concealed casters. You can also tell whether magic was used at the location in the last 24 hours."
+  },
+  "Signature Weapon": {
+    "page": 68,
+    "prerequisites": {
+      "Archery": 1,
+      "Melee": 1
+    },
+    "acquisition": "weapon",
+    "description": "Choose an individual weapon you own and gain +1 to hit with it. You may take this again for different owned weapons. The bonus does not extend to other weapons of the same type or model."
+  },
+  "Spells": {
+    "page": 68,
+    "prerequisites": {
+      "Sorcery": 1
+    },
+    "acquisition": "spells",
+    "description": "Add two known spells to your repertoire and Codex beyond your Sorcery allowance."
+  },
+  "Surgeon": {
+    "page": 68,
+    "prerequisites": {
+      "Healing": 1
+    },
+    "acquisition": "",
+    "description": "Roll with Advantage when performing Trauma Surgery."
+  },
+  "Thrower": {
+    "page": 68,
+    "prerequisites": {},
+    "acquisition": "",
+    "description": "Effective thrown-weapon range is STR × 2 and maximum range is STR × 3."
+  },
+  "Trade": {
+    "page": 69,
+    "prerequisites": {},
+    "acquisition": "trade",
+    "description": "Choose a trade, such as weaponsmithing. Gain Advantage on related throws. It does not provide a skill rank, though it can enhance relevant uses of a skill."
+  },
+  "Vigilant": {
+    "page": 69,
+    "prerequisites": {
+      "INT": 9
+    },
+    "acquisition": "",
+    "description": "Moving with both actions in a round puts you on Overwatch without an additional action. This does not stack with plants or potions granting similar effects or extra actions."
+  }
+}

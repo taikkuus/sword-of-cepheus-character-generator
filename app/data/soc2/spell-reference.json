@@ -1,0 +1,587 @@
+{
+  "Animate Dead": {
+    "category": "Arcane",
+    "pages": "196",
+    "range": "10 m radius",
+    "duration": "1 day",
+    "casting": "10 minutes",
+    "description": "Animate up to 4 skeletons per Sorcery rank, or half as many zombies. Requires relatively intact bones or corpses. The undead obey spoken commands and turn to dust when the spell ends.",
+    "critical": "Service lasts one week."
+  },
+  "Battle Zeal": {
+    "category": "Arcane",
+    "pages": "196",
+    "range": "100 m radius",
+    "duration": "1 day or until battle ends",
+    "casting": "10 minutes",
+    "description": "Allied warriors who witness the casting gain +1 morale for the coming battle. Attempts to reorganize them once fighting starts take −2.",
+    "critical": "Affected warriors also gain +1 damage."
+  },
+  "Blood Boil": {
+    "category": "Arcane",
+    "pages": "197",
+    "range": "50 m",
+    "duration": "Instant",
+    "casting": "10 minutes",
+    "description": "One living target throws END 10+. Failure takes 5d6 damage and loses its next round of actions; success takes 3d6 and acts normally. If this makes Lifeblood zero, the target dies explosively and creatures and objects within 2 m take 1d6 damage.",
+    "critical": "Double the damage dice."
+  },
+  "Call the Pride of the Savannah": {
+    "category": "Arcane",
+    "pages": "197",
+    "range": "Special",
+    "duration": "1 day",
+    "casting": "10 minutes",
+    "description": "Call six mountain lions or panthers, or four lions or tigers (appropriate apex predators may substitute). They arrive in 1d6 turns if native or 3d6 otherwise, wait as close as possible to inaccessible areas, understand you, and serve as companions. Quell Enchantment ends the spell. Recasting before expiry extends it.",
+    "critical": "Lasts one week."
+  },
+  "Capsizing Wave": {
+    "category": "Arcane",
+    "pages": "198",
+    "range": "360 m",
+    "duration": "Instant",
+    "casting": "10 minutes",
+    "description": "A wave 50 m long, 5 m tall and 3 m thick strikes a vessel unless its captain evades with Watercraft/DEX 12+. A struck ship rolls once on the naval critical damage table.",
+    "critical": "Wave measures 150 × 10 × 9 m and evasion takes −2."
+  },
+  "Carve the Land": {
+    "category": "Arcane",
+    "pages": "198",
+    "range": "75 m",
+    "duration": "6 turns",
+    "casting": "10 minutes",
+    "description": "Move up to a 10 × 10 × 10 m volume of natural soil at 20 m per turn. You can undermine stone but cannot move it directly.",
+    "critical": "Can affect hard stone."
+  },
+  "Celerity": {
+    "category": "Arcane",
+    "pages": "198–199",
+    "range": "75 m",
+    "duration": "3 turns",
+    "casting": "10 minutes",
+    "description": "Choose up to two targets per Sorcery rank. They gain twice the normal actions each round, but cannot accelerate casting or use a magic item more than once per round.",
+    "critical": "Lasts three hours."
+  },
+  "Cloud of Death": {
+    "category": "Arcane",
+    "pages": "199",
+    "range": "Special",
+    "duration": "6 turns",
+    "casting": "10 minutes; cannot channel",
+    "description": "Outdoors or in good ventilation, send a 10 m diameter poison cloud moving away at 20 m per round. Heavier than air, it sinks and flows downhill. Those inside roll each round against virulence 10+, damage 1d6.",
+    "critical": "Poison damage becomes 2d6."
+  },
+  "Command the Weather": {
+    "category": "Arcane",
+    "pages": "200",
+    "range": "100 m radius",
+    "duration": "While stationary and concentrating",
+    "casting": "10 minutes; cannot channel",
+    "description": "Outdoors choose one condition. Calm clears foul weather and can becalm sailboats. Heat dries wet ground and halves land movement; cold freezes mud/water and halves movement on ice. Wind halves movement, prevents flight and ranged weapons, reduces visibility in dust to 6 m, doubles sailing speed and requires Watercraft/INT 8+ every 4 hours to avoid Regular Damage. Direct a tornado at 40 m/round, attacking as an air elemental or dealing 1d6 Regular hits to a ship. Fog limits sight to 6 m and halves movement. Rain applies −1 to ranged attacks; mud halves land speed after 3 turns. Blizzard cuts vision to 6 m, halves movement and applies Arctic damage.",
+    "critical": "Radius becomes 1 km."
+  },
+  "Commune with Plants": {
+    "category": "Arcane",
+    "pages": "201",
+    "range": "10 m",
+    "duration": "3 turns",
+    "casting": "10 minutes",
+    "description": "Talk to ordinary plants and plant creatures. Normal plants know only their immediate surroundings and can converse but cannot assist. Use the usual reaction rules for sentient plant creatures, which may help if friendly.",
+    "critical": "Advantage on plant-creature reactions."
+  },
+  "Creeping Doom": {
+    "category": "Arcane",
+    "pages": "201",
+    "range": "200 m",
+    "duration": "10 minutes",
+    "casting": "10 minutes",
+    "description": "Summon a swarm moving in a single uncontrolled direction. A victim caught in it takes 6d6 per round for 2d6 rounds. It will not climb above six feet and may be diverted by a wall of fire or broad water channel.",
+    "critical": "Gain limited directional control for ten minutes."
+  },
+  "Crushing Quest": {
+    "category": "Arcane",
+    "pages": "202",
+    "range": "10 m",
+    "duration": "Until the quest is done",
+    "casting": "10 minutes",
+    "description": "Compel a target to do a task and bring proof. They resist with INT 10 + caster's Sorcery rank or higher. Ignoring it costs one random characteristic point each day; completing the quest removes the penalty.",
+    "critical": "No extra effect."
+  },
+  "Curse of the Toad": {
+    "category": "Arcane",
+    "pages": "202",
+    "range": "20 m",
+    "duration": "1 day per Sorcery rank; minimum 1",
+    "casting": "10 minutes",
+    "description": "Transform three targets per Sorcery rank (one at level 0) into ordinary toads in body and mind unless they pass INT 10+. Their original memories and form return afterward. Undead, incorporeal or gaseous beings, and natural shapeshifters are immune.",
+    "critical": "Duration becomes one week per Sorcery rank."
+  },
+  "Cursed Banquet": {
+    "category": "Arcane",
+    "pages": "203",
+    "range": "10 m",
+    "duration": "One evening’s food and drink",
+    "casting": "10 minutes",
+    "description": "Feed a dinner party. Cast another spell as part of the same ritual, and both casts must succeed. Those who eat or drink receive the second spell's effect.",
+    "critical": "Food lasts one week."
+  },
+  "Death Cage": {
+    "category": "Arcane",
+    "pages": "203",
+    "range": "50 m; 10 × 10 m area",
+    "duration": "1d6 × 10 minutes",
+    "casting": "10 minutes",
+    "description": "A 3 m high cage traps targets in its area. Each resists virulence 9 poison for 1 damage each round. Attempting STR 10+ to break out inflicts 2d6 damage on the person trying.",
+    "critical": "Poison becomes virulence 10 with 1d3 damage."
+  },
+  "Enthrall": {
+    "category": "Arcane",
+    "pages": "203–204",
+    "range": "20 m",
+    "duration": "Until resistance or dispelling",
+    "casting": "10 minutes",
+    "description": "One intelligent living target resists with INT 10+, at Advantage if under attack by caster or allies. Powerful creatures may be immune by referee ruling. The target considers you a trusted ally, defends you, and gets another resistance roll for unusual requests. You need their language for commands. Repeat resistance daily at INT 10+, weekly at INT 7–9 or monthly at INT ≤6. Quell Enchantment frees the target.",
+    "critical": "Treat the subject as one INT band lower for repeat resistance."
+  },
+  "Exorcism": {
+    "category": "Arcane",
+    "pages": "204",
+    "range": "50 m",
+    "duration": "Instant",
+    "casting": "10 minutes",
+    "description": "One extraplanar creature returns to its native realm unless it passes INT 10+.",
+    "critical": "No resistance roll."
+  },
+  "Expunge Curse": {
+    "category": "Arcane",
+    "pages": "204",
+    "range": "10 m",
+    "duration": "Instant",
+    "casting": "10 minutes",
+    "description": "Remove all curses from one creature per Sorcery rank (one at level 0 or 1). For a cursed item, the bearer can discard it but the item stays cursed.",
+    "critical": "Can permanently remove a curse from an item."
+  },
+  "Feeblemind": {
+    "category": "Arcane",
+    "pages": "205",
+    "range": "60 m",
+    "duration": "Permanent",
+    "casting": "10 minutes",
+    "description": "Unless the target passes INT 10+, they lose the ability to cast, understand language, communicate coherently, or fight effectively. They dimly recognize friends and may follow simple instructions. Quell Enchantment or Restoration ends it.",
+    "critical": "No resistance roll."
+  },
+  "Fire Storm": {
+    "category": "Arcane",
+    "pages": "205",
+    "range": "200 m",
+    "duration": "Instant",
+    "casting": "10 minutes",
+    "description": "Enlarge an already burning fire, setting targets within 10 m alight and dealing 3d6 fire damage. DEX 10+ halves damage.",
+    "critical": "Deal 5d6 before resistance."
+  },
+  "Gate Crashing": {
+    "category": "Arcane",
+    "pages": "205",
+    "range": "300 m",
+    "duration": "Instant",
+    "casting": "10 minutes",
+    "description": "Topple up to a 10 × 10 m portion of a constructed wall, gate or doorway. An underground breach can collapse the roof.",
+    "critical": "The breach may be three times as large."
+  },
+  "Summon Riding Mounts": {
+    "category": "Arcane",
+    "pages": "206",
+    "range": "Special",
+    "duration": "1 day",
+    "casting": "10 minutes",
+    "description": "Call 10 light horses, 5 heavy horses, or 5 giant riding lizards as the setting permits. Arrival is 1d6 turns in inhabited lands or grass, hills or scrub; 3d6 elsewhere. They wait near inaccessible locations, understand you, and are loyal for the duration. No riding skill or tack is granted. Quell Enchantment ends it; recasting before expiry extends it.",
+    "critical": "Lasts one week."
+  },
+  "Immunity to Elements": {
+    "category": "Arcane",
+    "pages": "206–207",
+    "range": "Touch",
+    "duration": "6 turns",
+    "casting": "10 minutes",
+    "description": "Give one creature per Sorcery rank (one at rank 0 or 1), including their possessions, immunity to one of cold, electricity or fire.",
+    "critical": "Lasts six hours."
+  },
+  "Invisibility": {
+    "category": "Arcane",
+    "pages": "207",
+    "range": "Touch",
+    "duration": "24 hours or earlier end",
+    "casting": "10 minutes",
+    "description": "The subject and carried items are invisible but audible. Dropped items become visible, and picked-up items vanish. Attack, casting a spell, or dismissal ends it.",
+    "critical": "Attacking no longer ends the spell; the printed critical duration is 24 hours or dismissal."
+  },
+  "Invoke the Evil Eye": {
+    "category": "Arcane",
+    "pages": "207–208",
+    "range": "10 m",
+    "duration": "Instant cast; curse persists",
+    "casting": "10 minutes",
+    "description": "A creature resists with INT 9+. Choose a characteristic halved (round up), −3 to all attacks, panic (on 4–6 on a d6 each combat round the victim cannot act), or a referee-approved equivalent. Expunge Curse removes it.",
+    "critical": "Expunge Curse takes −4, and after a failed attempt it cannot be retried for one week."
+  },
+  "Invoke the Frozen Wastes": {
+    "category": "Arcane",
+    "pages": "208",
+    "range": "150 m",
+    "duration": "1 turn",
+    "casting": "10 minutes",
+    "description": "Hail in a space up to 20 m across halves movement. On entering or starting a round, DEX 10+ prevents 2d6 damage per Sorcery rank (1d6 AV per rank). Hail strikes the roof or ground above a sheltered target first. Casting gains Advantage in icy or stormy weather and −2 under clear skies.",
+    "critical": "Duration becomes one hour."
+  },
+  "Invoke Tectonics": {
+    "category": "Arcane",
+    "pages": "208–209",
+    "range": "30 m radius or 90 × 60 m cone",
+    "duration": "While concentrating",
+    "casting": "10 minutes",
+    "description": "Every round DEX 8+ prevents falling and 1d6 damage. Caster is unaffected. Referee determines structural damage; AV 4d6 can affect vehicles or ships when cast over deep water.",
+    "critical": "Failed DEX causes 3d6 damage; buildings usually crumble at referee discretion."
+  },
+  "Mirage": {
+    "category": "Arcane",
+    "pages": "209",
+    "range": "240 m",
+    "duration": "Until dismissed or dispelled",
+    "casting": "10 minutes",
+    "description": "Make a feature entirely inside range look, sound and smell like something else. A suspicious intelligent creature may disbelieve with INT 8+. Quell Enchantment breaks it.",
+    "critical": "Disbelief requires INT 10+."
+  },
+  "Mutate": {
+    "category": "Arcane",
+    "pages": "209",
+    "range": "10 m",
+    "duration": "Permanent",
+    "casting": "10 minutes",
+    "description": "Roll once on the Mutation Table (p. 185) and immediately apply it to the target.",
+    "critical": "Roll twice and choose which mutation to apply."
+  },
+  "Quell Enchantment": {
+    "category": "Arcane",
+    "pages": "210",
+    "range": "40 m",
+    "duration": "Instant",
+    "casting": "10 minutes",
+    "description": "End ongoing spells and magical effects on one creature or object, or in a 5 m cube. Includes ongoing potion effects, but ordinary use excludes permanent magic items. Magical diseases and curses are examples of immune effects.",
+    "critical": "Also affects magic items permanently."
+  },
+  "Paralysis": {
+    "category": "Arcane",
+    "pages": "210",
+    "range": "100 m",
+    "duration": "10 turns",
+    "casting": "10 minutes",
+    "description": "Paralyze up to 1 + Sorcery rank living targets. Each resists with STR 10+. They remain aware and breathe but cannot speak or act. Moving targets fall over, winged fliers fall normally, and swimmers sink and drown without help.",
+    "critical": "Lasts one day."
+  },
+  "Pestilence": {
+    "category": "Arcane",
+    "pages": "211",
+    "range": "Touch",
+    "duration": "Instant onset",
+    "casting": "10 minutes",
+    "description": "Inflict disease, virulence 10+, damage 2d6 each 2d6 days. While infected, take −2 on skill and attack throws and cannot heal naturally or by healing magic. Restoration cures it.",
+    "critical": "Virulence 12+, damage 4d6 every 1d6 days."
+  },
+  "Petrification": {
+    "category": "Arcane",
+    "pages": "211",
+    "range": "50 m",
+    "duration": "Permanent",
+    "casting": "10 minutes",
+    "description": "Turn up to Sorcery rank + 1 living targets and their belongings to stone. Magical or divine protection is required to avoid it. Reversal is for the referee to determine.",
+    "critical": "Double the number of targets."
+  },
+  "Respite": {
+    "category": "Arcane",
+    "pages": "211",
+    "range": "Touch",
+    "duration": "Instant",
+    "casting": "10 minutes",
+    "description": "Heal as though the target rested fully for 5d6 days.",
+    "critical": "Heal completely."
+  },
+  "Restoration": {
+    "category": "Arcane",
+    "pages": "212",
+    "range": "Touch",
+    "duration": "Instant",
+    "casting": "10 minutes",
+    "description": "Remove curses, poisons, diseases and afflictions. Restore limbs or organs in a living creature, reversing mortal wounds, but rapid regrowth requires END 8+ to avoid a Mutation Table roll. Cannot cure mutation or revive the dead.",
+    "critical": "Regrow missing parts without mutation risk."
+  },
+  "Scrying": {
+    "category": "Arcane",
+    "pages": "212",
+    "range": "Special",
+    "duration": "1 turn",
+    "casting": "10 minutes",
+    "description": "View a distant target through a mirror, crystal or clear pool. Know the subject, or use a sample such as hair or paint. Stay motionless and concentrate throughout.",
+    "critical": "Lasts one hour."
+  },
+  "Serpent’s Kiss": {
+    "category": "Arcane",
+    "pages": "212–213",
+    "range": "Self",
+    "duration": "1 turn",
+    "casting": "10 minutes",
+    "description": "Each round a Melee 8+ bite deals 1d6 damage and exposes the target to virulence 10+ poison for 4d6 damage.",
+    "critical": "Lasts six turns, with virulence 12+."
+  },
+  "Slay!": {
+    "category": "Arcane",
+    "pages": "213",
+    "range": "150 m",
+    "duration": "Instant",
+    "casting": "10 minutes",
+    "description": "Affect 1d6 human-sized creatures or one larger creature per Sorcery rank (one at level 0) within a 10 m radius of a point in range. Each must pass END 12+ or die.",
+    "critical": "Double target count and make the radius 20 m."
+  },
+  "Soul Probe": {
+    "category": "Arcane",
+    "pages": "213",
+    "range": "Touch",
+    "duration": "Immediate",
+    "casting": "10 minutes; cannot channel",
+    "description": "Ask the referee three questions about a creature’s memories or desires. Answers are truthful to its knowledge and perspective. The target knows it is being probed.",
+    "critical": "Ask six questions."
+  },
+  "Tentacles": {
+    "category": "Arcane",
+    "pages": "214",
+    "range": "50 m",
+    "duration": "1 day",
+    "casting": "10 minutes",
+    "description": "Summon numerous tentacles which may converge on and immobilize one target. Each attacks at Melee 0 with STR 12 (total +2), deals 2d6, and has 18 damage capacity. Slashing does full damage; blunt or piercing weapons lose one damage die.",
+    "critical": "Melee 1 and 3d6 damage."
+  },
+  "Tongues": {
+    "category": "Arcane",
+    "pages": "214",
+    "range": "50 m",
+    "duration": "1 hour + 1 hour per Sorcery rank",
+    "casting": "10 minutes",
+    "description": "Understand and speak any spoken language, including conversing with language-using creatures.",
+    "critical": "Also understand written languages."
+  },
+  "True Seeing": {
+    "category": "Arcane",
+    "pages": "214–215",
+    "range": "Touch; sight reaches 50 m",
+    "duration": "6 turns",
+    "casting": "10 minutes",
+    "description": "See through normal or magical darkness, illusions and disguises. Spot invisible things, secret doors and altered forms. Ordinary concealment such as fog and solid objects still block sight.",
+    "critical": "See through up to 1 m of solid material."
+  },
+  "Vengeance of the Gods": {
+    "category": "Arcane",
+    "pages": "215",
+    "range": "75 m",
+    "duration": "Special",
+    "casting": "10 minutes",
+    "description": "Destroy up to three undead per Sorcery rank inside a 20 m radius of a point in range. Skeletons and zombies crumble automatically, other targets resist with END 10+, and Sorcery-trained undead are immune.",
+    "critical": "Destroy non-sorcerous undead in a 40 m radius without a resistance throw."
+  },
+  "Ward Alarm": {
+    "category": "Arcane",
+    "pages": "215",
+    "range": "10 m at casting",
+    "duration": "1 year",
+    "casting": "10 minutes",
+    "description": "Alert the caster of an intruder regardless of where the caster is. May link a second spell to activate with the alarm by accepting −2 on the sorcery check.",
+    "critical": "Alarm becomes permanent."
+  },
+  "Ward Rune": {
+    "category": "Arcane",
+    "pages": "216",
+    "range": "3 m radius",
+    "duration": "12 turns",
+    "casting": "10 minutes",
+    "description": "Prevent magical effects, including the caster’s, from crossing the barrier. Self or Touch spells cast inside by the caster remain usable. Dismiss at will or remove with Quell Enchantment or similar magic.",
+    "critical": "Double duration."
+  },
+  "Water Breathing": {
+    "category": "Arcane",
+    "pages": "216",
+    "range": "10 m",
+    "duration": "1 day",
+    "casting": "10 minutes",
+    "description": "One target per Sorcery rank (one at rank 0 or 1) breathes water without losing the ability to breathe air. It grants no special swimming ability.",
+    "critical": "Lasts one week."
+  },
+  "Winged Flight": {
+    "category": "Arcane",
+    "pages": "216–217",
+    "range": "Self",
+    "duration": "3 turns per Sorcery rank",
+    "casting": "10 minutes",
+    "description": "Fly through wings at 40 m per combat round or 2,000 m per exploration turn. No unusual concentration is needed, and you may attack or cast normally. Fall if it ends while aloft.",
+    "critical": "Double duration."
+  },
+  "Wrath of the Storm": {
+    "category": "Arcane",
+    "pages": "217",
+    "range": "120 m",
+    "duration": "3 turns per Sorcery rank",
+    "casting": "10 minutes",
+    "description": "Requires a storm in range and ends if the storm ends. Each turn call lightning on a point in range, hitting a 6 m diameter area for 6d6 damage, or 3d6 on DEX 8+. AV 3d6 and ignites wooden ships.",
+    "critical": "Double duration."
+  },
+  "Banishment": {
+    "category": "Eldritch",
+    "pages": "219",
+    "range": "10 m",
+    "duration": "1 year",
+    "casting": "2d6 turns",
+    "description": "A subdued or immobile target must leave a 50 km radius. Delay deals 1d3 damage per hour and re-entry deals 1d6 each exploration turn.",
+    "critical": "Permanent banishment."
+  },
+  "Binding": {
+    "category": "Eldritch",
+    "pages": "219",
+    "range": "10 m",
+    "duration": "1 year less a day",
+    "casting": "2d6 turns",
+    "description": "Bind an unwilling target physically to a defined place. They must be present, usually restrained, coerced or unconscious, and cannot leave for the duration.",
+    "critical": "Permanent binding."
+  },
+  "Blight": {
+    "category": "Eldritch",
+    "pages": "220",
+    "range": "20 km radius",
+    "duration": "1 harvest season",
+    "casting": "10 minutes",
+    "description": "Crops wither, soil becomes infertile, and cattle stop producing milk throughout the area.",
+    "critical": "Lasts seven harvests."
+  },
+  "Commune with the Gods": {
+    "category": "Eldritch",
+    "pages": "220",
+    "range": "Self",
+    "duration": "3 turns",
+    "casting": "2d6 turns; cannot channel",
+    "description": "Enter a trance and ask a higher power three yes-or-no questions. It answers truthfully within its knowledge. Cast at most once per week.",
+    "critical": "Ask six questions."
+  },
+  "Construct Servitor": {
+    "category": "Eldritch",
+    "pages": "220–221",
+    "range": "Not applicable",
+    "duration": "Permanent",
+    "casting": "2d6 turns; cannot channel",
+    "description": "Make a clay or stone golem that obeys phrased commands. After 1d6 weeks, roll 2d6 for each order; a 2 triggers a d6 revolt: 1 property destruction, 2 livestock deaths, 3 incriminating markings, 4 refusal, 5 kidnapping, 6 attacks on people and animals. See the golem profile on p. 260.",
+    "critical": "Revolt cannot start for 2d6 weeks."
+  },
+  "Image of the Old One": {
+    "category": "Eldritch",
+    "pages": "222",
+    "range": "Anyone who sees the idol",
+    "duration": "1 day",
+    "casting": "2d6 turns; cannot channel",
+    "description": "An idol costing 1d6 × 1,000 GP attracts worship from viewers. PCs resist with Sorcery/INT 8+; NPCs are generally affected. Followers acting on the caster’s words gain +1 Morale. Corruption from spells cast by the creator near the idol transfers to those it influences. Referee adjudicates rituals from the p. 222 table: 1–2 excess, 3–4 animal sacrifice, 5 valuables, 6 human sacrifice.",
+    "critical": "Lasts one month."
+  },
+  "Dream Communication": {
+    "category": "Eldritch",
+    "pages": "223",
+    "range": "10 km or Scrying range",
+    "duration": "One night’s dream or 10 real-time minutes",
+    "casting": "2d6 turns",
+    "description": "Send a message to a sleeping subject. Acting on it gives +1 on one related skill roll the next day.",
+    "critical": "Extend the dream and benefit over multiple nights."
+  },
+  "Heart Stealing Obeisance": {
+    "category": "Eldritch",
+    "pages": "223",
+    "range": "Touch",
+    "duration": "One command",
+    "casting": "2d6 turns",
+    "description": "The subject must be awake and restrained. The ritual compels one command. Broad wording gives the subject latitude. They fall unconscious after carrying it out.",
+    "critical": "Obedience is permanent."
+  },
+  "Nightmarish Suggestion": {
+    "category": "Eldritch",
+    "pages": "224",
+    "range": "10 km or Scrying range",
+    "duration": "One night’s dream or 10 real-time minutes",
+    "casting": "2d6 turns",
+    "description": "Place a one-sentence compulsion in a dream. On waking, the subject resists with INT 10+. Every time they resist, take −1 on actions unrelated to the compulsion.",
+    "critical": "Resistance becomes INT 12+."
+  },
+  "Prophetic Destiny": {
+    "category": "Eldritch",
+    "pages": "224–225",
+    "range": "Self",
+    "duration": "1 year",
+    "casting": "1 uninterrupted week",
+    "description": "Learn the means and intervening tasks required to reach a goal defined with the referee. The insight gives one year to act before fading. Interruptions during casting are a critical failure.",
+    "critical": "No extra effect."
+  },
+  "Rebirth": {
+    "category": "Eldritch",
+    "pages": "225–227",
+    "range": "Touch",
+    "duration": "Instant",
+    "casting": "2d6 turns; cannot channel",
+    "description": "Restore a dead person, with no body needed. Roll 2d6: 2 forever dead; 3–4 a referee-controlled hostile ghoul; 5–6 failure and cumulative penalties on further table rolls (the example gives −6 after two failures); 7–9 recovery in 1d6 months with full amnesia, partial life or violent fits on d6 pairs; 10 similar recovery time with partial amnesia, nightmares or personality change; 11 two weeks with sickliness, characteristic loss or lasting chills; 12+ full immediate recovery. Apply the detailed Rebirth Effects on pp. 226–227.",
+    "critical": "Add casting Effect to the table roll."
+  },
+  "Rend Reality": {
+    "category": "Eldritch",
+    "pages": "228",
+    "range": "Not applicable",
+    "duration": "Permanent",
+    "casting": "1 week",
+    "description": "Cast at −4 to alter reality directly and permanently. Agree the result and any consequences with the referee; phrasing matters.",
+    "critical": "No extra effect."
+  },
+  "Summon Demon": {
+    "category": "Eldritch",
+    "pages": "228–229",
+    "range": "75 m",
+    "duration": "1 day",
+    "casting": "2d6 turns",
+    "description": "Summon a Cacodemon with 2 randomly generated abilities, at most one successful summon per day. Concentration controls it. Damage or casting another spell breaks concentration and it attacks you and allies. Dismiss at will with one combat action; kill, Quell Enchantment or Exorcism removes an uncontrolled one.",
+    "critical": "Generate 3 special abilities."
+  },
+  "Summon Elemental": {
+    "category": "Eldritch",
+    "pages": "229",
+    "range": "75 m",
+    "duration": "While controlled; uncontrolled departure typically in 1d6 turns",
+    "casting": "2d6 turns",
+    "description": "Summon air, earth, fire or water, one per type per day. Concentrate to control it. Dismiss with one combat action or banish with Quell Enchantment or Exorcism. An uncontrolled elemental rampages, cannot normally be controlled again and eventually leaves.",
+    "critical": "INT 8+ can preserve control when concentration would break."
+  },
+  "Summon Ooze": {
+    "category": "Eldritch",
+    "pages": "230",
+    "range": "5 m",
+    "duration": "1 day",
+    "casting": "2d6 turns",
+    "description": "Choose gray ooze, green slime or yellow mold. It follows orders and disappears on expiry or Quell Enchantment.",
+    "critical": "Double the creature’s Stamina and Lifeblood."
+  },
+  "Summon the Kraken": {
+    "category": "Eldritch",
+    "pages": "230",
+    "range": "Open sea",
+    "duration": "1 day",
+    "casting": "2d6 turns",
+    "description": "Call a giant octopus which arrives in 2d6 turns as close as it can. It may serve as mount or attack ships and creatures. Death, Quell Enchantment or expiry ends service; recasting before expiry extends it.",
+    "critical": "Lasts one week."
+  },
+  "Teleportation": {
+    "category": "Eldritch",
+    "pages": "231",
+    "range": "Targets within 50 m; destination up to 1,000 km",
+    "duration": "Instant",
+    "casting": "10 minutes; cannot channel",
+    "description": "Teleport yourself and up to three people per Sorcery rank with possessions. Substitute 100 kg of items per person. Targets resist with END 10+ penalized by your Sorcery rank. You must have seen or visited the destination, including through scrying.",
+    "critical": "Destination range becomes 5,000 km and additional target count doubles."
+  }
+}
