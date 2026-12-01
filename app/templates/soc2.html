@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sword of Cepheus 2e · Character Creator</title>
   <link rel="stylesheet" href="/static/css/style.css">
-  <link rel="stylesheet" href="/static/css/soc2.css">
-  <script src="/static/js/soc2.js" defer></script>
+  <link rel="stylesheet" href="/static/css/soc2.css?v=1.1">
+  <script id="soc2-catalog" type="application/json">{{ catalog | tojson }}</script>
+  <script src="/static/js/soc2.js?v=1.1" defer></script>
 </head>
 <body class="soc2">
   <header class="terminal-header">
@@ -27,13 +28,15 @@
     </aside>
     <section class="stage fantasy-panel" aria-labelledby="phase-title">
       <h2 id="phase-title" tabindex="-1">Create a character</h2>
+      <p id="term-context"></p>
       <p id="explanation"></p>
+      <div id="event-context"></div>
       <div id="last-roll" aria-live="polite"></div>
       <div id="controls"></div>
     </section>
     <aside class="log-panel fantasy-panel" aria-labelledby="log-title">
       <h2 id="log-title">Lifepath log</h2>
-      <ol id="history"></ol>
+      <div id="history"></div>
     </aside>
   </main>
 </body>

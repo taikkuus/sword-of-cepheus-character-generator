@@ -14,6 +14,7 @@ from fastapi.templating import Jinja2Templates
 from pydantic import Field, StringConstraints
 
 from app.engine import soc2 as engine
+from app.engine import soc2_presentation as presentation
 
 router = APIRouter()
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
@@ -40,7 +41,9 @@ class Receipt(engine.Model):
 
 class Save(engine.Model):
     ruleset: Literal["sword-of-cepheus-2e"] = "sword-of-cepheus-2e"
-    schema_version: Literal[1] = 1
+    schema_version: Literal[1, 2]
+    origin_name: str | None = Field(default=None, min_length=1, max_length=100)
+    legacy_revision: Revision = 0
     data_version: Literal["barbarian-1"] = "barbarian-1"
     id: UuidText
     revision: Revision
@@ -70,7 +73,7 @@ def replay_dice(faces: list[int]) -> tuple[engine.Die, Iterator[int]]:
 
 
 def replay(save: Save, revision: int) -> engine.State:
-    state = engine.begin(save.state.name, save.state.options)
+    state = engine.begin(save.origin_name or save.state.name, save.state.options)
     seen = set()
     for index, receipt in enumerate(save.journal[:revision]):
         command = receipt.command
@@ -78,10 +81,50 @@ def replay(save: Save, revision: int) -> engine.State:
             raise ValueError("Save contains an invalid action sequence.")
         seen.add(command.action_id)
         die, remaining = replay_dice(receipt.dice)
-        engine.advance(state, command.action, die)
+        if save.schema_version == 2 and index == save.legacy_revision:
+            upgrade_state(state)
+        engine.advance(state, command.action, die,
+                       interactive=save.schema_version == 2 and index >= save.legacy_revision)
         if next(remaining, None) is not None:
             raise ValueError("Save contains unused dice.")
+    if save.schema_version == 2 and revision <= save.legacy_revision:
+        upgrade_state(state)
     return state
+
+
+def upgrade_state(state: engine.State):
+    """Restore context for v1 choices without applying effects or rolling again."""
+    if not state.event_stage or not state.pending:
+        return
+    marker = {
+        "event": f"{state.career_rules.event_table} table",
+        "aging": "Aging", "benefit": "Spent on material: -1 benefit(s).",
+    }[state.event_stage]
+    first = next((entry.id for entry in reversed(state.log) if entry.text == marker), state.pending.id)
+    state.scene = engine.Scene(kind=state.event_stage, first_entry=first,
+                               before_stats=state.characteristics.copy())
+
+
+def validate_save(save: Save):
+    if save.revision != len(save.journal):
+        raise ValueError("Save revision and history disagree.")
+    if save.schema_version == 1:
+        if save.origin_name is not None or save.legacy_revision:
+            raise ValueError("Unexpected migration fields in version 1.")
+    elif save.origin_name is None or save.legacy_revision > save.revision:
+        raise ValueError("Invalid save migration boundary.")
+    if replay(save, save.revision) != save.state:
+        raise ValueError("The saved character does not match its action history.")
+
+
+def migrate(save: Save) -> Save:
+    if save.schema_version == 1:
+        validate_save(save)
+        save.schema_version = 2
+        save.origin_name = save.state.name
+        save.legacy_revision = save.revision
+        upgrade_state(save.state)
+    return save
 
 
 def write(root: Path, save: Save):
@@ -100,7 +143,7 @@ def write(root: Path, save: Save):
 
 def read(root: Path, key: UUID) -> Save:
     try:
-        return Save.model_validate_json((root / f"{key}.json").read_bytes())
+        return migrate(Save.model_validate_json((root / f"{key}.json").read_bytes()))
     except FileNotFoundError as exc:
         raise HTTPException(404, "Character not found in this local save directory.") from exc
 
@@ -110,6 +153,10 @@ def view(save: Save):
     return {
         **save.model_dump(exclude={"journal"}),
         "actions": engine.selections(state),
+        "scene": presentation.scene_view(state),
+        "narrative": {entry.id: details for entry in state.log
+                      if (details := presentation.narrative(entry))},
+        "asset_categories": {asset.id: engine.asset_category(asset) for asset in state.assets},
         "derived": {
             "career_name": state.career_rules.name if state.career else None,
             "stamina": state.stamina, "lifeblood": 2 * state.stamina,
@@ -124,12 +171,13 @@ def view(save: Save):
 
 @router.get("/soc2", response_class=HTMLResponse)
 def page(request: Request):
-    return templates.TemplateResponse(request, "soc2.html", {})
+    return templates.TemplateResponse(request, "soc2.html", {"catalog": presentation.catalog()})
 
 
 @router.post("/api/soc2/characters", status_code=201)
 def create(body: Create, root: Annotated[Path, Depends(save_root)]):
-    save = Save(id=str(uuid4()), revision=0, state=engine.begin(body.name, body.options), journal=[])
+    save = Save(id=str(uuid4()), schema_version=2, origin_name=body.name, revision=0,
+                state=engine.begin(body.name, body.options), journal=[])
     write(root, save)
     return view(save)
 
@@ -139,12 +187,13 @@ def import_save(document: dict, root: Annotated[Path, Depends(save_root)]):
     if document.get("ruleset") != "sword-of-cepheus-2e":
         raise HTTPException(422, "Choose a Sword of Cepheus 2e save. Traveller saves are incompatible.")
     version = document.get("schema_version")
-    if type(version) is not int or version != 1 or document.get("data_version") != "barbarian-1":
+    if type(version) is not int or version not in (1, 2) or document.get("data_version") != "barbarian-1":
         raise HTTPException(422, "This save version is unsupported.")
     try:
         save = Save.model_validate(document)
-        if save.revision != len(save.journal) or replay(save, save.revision) != save.state:
-            raise ValueError("The saved character does not match its action history.")
+        if save.schema_version == 2:
+            validate_save(save)
+        save = migrate(save)
     except (ValueError, TypeError, KeyError) as exc:
         raise HTTPException(422, "Invalid save or inconsistent character history.") from exc
     save.id = str(uuid4())
@@ -189,7 +238,7 @@ def action(key: UUID, body: Command, root: Annotated[Path, Depends(save_root)],
             return face
 
         try:
-            engine.advance(save.state, body.action, record)
+            engine.advance(save.state, body.action, record, interactive=True)
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from exc
         save.revision += 1

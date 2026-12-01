@@ -25,7 +25,7 @@ class KeyEffect(Model):
 
 
 class AmountEffect(Model):
-    op: Literal["benefit", "gold"]
+    op: Literal["benefit", "gold", "injury_detail"]
     amount: int
 
 
@@ -36,7 +36,7 @@ class TargetEffect(Model):
 
 
 class SimpleEffect(Model):
-    op: Literal["injury", "lose_benefits", "betray", "lose_ally", "retire", "allies", "crisis"]
+    op: Literal["injury", "lose_benefits", "betray", "lose_ally", "retire", "allies", "crisis", "aging_roll"]
 
 
 class CheckEffect(Model):
@@ -147,11 +147,17 @@ class Entry(Model):
     success: bool | None = None
 
 
+class AssetNote(Model):
+    name: str = ""
+    description: str = ""
+
+
 class Asset(Model):
     id: int
     label: str
     count: int = 1
     term: int
+    notes: dict[str, AssetNote] = Field(default_factory=dict)
 
 
 class Ledger(Model):
@@ -170,6 +176,12 @@ class Pending(Model):
     id: int
     prompt: str
     options: dict[str, list[Effect]]
+
+
+class Scene(Model):
+    kind: Literal["event", "aging", "benefit"]
+    first_entry: int
+    before_stats: dict[str, int] = Field(default_factory=dict)
 
 
 class State(Model):
@@ -191,6 +203,7 @@ class State(Model):
     event_stage: Literal["event", "aging", "benefit"] | None = None
     queue: list[Effect] = Field(default_factory=list)
     pending: Pending | None = None
+    scene: Scene | None = None
     forced: bool = False
     ledger: list[Ledger] = Field(default_factory=list)
     exchanged: list[str] = Field(default_factory=list)
@@ -232,10 +245,14 @@ class Action(Model):
         "roll_stats", "assign", "background", "enter", "service", "train",
         "raise_stat", "event", "resolve", "continue", "retire", "gold",
         "material", "exchange", "package", "reduce", "trait", "finalize",
+        "roll_step", "acknowledge", "rename", "annotate",
     ]
     value: str | None = Field(default=None, max_length=200)
     scores: list[int] | None = Field(default=None, max_length=6)
     choice_id: int | None = None
+    asset_id: int | None = Field(default=None, ge=1)
+    slot: int | None = Field(default=None, ge=1)
+    description: str | None = Field(default=None, max_length=500)
 
 
 def modifier(score: int) -> int:
@@ -259,6 +276,10 @@ def cap(state: State):
 def selections(state: State) -> dict[str, list[str]]:
     """The legal actions and their selectable values, shared by API and UI."""
     phase = state.phase
+    if state.scene:
+        if state.pending:
+            return {"resolve": list(state.pending.options)}
+        return {"roll_step": []} if state.queue else {"acknowledge": []}
     if phase in {"dead", "done"}:
         return {}
     if phase == "generate":
@@ -340,8 +361,8 @@ def ledger(state: State, reason: str, delta: int):
     entry(state, f"{reason}: {applied:+d} benefit(s).")
 
 
-def asset(state: State, label: str, count=1):
-    entry(state, f"Gained {label}." if count == 1 else f"Gained {count} × {label}.")
+def asset(state: State, label: str, count=1, *, message=None):
+    entry(state, message or (f"Gained {label}." if count == 1 else f"Gained {count} × {label}."))
     state.assets.append(Asset(id=state.log[-1].id, label=label, count=count, term=state.term_number))
 
 
@@ -392,6 +413,7 @@ def relationship(state: State, replacing: bool):
     if allies:
         item = allies[-1]
         entry(state, f"Lost {item.label.lower()} (relationship #{item.id}).")
+        item.notes.pop(str(item.count), None)
         item.count -= 1
         if not item.count:
             state.assets.remove(item)
@@ -399,10 +421,21 @@ def relationship(state: State, replacing: bool):
         asset(state, "Enemy")
 
 
-def resolve_effects(state: State, die: Die):
+ROLL_EFFECTS = {"table", "check", "gold", "allies", "injury", "injury_detail", "crisis", "aging_roll"}
+
+
+def resolve_effects(state: State, die: Die, *, trigger_roll=False):
     while state.queue and state.pending is None:
-        item = state.queue.pop(0)
+        item = state.queue[0]
         op = item.op
+        if op == "crisis" and all(state.characteristics.values()):
+            state.queue.pop(0)
+            continue
+        if state.scene and op in ROLL_EFFECTS:
+            if not trigger_roll:
+                return
+            trigger_roll = False
+        state.queue.pop(0)
         if op == "table":
             table_roll(state, item.key, die)
         elif op == "choice":
@@ -443,6 +476,13 @@ def resolve_effects(state: State, die: Die):
             entry(state, "The event forces retirement after completing this term.")
         elif op == "injury":
             injury(state, die)
+        elif op == "injury_detail":
+            injury_detail(state, die, item.amount)
+        elif op == "aging_roll":
+            result, _ = roll(state, die, "Aging", dm=-len(state.terms))
+            if result >= 1:
+                entry(state, "Aging has no effect this term.")
+            aging(state, result)
         elif op == "injury_reduce":
             state.characteristics[item.key] = max(1, state.characteristics[item.key] - item.amount)
             entry(state, f"Injury reduced {item.key} to {state.characteristics[item.key]}.")
@@ -460,10 +500,10 @@ def injury(state: State, die: Die):
                     - int(state.career_rules.martial), target=8)
     result = total - 8
     if result <= -6 or result == 0:
-        face, _ = roll(state, die, "Permanent injury detail", count=1)
-        labels = (("Hand lost", "Eye lost", "Foot lost") if result <= -6
-                  else ("Severe scars", "Finger lost", "Teeth lost"))
-        asset(state, labels[(face - 1) // 2])
+        if state.scene:
+            enqueue(state, effect("injury_detail", amount=result))
+        else:
+            injury_detail(state, die, result)
     elif result <= -2:
         enqueue(state, *(effect("injury_reduce", key=key, amount=1) for key in PHYSICAL))
         asset(state, "Physical injury")
@@ -475,6 +515,45 @@ def injury(state: State, die: Die):
         asset(state, "Visible scars")
     else:
         entry(state, "The injury leaves no lasting effects.")
+
+
+def injury_detail(state: State, die: Die, result: int):
+    face, _ = roll(state, die, "Permanent injury detail", count=1)
+    labels = (("Hand lost", "Eye lost", "Foot lost") if result <= -6
+              else ("Severe scars", "Finger lost", "Teeth lost"))
+    asset(state, labels[(face - 1) // 2])
+
+
+def open_scene(state: State, kind: Literal["event", "aging", "benefit"]):
+    state.event_stage = kind
+    state.scene = Scene(kind=kind, first_entry=len(state.log) + 1,
+                        before_stats=state.characteristics.copy())
+    state.phase = "resolve"
+
+
+def finish_term(state: State):
+    number = state.term_number
+    state.event_stage = "aging"
+    state.terms.append(Term(number=number, start_age=state.age, end_age=state.age + 4))
+    state.age += 4
+    entry(state, f"Term {number} completed at age {state.age}.")
+    return number
+
+
+def acknowledge(state: State):
+    kind = state.scene.kind
+    state.scene = None
+    if kind == "event" and finish_term(state) >= 4:
+        open_scene(state, "aging")
+        enqueue(state, effect("aging_roll"))
+        return
+    state.event_stage = None
+    if state.phase == "dead":
+        return
+    if kind == "benefit":
+        state.phase = "benefits" if state.balance else "traits"
+    else:
+        state.phase = "continue"
 
 
 def aging(state: State, result: int):
@@ -517,14 +596,10 @@ def crisis(state: State, die: Die):
 
 def settle(state: State, die: Die):
     resolve_effects(state, die)
-    if state.pending:
+    if state.scene or state.pending:
         return
     if state.event_stage == "event":
-        number = state.term_number
-        state.event_stage = "aging"
-        state.terms.append(Term(number=number, start_age=state.age, end_age=state.age + 4))
-        state.age += 4
-        entry(state, f"Term {number} completed at age {state.age}.")
+        number = finish_term(state)
         if number >= 4:
             result, _ = roll(state, die, "Aging", dm=-number)
             aging(state, result)
@@ -574,7 +649,8 @@ def spend(state: State, kind: str, value: str | None, die: Die):
                 existing.count += 60
                 entry(state, f"{label} budget increased to {existing.count} GP.")
             else:
-                asset(state, budget, 60)
+                message = f"Received a {label.lower()} allowance of 60 GP." if state.scene else None
+                asset(state, budget, 60, message=message)
         elif label == "Endurance":
             state.characteristics["END"] += 1
             entry(state, "END increased by 1.")
@@ -595,13 +671,50 @@ def spend(state: State, kind: str, value: str | None, die: Die):
             asset(state, label)
         state.gold += career.package_gold
         entry(state, f"Equipment package includes {career.package_gold} GP.")
-    if state.pending is None and state.balance == 0:
+    if state.scene is None and state.pending is None and state.balance == 0:
         state.phase = "traits"
 
 
-def advance(state: State, action: Action, die: Die):
+def asset_category(item: Asset) -> str:
+    label = item.label
+    if label in {"Ally", "Royal ally", "Enemy", "Noble enemy", "SOC relationship allowance (contact)"}:
+        return "Relationships"
+    if label in {"Language", "Additional language"}:
+        return "Languages"
+    if label in {"Hand lost", "Eye lost", "Foot lost", "Severe scars", "Finger lost",
+                 "Teeth lost", "Physical injury", "Visible scars"}:
+        return "Injuries"
+    if label.startswith("Referee review") or label == "Memory gap":
+        return "Referee notes"
+    return "Equipment and entitlements"
+
+
+def update_details(state: State, action: Action):
+    if action.choice_id is not None or action.scores is not None:
+        raise ValueError("Unexpected choice or scores.")
+    name = (action.value or "").strip()
+    if len(name) > 100:
+        raise ValueError("Enter a name of at most 100 characters.")
+    if action.kind == "rename":
+        if not name or action.asset_id is not None or action.slot is not None or action.description is not None:
+            raise ValueError("Enter a character name.")
+        state.name = name
+        return
+    item = next((item for item in state.assets if item.id == action.asset_id), None)
+    if (item is None or asset_category(item) not in {"Relationships", "Languages"}
+            or action.slot is None or action.slot > item.count):
+        raise ValueError("Choose an existing relationship or language.")
+    item.notes[str(action.slot)] = AssetNote(name=name, description=(action.description or "").strip())
+
+
+def advance(state: State, action: Action, die: Die, *, interactive=False):
     """Apply one validated action. Callers commit only after success."""
     kind, value = action.kind, action.value
+    if interactive and kind in {"rename", "annotate"}:
+        update_details(state, action)
+        return state
+    if action.asset_id is not None or action.slot is not None or action.description is not None:
+        raise ValueError("Asset details are only accepted when editing an asset.")
     allowed = selections(state)
     if kind not in allowed:
         raise ValueError("This action is unavailable in the current phase.")
@@ -644,9 +757,16 @@ def advance(state: State, action: Action, die: Die):
         if state.picks == 0:
             state.phase = "event"
     elif kind == "event":
-        state.event_stage = "event"
+        if interactive:
+            open_scene(state, "event")
+        else:
+            state.event_stage = "event"
         table_roll(state, state.career_rules.event_table, die)
         settle(state, die)
+    elif kind == "roll_step":
+        resolve_effects(state, die, trigger_roll=True)
+    elif kind == "acknowledge":
+        acknowledge(state)
     elif kind == "resolve":
         if action.choice_id != state.pending.id:
             raise ValueError("This choice is stale.")
@@ -659,6 +779,8 @@ def advance(state: State, action: Action, die: Die):
     elif kind == "retire":
         start_retirement(state)
     elif kind in {"gold", "material", "exchange", "package"}:
+        if interactive:
+            open_scene(state, "benefit")
         spend(state, kind, value, die)
     elif kind == "reduce":
         state.skills[value] -= 1
