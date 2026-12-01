@@ -1,0 +1,967 @@
+{
+  "source": "The Sword of Cepheus, second edition (Stellagama Publishing, 2024); Milestone 1 rules handoff",
+  "backgrounds": {
+    "Metropolis": [
+      "Streetwise",
+      "Liaison",
+      "Sneak"
+    ],
+    "Port Town": [
+      "Watercraft",
+      "Craft",
+      "Athletics"
+    ],
+    "Aristocracy": [
+      "Carousing",
+      "Riding",
+      "Govern"
+    ],
+    "Priestly Acolyte": [
+      "Religion",
+      "Liaison",
+      "Leadership"
+    ],
+    "Peasantry": [
+      "Animals",
+      "Riding",
+      "Athletics"
+    ],
+    "Barbaric Wastes": [
+      "Animals",
+      "Scout",
+      "Survival"
+    ]
+  },
+  "careers": [
+    {
+      "id": "barbarian",
+      "name": "Barbarian",
+      "martial": true,
+      "service": [
+        "Animals",
+        "Melee",
+        "Archery",
+        "Riding",
+        "Athletics",
+        "Survival"
+      ],
+      "specialist": [
+        "Survival",
+        "Sneak",
+        "Battle",
+        "Watercraft",
+        "Scout",
+        "Melee"
+      ],
+      "advanced": [
+        "Craft",
+        "Healing",
+        "Leadership",
+        "Liaison",
+        "Streetwise",
+        "Religion"
+      ],
+      "gold": [
+        10,
+        20,
+        30,
+        50,
+        100,
+        150
+      ],
+      "materials": [
+        "Weapon",
+        "Armor",
+        "Endurance",
+        "Retainer",
+        "Hound",
+        "Mount"
+      ],
+      "package_items": [
+        "Hide or fur armor",
+        "Battle axe",
+        "Short bow",
+        "20 arrows",
+        "Backpack",
+        "Bedroll"
+      ],
+      "package_gold": 5,
+      "event_table": "Barbarian"
+    }
+  ],
+  "traits": {
+    "Awareness": [
+      "INT",
+      9
+    ],
+    "Armor Piercing": [
+      "Melee",
+      1
+    ],
+    "Backstab": [
+      "Melee",
+      1
+    ],
+    "Blind Fighting": [
+      "Melee",
+      1
+    ],
+    "Beast Friendship": [
+      "Animals",
+      1
+    ],
+    "Berserker": [
+      "END",
+      9
+    ],
+    "Combat Healer": [
+      "Healing",
+      1
+    ],
+    "Battlemage": [
+      "Sorcery",
+      1
+    ]
+  },
+  "tables": {
+    "Barbarian": {
+      "2": {
+        "title": "Injury",
+        "effects": [
+          {
+            "op": "injury"
+          }
+        ]
+      },
+      "3": {
+        "title": "City experience",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose your reward.",
+            "options": {
+              "Carousing": [
+                {
+                  "op": "skill",
+                  "key": "Carousing"
+                }
+              ],
+              "Craft": [
+                {
+                  "op": "skill",
+                  "key": "Craft"
+                }
+              ],
+              "Streetwise": [
+                {
+                  "op": "skill",
+                  "key": "Streetwise"
+                }
+              ],
+              "language": [
+                {
+                  "op": "asset",
+                  "key": "Language",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "4": {
+        "title": "Spy",
+        "effects": [
+          {
+            "op": "check",
+            "key": "INT",
+            "passed": [
+              {
+                "op": "choice",
+                "prompt": "Choose your reward.",
+                "options": {
+                  "Deception": [
+                    {
+                      "op": "skill",
+                      "key": "Deception"
+                    }
+                  ],
+                  "Scout": [
+                    {
+                      "op": "skill",
+                      "key": "Scout"
+                    }
+                  ]
+                }
+              }
+            ],
+            "failed": []
+          }
+        ]
+      },
+      "5": {
+        "title": "Hardship",
+        "effects": [
+          {
+            "op": "check",
+            "key": "END",
+            "passed": [
+              {
+                "op": "skill",
+                "key": "Survival"
+              }
+            ],
+            "failed": [
+              {
+                "op": "injury"
+              }
+            ]
+          }
+        ]
+      },
+      "6": {
+        "title": "Escape from captivity",
+        "effects": [
+          {
+            "op": "benefit",
+            "amount": -1
+          }
+        ]
+      },
+      "7": {
+        "title": "Life event",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Where did this happen?",
+            "options": {
+              "Hinterlands": [
+                {
+                  "op": "table",
+                  "key": "Hinterlands"
+                }
+              ],
+              "Village": [
+                {
+                  "op": "table",
+                  "key": "Village"
+                }
+              ],
+              "City": [
+                {
+                  "op": "table",
+                  "key": "City"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "8": {
+        "title": "Rescue",
+        "effects": [
+          {
+            "op": "asset",
+            "key": "Ally",
+            "amount": 1
+          }
+        ]
+      },
+      "9": {
+        "title": "Travels",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose your reward.",
+            "options": {
+              "Survival": [
+                {
+                  "op": "skill",
+                  "key": "Survival"
+                }
+              ],
+              "Animals": [
+                {
+                  "op": "skill",
+                  "key": "Animals"
+                }
+              ],
+              "Riding": [
+                {
+                  "op": "skill",
+                  "key": "Riding"
+                }
+              ],
+              "language": [
+                {
+                  "op": "asset",
+                  "key": "Language",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "10": {
+        "title": "Heroism",
+        "effects": [
+          {
+            "op": "benefit",
+            "amount": 1
+          },
+          {
+            "op": "check",
+            "key": "END",
+            "passed": [
+              {
+                "op": "asset",
+                "key": "Ally",
+                "amount": 1
+              }
+            ],
+            "failed": [
+              {
+                "op": "injury"
+              }
+            ]
+          }
+        ]
+      },
+      "11": {
+        "title": "Treasure",
+        "effects": [
+          {
+            "op": "benefit",
+            "amount": 1
+          }
+        ]
+      },
+      "12": {
+        "title": "Patronage",
+        "effects": [
+          {
+            "op": "stat",
+            "key": "SOC",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    "Hinterlands": {
+      "2": {
+        "title": "Wild attack",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose a combat skill to test.",
+            "options": {
+              "Archery": [
+                {
+                  "op": "check",
+                  "key": "Archery",
+                  "passed": [],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ],
+              "Melee": [
+                {
+                  "op": "check",
+                  "key": "Melee",
+                  "passed": [],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "op": "skill",
+            "key": "Survival"
+          }
+        ]
+      },
+      "3": {
+        "title": "Lost reward",
+        "effects": [
+          {
+            "op": "benefit",
+            "amount": -1
+          }
+        ]
+      },
+      "4": {
+        "title": "Betrayal",
+        "effects": [
+          {
+            "op": "betray"
+          }
+        ]
+      },
+      "5": {
+        "title": "Costly decision",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose a relationship and its consequence.",
+            "options": {
+              "Ally and lose a benefit": [
+                {
+                  "op": "asset",
+                  "key": "Ally",
+                  "amount": 1
+                },
+                {
+                  "op": "benefit",
+                  "amount": -1
+                }
+              ],
+              "Enemy and gain a benefit": [
+                {
+                  "op": "asset",
+                  "key": "Enemy",
+                  "amount": 1
+                },
+                {
+                  "op": "benefit",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "6": {
+        "title": "Journey to the city",
+        "effects": [
+          {
+            "op": "table",
+            "key": "City"
+          }
+        ]
+      },
+      "7": {
+        "title": "Friendship",
+        "effects": [
+          {
+            "op": "asset",
+            "key": "Ally",
+            "amount": 1
+          }
+        ]
+      },
+      "8": {
+        "title": "New language",
+        "effects": [
+          {
+            "op": "asset",
+            "key": "Language",
+            "amount": 1
+          }
+        ]
+      },
+      "9": {
+        "title": "Learning",
+        "effects": [
+          {
+            "op": "stat",
+            "key": "EDU",
+            "amount": 1
+          }
+        ]
+      },
+      "10": {
+        "title": "Small fortune",
+        "effects": [
+          {
+            "op": "gold",
+            "amount": 10
+          }
+        ]
+      },
+      "11": {
+        "title": "Reward",
+        "effects": [
+          {
+            "op": "benefit",
+            "amount": 1
+          }
+        ]
+      },
+      "12": {
+        "title": "Unusual event",
+        "effects": [
+          {
+            "op": "table",
+            "key": "Unusual"
+          }
+        ]
+      }
+    },
+    "Village": {
+      "2": {
+        "title": "Injury",
+        "effects": [
+          {
+            "op": "injury"
+          }
+        ]
+      },
+      "3": {
+        "title": "Costly training",
+        "effects": [
+          {
+            "op": "benefit",
+            "amount": -1
+          },
+          {
+            "op": "choice",
+            "prompt": "Choose your reward.",
+            "options": {
+              "Melee": [
+                {
+                  "op": "skill",
+                  "key": "Melee"
+                }
+              ],
+              "Archery": [
+                {
+                  "op": "skill",
+                  "key": "Archery"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "4": {
+        "title": "Rival",
+        "effects": [
+          {
+            "op": "asset",
+            "key": "Enemy",
+            "amount": 1
+          }
+        ]
+      },
+      "5": {
+        "title": "Divided loyalties",
+        "effects": [
+          {
+            "op": "asset",
+            "key": "Ally",
+            "amount": 1
+          },
+          {
+            "op": "asset",
+            "key": "Enemy",
+            "amount": 1
+          }
+        ]
+      },
+      "6": {
+        "title": "Local knowledge",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose your reward.",
+            "options": {
+              "Streetwise": [
+                {
+                  "op": "skill",
+                  "key": "Streetwise"
+                }
+              ],
+              "language": [
+                {
+                  "op": "asset",
+                  "key": "Language",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "7": {
+        "title": "Friendship",
+        "effects": [
+          {
+            "op": "asset",
+            "key": "Ally",
+            "amount": 1
+          }
+        ]
+      },
+      "8": {
+        "title": "Recognition",
+        "effects": [
+          {
+            "op": "stat",
+            "key": "SOC",
+            "amount": 1
+          }
+        ]
+      },
+      "9": {
+        "title": "Reward",
+        "effects": [
+          {
+            "op": "benefit",
+            "amount": 1
+          }
+        ]
+      },
+      "10": {
+        "title": "Small fortune",
+        "effects": [
+          {
+            "op": "gold",
+            "amount": 10
+          }
+        ]
+      },
+      "11": {
+        "title": "A loss",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose what to give up.",
+            "options": {
+              "Lose a benefit": [
+                {
+                  "op": "benefit",
+                  "amount": -1
+                }
+              ],
+              "Lose an ally": [
+                {
+                  "op": "lose_ally"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "12": {
+        "title": "Unusual event",
+        "effects": [
+          {
+            "op": "table",
+            "key": "Unusual"
+          }
+        ]
+      }
+    },
+    "City": {
+      "2": {
+        "title": "Injury",
+        "effects": [
+          {
+            "op": "injury"
+          }
+        ]
+      },
+      "3": {
+        "title": "Betrayal",
+        "effects": [
+          {
+            "op": "betray"
+          }
+        ]
+      },
+      "4": {
+        "title": "Illness",
+        "effects": [
+          {
+            "op": "check",
+            "key": "Healing",
+            "passed": [],
+            "failed": [
+              {
+                "op": "choice",
+                "prompt": "Choose how to resolve the illness.",
+                "options": {
+                  "Lose 1 STR and END": [
+                    {
+                      "op": "stat",
+                      "key": "STR",
+                      "amount": -1
+                    },
+                    {
+                      "op": "stat",
+                      "key": "END",
+                      "amount": -1
+                    }
+                  ],
+                  "Resolve an injury": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "5": {
+        "title": "Hazard",
+        "effects": [
+          {
+            "op": "check",
+            "key": "DEX",
+            "passed": [
+              {
+                "op": "benefit",
+                "amount": -1
+              }
+            ],
+            "failed": [
+              {
+                "op": "injury"
+              }
+            ]
+          }
+        ]
+      },
+      "6": {
+        "title": "Expulsion",
+        "effects": [
+          {
+            "op": "lose_benefits"
+          },
+          {
+            "op": "retire"
+          }
+        ]
+      },
+      "7": {
+        "title": "Friendship",
+        "effects": [
+          {
+            "op": "asset",
+            "key": "Ally",
+            "amount": 1
+          }
+        ]
+      },
+      "8": {
+        "title": "New language",
+        "effects": [
+          {
+            "op": "asset",
+            "key": "Language",
+            "amount": 1
+          }
+        ]
+      },
+      "9": {
+        "title": "Small fortune",
+        "effects": [
+          {
+            "op": "gold",
+            "amount": 10
+          }
+        ]
+      },
+      "10": {
+        "title": "Reward",
+        "effects": [
+          {
+            "op": "benefit",
+            "amount": 1
+          }
+        ]
+      },
+      "11": {
+        "title": "Royal encounter",
+        "effects": [
+          {
+            "op": "check",
+            "key": "SOC",
+            "passed": [
+              {
+                "op": "asset",
+                "key": "Royal ally",
+                "amount": 1
+              }
+            ],
+            "failed": []
+          }
+        ]
+      },
+      "12": {
+        "title": "Unusual event",
+        "effects": [
+          {
+            "op": "table",
+            "key": "Unusual"
+          }
+        ]
+      }
+    },
+    "Unusual": {
+      "2": {
+        "title": "Strange instruction",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose your reward.",
+            "options": {
+              "Alchemy": [
+                {
+                  "op": "skill",
+                  "key": "Alchemy"
+                }
+              ],
+              "Artifice": [
+                {
+                  "op": "skill",
+                  "key": "Artifice"
+                }
+              ],
+              "Sorcery": [
+                {
+                  "op": "skill",
+                  "key": "Sorcery"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "3": {
+        "title": "Land and dispute",
+        "effects": [
+          {
+            "op": "asset",
+            "key": "Land grant",
+            "amount": 1
+          },
+          {
+            "op": "asset",
+            "key": "Noble enemy",
+            "amount": 1
+          }
+        ]
+      },
+      "4": {
+        "title": "Fortune lost",
+        "effects": [
+          {
+            "op": "lose_benefits"
+          }
+        ]
+      },
+      "5": {
+        "title": "Grave danger",
+        "effects": [
+          {
+            "op": "check",
+            "key": "END",
+            "passed": [],
+            "failed": [
+              {
+                "op": "injury"
+              },
+              {
+                "op": "injury"
+              }
+            ]
+          }
+        ]
+      },
+      "6": {
+        "title": "Rival",
+        "effects": [
+          {
+            "op": "asset",
+            "key": "Enemy",
+            "amount": 1
+          }
+        ]
+      },
+      "7": {
+        "title": "New friends",
+        "effects": [
+          {
+            "op": "allies"
+          }
+        ]
+      },
+      "8": {
+        "title": "Familiar",
+        "effects": [
+          {
+            "op": "asset",
+            "key": "Familiar",
+            "amount": 1
+          }
+        ]
+      },
+      "9": {
+        "title": "Enchanted treasure",
+        "effects": [
+          {
+            "op": "asset",
+            "key": "Magic item",
+            "amount": 1
+          }
+        ]
+      },
+      "10": {
+        "title": "Great fortune",
+        "effects": [
+          {
+            "op": "gold",
+            "amount": 100
+          }
+        ]
+      },
+      "11": {
+        "title": "Missing memories",
+        "effects": [
+          {
+            "op": "asset",
+            "key": "Memory gap",
+            "amount": 1
+          }
+        ]
+      },
+      "12": {
+        "title": "Religious recognition",
+        "effects": [
+          {
+            "op": "skill",
+            "key": "Religion"
+          },
+          {
+            "op": "stat",
+            "key": "SOC",
+            "amount": 1
+          }
+        ]
+      }
+    }
+  },
+  "pages": {
+    "backgrounds": "24\u201327",
+    "terms": "28\u201333",
+    "Barbarian": "37",
+    "Hinterlands": "49\u201351",
+    "Village": "49\u201351",
+    "City": "49\u201351",
+    "Unusual": "49\u201351",
+    "benefits": "30\u201335, 52\u201358",
+    "traits": "58\u201360",
+    "injury_aging": "70\u201371"
+  }
+}

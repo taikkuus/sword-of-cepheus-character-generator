@@ -1,0 +1,247 @@
+"""Local fantasy routes and atomic, versioned saves."""
+import fcntl
+import os
+import tempfile
+from collections.abc import Iterator
+from pathlib import Path
+from random import SystemRandom
+from typing import Annotated, Literal
+from uuid import UUID, uuid4
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import HTMLResponse
+from fastapi.templating import Jinja2Templates
+from pydantic import Field, StringConstraints
+
+from app.engine import soc2 as engine
+from app.engine import soc2_presentation as presentation
+
+router = APIRouter()
+templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
+UuidText = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")]
+Revision = Annotated[int, Field(ge=0, le=512)]
+Face = Annotated[int, Field(ge=1, le=6)]
+
+
+class Create(engine.Model):
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+    options: engine.Options = Field(default_factory=engine.Options)
+
+
+class Command(engine.Model):
+    action_id: UuidText
+    revision: Revision
+    action: engine.Action
+
+
+class Receipt(engine.Model):
+    command: Command
+    dice: list[Face] = Field(max_length=64)
+
+
+class Save(engine.Model):
+    ruleset: Literal["sword-of-cepheus-2e"] = "sword-of-cepheus-2e"
+    schema_version: Literal[1, 2]
+    origin_name: str | None = Field(default=None, min_length=1, max_length=100)
+    legacy_revision: Revision = 0
+    data_version: Literal["barbarian-1"] = "barbarian-1"
+    id: UuidText
+    revision: Revision
+    state: engine.State
+    journal: list[Receipt] = Field(max_length=512)
+
+
+def get_die() -> engine.Die:
+    random = SystemRandom()
+    return lambda sides: random.randint(1, sides)
+
+
+def save_root() -> Path:
+    return Path(os.environ.get("SOC2_SAVE_DIR", "data/soc2/saves"))
+
+
+def replay_dice(faces: list[int]) -> tuple[engine.Die, Iterator[int]]:
+    remaining = iter(faces)
+
+    def die(sides):
+        face = next(remaining, None)
+        if face is None or face > sides:
+            raise ValueError("Save contains missing or invalid dice.")
+        return face
+
+    return die, remaining
+
+
+def replay(save: Save, revision: int) -> engine.State:
+    state = engine.begin(save.origin_name or save.state.name, save.state.options)
+    seen = set()
+    for index, receipt in enumerate(save.journal[:revision]):
+        command = receipt.command
+        if command.revision != index or command.action_id in seen:
+            raise ValueError("Save contains an invalid action sequence.")
+        seen.add(command.action_id)
+        die, remaining = replay_dice(receipt.dice)
+        if save.schema_version == 2 and index == save.legacy_revision:
+            upgrade_state(state)
+        engine.advance(state, command.action, die,
+                       interactive=save.schema_version == 2 and index >= save.legacy_revision)
+        if next(remaining, None) is not None:
+            raise ValueError("Save contains unused dice.")
+    if save.schema_version == 2 and revision <= save.legacy_revision:
+        upgrade_state(state)
+    return state
+
+
+def upgrade_state(state: engine.State):
+    """Restore context for v1 choices without applying effects or rolling again."""
+    if not state.event_stage or not state.pending:
+        return
+    marker = {
+        "event": f"{state.career_rules.event_table} table",
+        "aging": "Aging", "benefit": "Spent on material: -1 benefit(s).",
+    }[state.event_stage]
+    first = next((entry.id for entry in reversed(state.log) if entry.text == marker), state.pending.id)
+    state.scene = engine.Scene(kind=state.event_stage, first_entry=first,
+                               before_stats=state.characteristics.copy())
+
+
+def validate_save(save: Save):
+    if save.revision != len(save.journal):
+        raise ValueError("Save revision and history disagree.")
+    if save.schema_version == 1:
+        if save.origin_name is not None or save.legacy_revision:
+            raise ValueError("Unexpected migration fields in version 1.")
+    elif save.origin_name is None or save.legacy_revision > save.revision:
+        raise ValueError("Invalid save migration boundary.")
+    if replay(save, save.revision) != save.state:
+        raise ValueError("The saved character does not match its action history.")
+
+
+def migrate(save: Save) -> Save:
+    if save.schema_version == 1:
+        validate_save(save)
+        save.schema_version = 2
+        save.origin_name = save.state.name
+        save.legacy_revision = save.revision
+        upgrade_state(save.state)
+    return save
+
+
+def write(root: Path, save: Save):
+    root.mkdir(parents=True, exist_ok=True)
+    path = root / f"{save.id}.json"
+    fd, temporary = tempfile.mkstemp(dir=root)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as stream:
+            stream.write(save.model_dump_json())
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, path)
+    finally:
+        Path(temporary).unlink(missing_ok=True)
+
+
+def read(root: Path, key: UUID) -> Save:
+    try:
+        return migrate(Save.model_validate_json((root / f"{key}.json").read_bytes()))
+    except FileNotFoundError as exc:
+        raise HTTPException(404, "Character not found in this local save directory.") from exc
+
+
+def view(save: Save):
+    state = save.state
+    return {
+        **save.model_dump(exclude={"journal"}),
+        "actions": engine.selections(state),
+        "scene": presentation.scene_view(state),
+        "narrative": {entry.id: details for entry in state.log
+                      if (details := presentation.narrative(entry))},
+        "asset_categories": {asset.id: engine.asset_category(asset) for asset in state.assets},
+        "derived": {
+            "career_name": state.career_rules.name if state.career else None,
+            "stamina": state.stamina, "lifeblood": 2 * state.stamina,
+            "modifiers": {key: engine.modifier(value) for key, value in state.characteristics.items()},
+            "skill_total": state.skill_total, "skill_budget": state.skill_budget,
+            "benefits": state.balance,
+            "trait_allowance": engine.TRAITS[len(state.terms) - 1] if state.terms else 0,
+            "maximum_terms": engine.MAX_TERMS,
+        },
+    }
+
+
+@router.get("/soc2", response_class=HTMLResponse)
+def page(request: Request):
+    return templates.TemplateResponse(request, "soc2.html", {"catalog": presentation.catalog()})
+
+
+@router.post("/api/soc2/characters", status_code=201)
+def create(body: Create, root: Annotated[Path, Depends(save_root)]):
+    save = Save(id=str(uuid4()), schema_version=2, origin_name=body.name, revision=0,
+                state=engine.begin(body.name, body.options), journal=[])
+    write(root, save)
+    return view(save)
+
+
+@router.post("/api/soc2/import", status_code=201)
+def import_save(document: dict, root: Annotated[Path, Depends(save_root)]):
+    if document.get("ruleset") != "sword-of-cepheus-2e":
+        raise HTTPException(422, "Choose a Sword of Cepheus 2e save. Traveller saves are incompatible.")
+    version = document.get("schema_version")
+    if type(version) is not int or version not in (1, 2) or document.get("data_version") != "barbarian-1":
+        raise HTTPException(422, "This save version is unsupported.")
+    try:
+        save = Save.model_validate(document)
+        if save.schema_version == 2:
+            validate_save(save)
+        save = migrate(save)
+    except (ValueError, TypeError, KeyError) as exc:
+        raise HTTPException(422, "Invalid save or inconsistent character history.") from exc
+    save.id = str(uuid4())
+    write(root, save)
+    return view(save)
+
+
+@router.get("/api/soc2/characters/{key}")
+def resume(key: UUID, root: Annotated[Path, Depends(save_root)]):
+    return view(read(root, key))
+
+
+@router.get("/api/soc2/characters/{key}/export")
+def export(key: UUID, root: Annotated[Path, Depends(save_root)]) -> Save:
+    return read(root, key)
+
+
+@router.post("/api/soc2/characters/{key}/actions")
+def action(key: UUID, body: Command, root: Annotated[Path, Depends(save_root)],
+           die: Annotated[engine.Die, Depends(get_die)]):
+    if not (root / f"{key}.json").is_file():
+        raise HTTPException(404, "Character not found in this local save directory.")
+    with (root / f"{key}.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        save = read(root, key)
+        for index, receipt in enumerate(save.journal):
+            if receipt.command.action_id == body.action_id:
+                if receipt.command != body:
+                    raise HTTPException(409, "This action ID was already used for another command.")
+                return view(save.model_copy(update={
+                    "revision": index + 1, "state": replay(save, index + 1),
+                }))
+        if save.revision != body.revision:
+            raise HTTPException(409, "The character changed. Reload the current state.")
+        if save.revision >= 512:
+            raise HTTPException(409, "This save has reached its action limit.")
+        faces = []
+
+        def record(sides):
+            face = die(sides)
+            faces.append(face)
+            return face
+
+        try:
+            engine.advance(save.state, body.action, record, interactive=True)
+        except ValueError as exc:
+            raise HTTPException(422, str(exc)) from exc
+        save.revision += 1
+        save.journal.append(Receipt(command=body, dice=faces))
+        write(root, save)
+        return view(save)

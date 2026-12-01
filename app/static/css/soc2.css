@@ -1,0 +1,112 @@
+.soc2 { height: auto; overflow: auto; }
+.soc2 .terminal-header { padding: 1.2rem clamp(1rem, 4vw, 3rem); }
+.soc2 h1 { font-size: clamp(1.45rem, 5vw, 2.25rem); }
+.soc2 h2 { font-size: 1.2rem; margin-bottom: .6rem; }
+.soc2 h3 { font-size: 1rem; margin: .8rem 0 .3rem; }
+.soc2 p { margin: .3rem 0 .65rem; }
+.soc2 .save-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem 1rem;
+  padding: .85rem 1rem 0;
+}
+.soc2 label { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.soc2 input, .soc2 select {
+  color: var(--text, #e3f7f1);
+  background: var(--bg, #111b1b);
+  border: 1px solid currentColor;
+  border-radius: .2rem;
+  padding: .3rem;
+  font: inherit;
+  max-width: 100%;
+}
+.soc2 #notice { padding: 0 1rem; min-height: 1.4rem; }
+.soc2 .layout {
+  display: grid;
+  grid-template-columns: minmax(13rem, .90fr) minmax(22rem, 1.85fr) minmax(12rem, .82fr);
+  grid-template-areas: "summary stage history";
+  padding-inline: clamp(.65rem, 2vw, 1.65rem);
+  align-items: start;
+  height: auto;
+  max-width: none;
+}
+.soc2 .fantasy-panel {
+  display: block;
+  padding: 1rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.soc2 .sheet, .soc2 .log-panel {
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+}
+.soc2 #controls { display: grid; gap: .75rem; }
+.soc2 form { display: flex; flex-wrap: wrap; gap: .5rem; align-items: end; }
+.soc2 fieldset { display: flex; flex-wrap: wrap; gap: .5rem; border: 0; }
+.soc2 ol, .soc2 ul { padding-left: 1.2rem; }
+.soc2 li { margin-bottom: .3rem; }
+.soc2 #last-roll:not(:empty) { margin: .8rem 0; }
+.soc2 .roll-readout { display: block; padding: .55rem; margin: .25rem 0; }
+.soc2 .sheet-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: .3rem; }
+.soc2 [hidden] { display: none !important; }
+.soc2 .sheet { grid-area: summary; }
+.soc2 .stage { grid-area: stage; }
+.soc2 .log-panel { grid-area: history; }
+.soc2 .sheet, .soc2 .log-panel { overscroll-behavior: contain; }
+.soc2 #term-context:not(:empty) {
+  margin-top: .65rem;
+  color: var(--accent, #7ef2cb);
+  font-weight: bold;
+}
+.soc2 .choice-form { display: grid; gap: .65rem; justify-items: start; }
+.soc2 .choice-form fieldset { display: block; width: 100%; }
+.soc2 legend { font-weight: bold; }
+.soc2 .decision-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: .45rem;
+  width: 100%;
+}
+.soc2 .decision-card {
+  display: block;
+  padding: .55rem .65rem;
+  border: 1px solid var(--border, #3c6159);
+  border-radius: 4px;
+  background: var(--bg-raised, #142023);
+  color: inherit;
+  font: inherit;
+}
+.soc2 .stat-card { text-align: left; cursor: pointer; }
+.soc2 .stat-card span, .soc2 .stat-card strong { display: block; }
+.soc2 .stat-card[aria-pressed="true"], .soc2 .option-card:has(:checked) {
+  border-color: var(--accent, #7ef2cb);
+  background: color-mix(in srgb, var(--accent, #7ef2cb) 13%, var(--bg, #111b1b));
+}
+.soc2 .option-card[data-available="true"] { cursor: pointer; }
+.soc2 .option-card[data-available="false"] { opacity: .62; }
+.soc2 .option-card > span { display: block; margin-top: .25rem; line-height: 1.4; }
+.soc2 .event-card { margin: .75rem 0; border-inline-start-width: 3px; }
+.soc2 .group-detail, .soc2 .outcome-line, .soc2 .next-step { line-height: 1.45; }
+.soc2 .next-step { margin-top: .8rem; font-weight: bold; }
+.soc2 table { width: 100%; border-collapse: collapse; text-align: left; }
+.soc2 caption { text-align: left; font-weight: bold; padding-block: .4rem; }
+.soc2 th, .soc2 td { padding: .35rem .45rem; border-bottom: 1px solid var(--border, #3c6159); }
+.soc2 th:nth-child(2), .soc2 td:nth-child(2) { white-space: nowrap; }
+.soc2 summary { cursor: pointer; }
+.soc2 .detail-form { display: grid; justify-items: start; margin-block: .4rem; }
+.soc2 textarea { width: 100%; min-height: 5em; font: inherit; color: inherit; background: var(--bg, #111b1b); }
+.soc2 .detail-form label { width: 100%; }
+.soc2 .detail-form input { width: 100%; }
+.soc2 form > p { flex-basis: 100%; }
+.soc2 .choice-form button, .soc2 #controls > button { justify-self: start; white-space: normal; }
+@media (max-width: 840px) {
+  .soc2 .layout {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "stage" "summary" "history";
+  }
+  .soc2 .stage { grid-row: auto; }
+  .soc2 .sheet, .soc2 .log-panel { position: static; max-height: none; }
+}

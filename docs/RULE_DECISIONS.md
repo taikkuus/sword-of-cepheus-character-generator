@@ -15,3 +15,20 @@ Use the 2024 core second edition as the default. The condensed v1.1 guide is sec
 | Finalization | Validate traits, derived values and equipment against verified inputs. | Check pp. 52–71 and 143–176 for prerequisites/effect ordering, gold, equipment and referee descriptors. Record a manual resolution where the rules explicitly leave a decision to the table. |
 
 Record the chosen ruling, exact citation, profile, rationale and regression cases here before implementing an ambiguous rule. Keep unrestricted architectural tests synthetic and clearly labeled until the source gate is met.
+
+## Milestone 1 implementation decisions
+
+The project-provided rules handoff supersedes the Milestone 0 source gate for this slice. Page references are from that handoff. The underlying PDFs were not independently checked.
+
+| Topic | Implemented interpretation |
+| --- | --- |
+| Core and options | Fixed allocation, selected training and four-year terms are core defaults. Rolled allocation and the recommended level-3 cap are explicit, persisted opt-ins. The milestone requires at least one term and limits progression to seven. Zero-term creation and the 42-point option are deferred. |
+| Service and training (pp. 27–33) | Preserve the background skill and require selecting a Service skill below 1. Melee/Melee Combat and Carouse/Carousing are represented by Melee and Carousing. Check EDU against the current score. Apply a hard level-2 ceiling to first-term training and event rewards. Redirect capped event rewards to a selected eligible nonmagical skill and exclude capped skills from ordinary training or benefit purchases. |
+| Event checks (pp. 14, 26, 29, 37, 49–51) | Natural 2/12 overrides apply to event task checks. Injury uses numerical Effect even on natural extremes. Raw table, treasure, aging and crisis rolls use their own results. Heroism grants one benefit on either branch. An unusual event can grant magical skills; later purchases may improve a magical skill already granted by that event. |
+| Aging and injury (pp. 70–71) | If one aging resolution reduces multiple characteristics to zero, roll one crisis check for the resolution and restore all affected scores to 1 on survival. A non-aging physical loss has a floor of 1. Result −6 is implemented and tested directly; the seven-term limit makes it unreachable with the normal dice. |
+| Benefits (pp. 30–35, 52–58) | Credit the career's initial benefit on entry and credit each term before the event so the same term can forfeit its roll. Apply losses against the current balance with a zero floor. Forced retirement settles the term before opening remaining benefits. If a Village loss offers an ally or benefit, offer the payable option when only one exists. |
+| Relationships and languages (pp. 25, 49–52) | Reserve one contact allowance per positive final SOC DM pending the allies/contacts wording review. Loss or betrayal targets the most recent eligible ally where more than one exists, and betrayal creates just one enemy. Track languages and campaign-specific rewards as referee entitlements. Campaign language names, individual NPCs, land details and magic-item stats are left to the table. |
+| Traits and skill budget (pp. 31, 33, 58–60) | Prefer the explicit master table over the handoff's conflicting shorthand formula. Validate prerequisites after player-directed skill reductions. If the eight-trait catalog cannot fill every slot, preserve the remaining slots as referee entitlements. Combat effects are outside character creation. |
+| Deferred rules | Variable term length, career changes, rank, group packages, condensed variants, and the optional Rogue/Vagabond continuation after City expulsion require separate scope. Full equipment selection and magical progression are deferred. |
+
+Before redistribution, verify applicable rules-content licensing and attribution against the actual core notices and condensed-reference notices. The software retains the upstream MIT notice.

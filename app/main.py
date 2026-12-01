@@ -1,13 +1,14 @@
 """
-FastAPI entrypoint for the Traveller character creator.
+FastAPI entrypoint for the character creators.
 
-The backend is deliberately stateless — the character lives in the browser
+The inherited Traveller endpoints are stateless — the character lives in the browser
 (localStorage) and is sent along with each request. The server applies rules
 and returns the updated character plus a structured log of what happened.
 """
 
 import os
 from pathlib import Path
+
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -18,6 +19,7 @@ from pydantic import BaseModel
 from .engine import lifepath, rules, dice as _dice
 from .engine.character import Character, new_character
 from .engine import pdf_export, pdf_sheet, foundry_export
+from .soc2 import router as soc2_router
 from .visitors import VisitorCounter
 
 
@@ -33,6 +35,7 @@ except FileNotFoundError:
     APP_VERSION = "dev"
 
 app = FastAPI(title="Traveller Character Creator", version=APP_VERSION)
+app.include_router(soc2_router)
 
 # Distinct-visitor counter shown in the terminal-id badge. Stored as salted IP
 # hashes (no raw IPs). Put VISITORS_FILE on a persistent volume so the count
