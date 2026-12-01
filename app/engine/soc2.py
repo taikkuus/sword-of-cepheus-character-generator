@@ -1,6 +1,7 @@
 """Human fantasy lifepath. Printed references are listed with the rule data."""
 from collections.abc import Callable
 from itertools import combinations
+import json
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -13,6 +14,8 @@ PICKS = (2, 2, 2, 1, 1, 1, 1)
 TRAITS = (1, 1, 2, 2, 3, 3, 4)
 MAX_TERMS = len(PICKS)
 Die = Callable[[int], int]
+DataVersion = Literal["barbarian-1", "human-2"]
+JACK = "Jack o’ Trades"
 
 
 class Model(BaseModel):
@@ -20,12 +23,12 @@ class Model(BaseModel):
 
 
 class KeyEffect(Model):
-    op: Literal["skill", "table"]
+    op: Literal["skill", "table", "skill_minimum", "material", "referee"]
     key: str
 
 
 class AmountEffect(Model):
-    op: Literal["benefit", "gold", "injury_detail"]
+    op: Literal["benefit", "gold", "injury_detail", "benefit_bonus", "wager_roll", "material_roll"]
     amount: int
 
 
@@ -36,12 +39,13 @@ class TargetEffect(Model):
 
 
 class SimpleEffect(Model):
-    op: Literal["injury", "lose_benefits", "betray", "lose_ally", "retire", "allies", "crisis", "aging_roll"]
+    op: Literal["injury", "lose_benefits", "betray", "lose_ally", "retire", "allies", "crisis", "aging_roll", "wager", "worst_injury", "random_item", "familiar", "land", "spell_item"]
 
 
 class CheckEffect(Model):
     op: Literal["check"]
     key: str
+    target: int = Field(default=8, ge=2)
     passed: list["Effect"]
     failed: list["Effect"]
 
@@ -62,6 +66,7 @@ ChoiceEffect.model_rebuild()
 
 class Row(Model):
     title: str
+    description: str = ""
     effects: list[Effect]
 
 
@@ -78,6 +83,10 @@ class Career(Model):
     materials: list[str] = Field(min_length=6, max_length=6)
     package_items: list[str]
     package_gold: int
+    package_silver: int = 0
+    package_copper: int = 0
+    description: str = ""
+    special: str = ""
 
 
 class Rules(Model):
@@ -87,6 +96,15 @@ class Rules(Model):
     careers: list[Career]
     traits: dict[str, tuple[str, int]]
     tables: dict[str, dict[int, Row]]
+    spells: list[str] = Field(default_factory=list)
+    familiars: list[str] = Field(default_factory=list)
+    potions: list[str] = Field(default_factory=list)
+
+    @property
+    def skills(self):
+        return sorted({*(skill for career in self.careers for skill in career.service + career.specialist + career.advanced),
+                       *(skill for group in self.backgrounds.values() for skill in group),
+                       "Deception", "Alchemy", "Artifice", "Sorcery"})
 
     @model_validator(mode="after")
     def check_tables(self):
@@ -116,15 +134,28 @@ class Rules(Model):
         return self
 
 
-RULES = Rules.model_validate_json(
-    (Path(__file__).parents[1] / "data/soc2/barbarian.json").read_bytes()
-)
+DATA = Path(__file__).parents[1] / "data/soc2"
+RULES = Rules.model_validate_json((DATA / "barbarian.json").read_bytes())
+
+
+def standard_rules():
+    definition = json.loads((DATA / "barbarian.json").read_bytes())
+    for filename in ("human-careers.json", "magical-careers.json", "human-shared.json"):
+        path = DATA / filename
+        if path.exists():
+            extra = json.loads(path.read_bytes())
+            definition["careers"].extend(extra.get("careers", []))
+            definition["tables"].update(extra.get("tables", {}))
+            definition["pages"].update(extra.get("pages", {}))
+            for key in ("spells", "familiars", "potions"):
+                if key in extra:
+                    definition[key] = extra[key]
+    return Rules.model_validate_json(json.dumps(definition))
+
+
+HUMAN_RULES = standard_rules()
 CAREERS = {career.id: career for career in RULES.careers}
-SKILLS = sorted({
-    *(skill for career in RULES.careers for skill in career.service + career.specialist + career.advanced),
-    *(skill for group in RULES.backgrounds.values() for skill in group),
-    "Deception", "Alchemy", "Artifice", "Sorcery",
-})
+SKILLS = RULES.skills
 
 
 MAGIC = {"Alchemy", "Artifice", "Sorcery"}
@@ -187,6 +218,7 @@ class Scene(Model):
 class State(Model):
     name: str = Field(min_length=1, max_length=100)
     options: Options
+    data_version: DataVersion = "barbarian-1"
     phase: Literal[
         "generate", "assign", "background", "career", "service", "train",
         "event", "resolve", "continue", "benefits", "traits", "done", "dead",
@@ -208,14 +240,32 @@ class State(Model):
     ledger: list[Ledger] = Field(default_factory=list)
     exchanged: list[str] = Field(default_factory=list)
     package: bool = False
+    retirement_rolling: bool = False
+    benefit_bonuses: int = 0
+    injury_candidates: list[int] = Field(default_factory=list)
+    spell_rewards: int = 0
+    known_spells: list[str] = Field(default_factory=list)
+    thematic_spells: list[str] = Field(default_factory=list)
     gold: int = 0
     assets: list[Asset] = Field(default_factory=list)
     traits: list[str] = Field(default_factory=list)
     log: list[Entry] = Field(default_factory=list)
 
     @property
+    def standard(self) -> bool:
+        return self.data_version == "human-2"
+
+    @property
+    def rules(self) -> Rules:
+        return HUMAN_RULES if self.standard else RULES
+
+    @property
     def career_rules(self) -> Career:
-        return CAREERS[self.career]
+        return next(career for career in self.rules.careers if career.id == self.career)
+
+    @property
+    def spell_allowance(self):
+        return 2 * self.skills.get("Sorcery", 0) + self.spell_rewards
 
     @property
     def balance(self):
@@ -245,13 +295,14 @@ class Action(Model):
         "roll_stats", "assign", "background", "enter", "service", "train",
         "raise_stat", "event", "resolve", "continue", "retire", "gold",
         "material", "exchange", "package", "reduce", "trait", "finalize",
-        "roll_step", "acknowledge", "rename", "annotate",
+        "roll_step", "acknowledge", "rename", "annotate", "back_to_stats", "spell",
     ]
     value: str | None = Field(default=None, max_length=200)
     scores: list[int] | None = Field(default=None, max_length=6)
     choice_id: int | None = None
     asset_id: int | None = Field(default=None, ge=1)
     slot: int | None = Field(default=None, ge=1)
+    use_bonus: bool = False
     description: str | None = Field(default=None, max_length=500)
 
 
@@ -259,18 +310,18 @@ def modifier(score: int) -> int:
     return score // 3 - 2
 
 
-def begin(name: str, options: Options) -> State:
-    state = State(name=name, options=options)
+def begin(name: str, options: Options, data_version: DataVersion = "barbarian-1") -> State:
+    state = State(name=name, options=options, data_version=data_version)
     if options.generation == "fixed":
         state.scores = ARRAY.copy()
         state.phase = "assign"
     return state
 
 
-def cap(state: State):
+def cap(state: State, skill=None):
     if state.term_number == 1 and state.phase in {"service", "train", "event", "resolve"} and state.event_stage != "benefit":
         return 2
-    return 3 if state.options.cap_three else float("inf")
+    return 3 if state.options.cap_three or (state.standard and skill == JACK) else float("inf")
 
 
 def selections(state: State) -> dict[str, list[str]]:
@@ -287,20 +338,26 @@ def selections(state: State) -> dict[str, list[str]]:
     if phase == "assign":
         return {"assign": []}
     if phase == "background":
-        return {"background": [f"{name}: {skill}" for name, skills in RULES.backgrounds.items()
-                               for skill in skills]}
+        actions = {"background": [f"{name}: {skill}" for name, skills in state.rules.backgrounds.items()
+                                  for skill in skills]}
+        if state.standard:
+            actions["back_to_stats"] = []
+        return actions
     if phase == "career":
-        eligible = [career.name for career in CAREERS.values()
+        eligible = [career.name for career in state.rules.careers
                     if all(state.characteristics[key] >= score
                            for key, score in career.prerequisites.items())]
-        return {"enter": eligible} if eligible else {}
+        actions = {"enter": eligible} if eligible else {}
+        if state.standard:
+            actions["back_to_stats"] = []
+        return actions
     if phase == "service":
         return {"service": [key for key in state.career_rules.service if state.skills[key] < 1]}
     if phase == "train":
         skills = state.career_rules.service + state.career_rules.specialist
         if state.characteristics["EDU"] >= 8:
             skills += state.career_rules.advanced
-        actions = {"train": [key for key in dict.fromkeys(skills) if state.skills.get(key, 0) < cap(state)]}
+        actions = {"train": [key for key in dict.fromkeys(skills) if state.skills.get(key, 0) < cap(state, key)]}
         if not state.stat_bought:
             actions["raise_stat"] = list(STATS)
         return actions
@@ -314,11 +371,11 @@ def selections(state: State) -> dict[str, list[str]]:
             actions["continue"] = []
         return actions
     if phase == "benefits":
-        skills = [key for key in SKILLS if key not in state.exchanged
-                  and state.skills.get(key, 0) < cap(state)
-                  and (key not in MAGIC or key in state.skills)]
+        skills = [key for key in state.rules.skills if key not in state.exchanged
+                  and state.skills.get(key, 0) < cap(state, key)
+                  and (state.standard or key not in MAGIC or key in state.skills)]
         actions = {"gold": [], "material": []}
-        if skills:
+        if skills and not state.retirement_rolling:
             actions["exchange"] = skills
         if not state.package:
             actions["package"] = []
@@ -334,7 +391,10 @@ def selections(state: State) -> dict[str, list[str]]:
         if choices:
             actions["trait"] = choices
     if len(state.traits) == allowance or not actions:
-        actions["finalize"] = []
+        if state.standard and len(state.known_spells) < state.spell_allowance:
+            actions["spell"] = [spell for spell in state.rules.spells if spell not in state.known_spells]
+        else:
+            actions["finalize"] = []
     return actions
 
 
@@ -385,7 +445,7 @@ EFFECT_ADAPTER = TypeAdapter(Effect)
 
 def table_roll(state: State, name: str, die: Die):
     total, _ = roll(state, die, f"{name} table")
-    row = RULES.tables[name][total]
+    row = state.rules.tables[name][total]
     entry(state, row.title)
     enqueue(state, *row.effects)
 
@@ -396,12 +456,12 @@ def skill_gain(state: State, key: str):
 
 
 def event_skill(state: State, key: str):
-    if state.skills.get(key, 0) < cap(state):
+    if state.skills.get(key, 0) < cap(state, key):
         skill_gain(state, key)
         return
-    options = {skill: [effect("skill", key=skill)] for skill in SKILLS
-               if skill not in MAGIC
-               and state.skills.get(skill, 0) < cap(state)}
+    options = {skill: [effect("skill", key=skill)] for skill in state.rules.skills
+               if (state.standard or skill not in MAGIC)
+               and state.skills.get(skill, 0) < cap(state, skill)}
     if options:
         pause(state, f"{key} is capped. Choose another skill to improve.", options)
     else:
@@ -421,7 +481,7 @@ def relationship(state: State, replacing: bool):
         asset(state, "Enemy")
 
 
-ROLL_EFFECTS = {"table", "check", "gold", "allies", "injury", "injury_detail", "crisis", "aging_roll"}
+ROLL_EFFECTS = {"table", "check", "gold", "allies", "injury", "injury_detail", "crisis", "aging_roll", "wager_roll", "worst_injury", "material_roll", "familiar", "random_item"}
 
 
 def resolve_effects(state: State, die: Die, *, trigger_roll=False):
@@ -449,10 +509,59 @@ def resolve_effects(state: State, die: Die, *, trigger_roll=False):
         elif op == "check":
             dm = (modifier(state.characteristics[item.key]) if item.key in STATS
                   else state.skills.get(item.key, 0))
-            _, success = roll(state, die, f"{item.key} check", dm=dm, target=8, natural=True)
+            _, success = roll(state, die, f"{item.key} check", dm=dm, target=item.target, natural=True)
             enqueue(state, *(item.passed if success else item.failed))
         elif op == "skill":
             event_skill(state, item.key)
+        elif op == "skill_minimum":
+            if state.skills.get(item.key, 0) < 1:
+                skill_gain(state, item.key)
+            else:
+                entry(state, f"{item.key} remains at {state.skills[item.key]} (already level 1 or higher).")
+        elif op == "benefit_bonus":
+            state.benefit_bonuses += item.amount
+            entry(state, f"Earned +1 on {item.amount} separate benefit roll(s).")
+        elif op == "wager":
+            options = {"Do not wager": []}
+            options.update({f"Wager {amount} benefit(s)": [effect("wager_roll", amount=amount)]
+                            for amount in range(1, state.balance + 1)})
+            pause(state, "Choose how many accrued benefits to wager on Carousing 8+.", options)
+        elif op == "wager_roll":
+            _, won = roll(state, die, "Carousing wager", dm=state.skills.get("Carousing", 0),
+                          target=8, natural=True)
+            ledger(state, "Gambling winnings" if won else "Gambling loss",
+                   max(1, item.amount // 2) if won else -item.amount)
+        elif op == "worst_injury":
+            state.injury_candidates.append(injury_roll(state, die))
+            if len(state.injury_candidates) == 1:
+                enqueue(state, item)
+            else:
+                worst = min(state.injury_candidates)
+                state.injury_candidates.clear()
+                entry(state, f"Apply the lower injury Effect ({worst:+d}) only.")
+                apply_injury(state, die, worst)
+        elif op == "material_roll":
+            material_roll(state, die, item.amount)
+        elif op == "material":
+            material_reward(state, item.key)
+        elif op == "familiar":
+            if any(a.label.startswith("Familiar: ") for a in state.assets):
+                material_reward(state, "Magic Item")
+            else:
+                group, _ = roll(state, die, "Familiar group", count=1)
+                index, _ = roll(state, die, "Familiar result", count=1)
+                asset(state, "Familiar: " + state.rules.familiars[(6 if group >= 4 else 0) + index - 1])
+        elif op == "random_item":
+            tens, _ = roll(state, die, "Potion tens", count=1)
+            units, _ = roll(state, die, "Potion units", count=1)
+            asset(state, "Potion: " + state.rules.potions[(tens - 1)*6 + units - 1])
+        elif op == "spell_item":
+            state.spell_rewards += 1
+            entry(state, "Gained one additional known spell; select it when finalizing.")
+        elif op == "land":
+            material_reward(state, "Holding" if state.career == "noble" else "Freehold")
+        elif op == "referee":
+            asset(state, "Referee review: " + item.key)
         elif op == "stat":
             state.characteristics[item.key] = max(1, state.characteristics[item.key] + item.amount)
             entry(state, f"{item.key} is now {state.characteristics[item.key]}.")
@@ -495,10 +604,17 @@ def resolve_effects(state: State, die: Die, *, trigger_roll=False):
             raise ValueError(f"Unsupported effect: {op}")
 
 
-def injury(state: State, die: Die):
+def injury_roll(state: State, die: Die):
     total, _ = roll(state, die, "Injury check", dm=modifier(state.characteristics["END"])
                     - int(state.career_rules.martial), target=8)
-    result = total - 8
+    return total - 8
+
+
+def injury(state: State, die: Die):
+    apply_injury(state, die, injury_roll(state, die))
+
+
+def apply_injury(state: State, die: Die, result: int):
     if result <= -6 or result == 0:
         if state.scene:
             enqueue(state, effect("injury_detail", amount=result))
@@ -632,13 +748,67 @@ def start_retirement(state: State):
     entry(state, "Retired from the career.")
 
 
-def spend(state: State, kind: str, value: str | None, die: Die):
+def material_reward(state: State, label: str):
+    if label.startswith("+"):
+        amount, key = label.split()
+        state.characteristics[key] += int(amount)
+        entry(state, f"{key} increased by {int(amount)}.")
+    elif label in {"Weapon", "Armor", "Mount", "Steed"}:
+        limit = 150 if label == "Steed" else 60
+        budget = f"{label} budget (GP)"
+        existing = next((item for item in state.assets if item.label == budget), None)
+        if existing:
+            existing.count += limit
+            entry(state, f"{label} budget increased to {existing.count} GP.")
+        else:
+            asset(state, budget, limit, message=f"Received a {label.lower()} allowance of {limit} GP.")
+    elif label in {"Hound", "Instrument"}:
+        choices = ("War dog", "Hunting dog") if label == "Hound" else ("Scientific instruments", "Healing instruments")
+        pause(state, f"Choose a {label.lower()} reward.",
+              {key: [effect("asset", key=key, amount=1)] for key in choices})
+    elif label == "Familiar":
+        if any(a.label.startswith("Familiar: ") for a in state.assets):
+            material_reward(state, "Magic Item")
+        else:
+            enqueue(state, effect("familiar"))
+    elif label == "Spell":
+        enqueue(state, effect("spell_item"))
+    elif label == "Ship" and any(a.label.startswith("Ship: ") for a in state.assets):
+        entry(state, "You already have a ship. Reroll this material benefit without spending another benefit.")
+        enqueue(state, effect("material_roll", amount=0))
+    else:
+        details = {
+            "Ship": "Ship: small galley or sailing ship (referee details)",
+            "Retainer": "Retainer (highest relevant skill 1, morale +2, normal wage)",
+            "Freehold": "Freehold (referee details; rental 10 GP/month)",
+            "Holding": "Holding (referee details; revenue 150 GP/season)",
+            "Magic Item": "Magic Item (referee-selected single-use item)",
+        }
+        asset(state, details.get(label, label))
+
+
+def material_roll(state: State, die: Die, bonus: int = 0):
+    total, _ = roll(state, die, "Material roll", count=1, dm=bonus)
+    material_reward(state, state.career_rules.materials[min(total, 6) - 1])
+
+
+def spend(state: State, kind: str, value: str | None, die: Die, *, use_bonus=False):
     career = state.career_rules
+    if use_bonus and (not state.standard or kind not in {"gold", "material"} or not state.benefit_bonuses):
+        raise ValueError("No benefit-roll bonus is available for this action.")
+    bonus = int(use_bonus)
+    state.benefit_bonuses -= bonus
+    if state.standard and kind in {"gold", "material"}:
+        state.retirement_rolling = True
     ledger(state, f"Spent on {kind}", -1)
-    if kind == "gold":
-        face, _ = roll(state, die, "Gold roll", count=1)
-        state.gold += career.gold[face - 1]
-        entry(state, f"Gained {career.gold[face - 1]} GP.")
+    if state.standard and kind == "material":
+        material_roll(state, die, bonus)
+        resolve_effects(state, die)
+    elif kind == "gold":
+        face, _ = roll(state, die, "Gold roll", count=1, dm=bonus)
+        gold = career.gold[min(face, 6) - 1]
+        state.gold += gold
+        entry(state, f"Gained {gold} GP.")
     elif kind == "material":
         face, _ = roll(state, die, "Material roll", count=1)
         label = career.materials[face - 1]
@@ -671,6 +841,9 @@ def spend(state: State, kind: str, value: str | None, die: Die):
             asset(state, label)
         state.gold += career.package_gold
         entry(state, f"Equipment package includes {career.package_gold} GP.")
+        for unit, coins in (("SP", career.package_silver), ("CP", career.package_copper)):
+            if coins:
+                asset(state, unit, coins, message=f"Equipment package includes {coins} {unit}.")
     if state.scene is None and state.pending is None and state.balance == 0:
         state.phase = "traits"
 
@@ -679,7 +852,7 @@ def asset_category(item: Asset) -> str:
     label = item.label
     if label in {"Ally", "Royal ally", "Enemy", "Noble enemy", "SOC relationship allowance (contact)"}:
         return "Relationships"
-    if label in {"Language", "Additional language"}:
+    if label in {"Language", "Additional language", "Standard human language"}:
         return "Languages"
     if label in {"Hand lost", "Eye lost", "Foot lost", "Severe scars", "Finger lost",
                  "Teeth lost", "Physical injury", "Visible scars"}:
@@ -713,6 +886,8 @@ def advance(state: State, action: Action, die: Die, *, interactive=False):
     if interactive and kind in {"rename", "annotate"}:
         update_details(state, action)
         return state
+    if action.use_bonus and kind not in {"gold", "material"}:
+        raise ValueError("Roll bonuses only apply to gold or materials.")
     if action.asset_id is not None or action.slot is not None or action.description is not None:
         raise ValueError("Asset details are only accepted when editing an asset.")
     allowed = selections(state)
@@ -728,6 +903,11 @@ def advance(state: State, action: Action, die: Die, *, interactive=False):
     if kind == "roll_stats":
         state.scores = [roll(state, die, f"Characteristic roll {i}")[0] for i in range(1, 7)]
         state.phase = "assign"
+    elif kind == "back_to_stats":
+        state.phase = "assign"
+        state.background = None
+        state.skills.clear()
+        entry(state, "Returned to characteristic assignment before career entry.")
     elif kind == "assign":
         if action.scores is None or sorted(action.scores) != sorted(state.scores):
             raise ValueError("Assign each generated score exactly once.")
@@ -740,7 +920,7 @@ def advance(state: State, action: Action, die: Die, *, interactive=False):
         skill_gain(state, skill)
         state.phase = "career"
     elif kind == "enter":
-        state.career = next(career.id for career in CAREERS.values() if career.name == value)
+        state.career = next(career.id for career in state.rules.careers if career.name == value)
         ledger(state, "Initial career benefit", 1)
         start_term(state)
     elif kind == "service":
@@ -781,17 +961,22 @@ def advance(state: State, action: Action, die: Die, *, interactive=False):
     elif kind in {"gold", "material", "exchange", "package"}:
         if interactive:
             open_scene(state, "benefit")
-        spend(state, kind, value, die)
+        spend(state, kind, value, die, use_bonus=action.use_bonus)
     elif kind == "reduce":
         state.skills[value] -= 1
         entry(state, f"Reduced {value} to {state.skills[value]} for the final skill limit.")
     elif kind == "trait":
         state.traits.append(value)
         entry(state, f"Selected {value}.")
+    elif kind == "spell":
+        state.known_spells.append(value)
+        entry(state, f"Learned {value}.")
     elif kind == "finalize":
         missing = TRAITS[len(state.terms) - 1] - len(state.traits)
         if missing:
             asset(state, "Referee review: remaining trait selection", missing)
+        if state.standard:
+            asset(state, "Standard human language")
         for stat, label in (("EDU", "Additional language"), ("SOC", "SOC relationship allowance (contact)")):
             count = modifier(state.characteristics[stat])
             if count > 0:
