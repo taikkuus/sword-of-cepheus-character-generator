@@ -286,6 +286,17 @@ def exercise(browser, base, viewport, directory, edge_saves):
     expect(page.locator("#controls")).to_contain_text("Profession · Bailiff")
     expect(page.locator("#controls")).to_contain_text("Material allowances")
     expect(page.locator("#history")).to_contain_text("Purchased Noble equipment package, including 81 GP")
+    # A package can use the final benefit. A later entitlement must still
+    # appear when the acknowledgment step produced no separate log entry.
+    assert page.evaluate("""lines => logHighlights(lines.map((text, index) => ({
+        id: -index - 1, term: 2, dice: [], text,
+    }))).map(row => row.text)""", [
+        "Spent on package: -1 benefit(s).", "Gained Saber.", "Equipment package includes 81 GP.",
+        "Gained Referee review: remaining trait selection (deferred by player).",
+    ]) == [
+        "Purchased Noble equipment package, including 81 GP.",
+        "Gained Referee review: remaining trait selection (deferred by player).",
+    ]
 
     button("New character").click()
     page.get_by_label("Name", exact=True).fill("Iria")

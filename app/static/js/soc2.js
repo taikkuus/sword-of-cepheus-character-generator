@@ -368,11 +368,14 @@ function logHighlights(entries, {scene = false} = {}) {
       i++;
     } else if (line.startsWith("Spent on package")) {
       const coins = [];
-      while (entries[i + 1] && /^Gained |^Equipment package includes /.test(entries[i + 1].text)) {
-        const item = entries[++i].text;
+      while (entries[i + 1]) {
+        const item = entries[i + 1].text;
         if (item.startsWith("Equipment package includes ")) {
           coins.push(item.slice("Equipment package includes ".length, -1));
+        } else if (coins.length || !item.startsWith("Gained ")) {
+          break;
         }
+        i++;
       }
       text = `Purchased ${character.derived.career_name} equipment package${coins.length ? `, including ${coins.join(", ")}` : ""}.`;
     } else if (line.startsWith("Spent on ") && next?.dice.length) {
