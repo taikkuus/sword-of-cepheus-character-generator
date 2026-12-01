@@ -29,7 +29,7 @@ Core p. 42 gives the Rogue a barrister option without specifying a fee or outcom
 
 All twelve rows in the source inventory are playable as single-career human lifepaths. The app exposes prerequisites and career data on the selection grid and renders event effects through one engine. Training and benefit table order is retained. Spell selection is part of finalization. An event-granted spell adds to the final Sorcery allowance even without Sorcery levels. A Shaman's thematic award is selected with player/referee confirmation because the core doesn't specify a spirit-animal spell mapping. The system records the chosen spell. Potion effects, magical casting, item prices beyond allowances, ongoing expenses, and other post-creation mechanics remain for 2.1. The optional single Rogue or Vagabond term after City Crime remains a referee option outside the current single-career flow. Optional rank, career changes, variable training rolls, campaign packages, points, non-human careers, the remaining traits, and additional export formats are deferred.
 
-New creation uses save schema 2 with data version `human-2`. Imports and resumes of `barbarian-1` use the original profiles and journal replay boundaries, including the existing schema 1 migration. New snapshots carry a matching state profile. Existing characters do not gain retroactive rewards or lose previous choices. Source-corrected event descriptions can be shown for old rolls without changing their recorded effects. The one supplied Barbarian export in this checkout replayed with the original age, characteristics, and log. The named Thorgar Ironhide, Barbara, and BarBrian exports were not available as separate fixtures.
+New creation uses save schema 2 with data version `human-3`. The final verification corrected Barbarian material roll 3. Earlier `human-2` characters keep their original data and journal replay. See the [final verification report](MILESTONE_2_VERIFICATION.md). Imports and resumes of `barbarian-1` use the original profiles and journal replay boundaries, including the existing schema 1 migration. New snapshots carry a matching state profile. Existing characters do not gain retroactive rewards or lose previous choices. Source-corrected event descriptions can be shown for old rolls without changing their recorded effects. The one supplied Barbarian export in this checkout replayed with the original age, characteristics, and log. The named Thorgar Ironhide, Barbara, and BarBrian exports were not available as separate fixtures.
 
 ## Rules discrepancy and correction summary
 
@@ -52,7 +52,7 @@ The release notices are in [licenses/RULES-CONTENT.md](../licenses/RULES-CONTENT
 
 Run `docker compose up --build` and open `http://localhost:2026/soc2`. For Python 3.12 setup and the save directory, see [Milestone 1](MILESTONE_1.md). The inherited Traveller application remains available at `/`.
 
-## Verification
+## Initial Milestone 2 verification
 
 - `.venv/bin/python -m pytest -q` passed 1,374 tests with two inherited deprecation warnings.
 - `.venv/bin/python -m pytest -q tests/test_soc2_human.py -k 'each_career or each_shared'` passed 248 fantasy cases covering every career and shared event row, and all six benefit rolls for each career. Branch checks explore explicit choices and successful and failed rolls.

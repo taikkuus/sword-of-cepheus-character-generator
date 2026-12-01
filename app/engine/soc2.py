@@ -14,7 +14,8 @@ PICKS = (2, 2, 2, 1, 1, 1, 1)
 TRAITS = (1, 1, 2, 2, 3, 3, 4)
 MAX_TERMS = len(PICKS)
 Die = Callable[[int], int]
-DataVersion = Literal["barbarian-1", "human-2"]
+DataVersion = Literal["barbarian-1", "human-2", "human-3"]
+LATEST_HUMAN_VERSION = "human-3"
 JACK = "Jack o’ Trades"
 
 
@@ -138,9 +139,12 @@ DATA = Path(__file__).parents[1] / "data/soc2"
 RULES = Rules.model_validate_json((DATA / "barbarian.json").read_bytes())
 
 
-def standard_rules():
+def standard_rules(*, corrections=False):
     definition = json.loads((DATA / "barbarian.json").read_bytes())
-    for filename in ("human-careers.json", "magical-careers.json", "human-shared.json"):
+    filenames = ["human-careers.json", "magical-careers.json", "human-shared.json"]
+    if corrections:
+        filenames.append("human-3-corrections.json")
+    for filename in filenames:
         extra = json.loads((DATA / filename).read_bytes())
         definition["careers"].extend(extra.get("careers", []))
         definition["tables"].update(extra.get("tables", {}))
@@ -154,7 +158,8 @@ def standard_rules():
     return Rules.model_validate_json(json.dumps(definition))
 
 
-HUMAN_RULES = standard_rules()
+HUMAN_RULES_V2 = standard_rules()
+HUMAN_RULES = standard_rules(corrections=True)
 CAREERS = {career.id: career for career in RULES.careers}
 SKILLS = RULES.skills
 
@@ -254,10 +259,12 @@ class State(Model):
 
     @property
     def standard(self) -> bool:
-        return self.data_version == "human-2"
+        return self.data_version != "barbarian-1"
 
     @property
     def rules(self) -> Rules:
+        if self.data_version == "human-2":
+            return HUMAN_RULES_V2
         return HUMAN_RULES if self.standard else RULES
 
     @property

@@ -36,3 +36,7 @@ Before redistribution, verify applicable rules-content licensing and attribution
 ## Milestone 2 source corrections
 
 The core and condensed PDFs were directly checked for Milestone 2. See the [source inventory, discrepancy table, and tests](MILESTONE_2.md). The core governs new `human-2` characters. The earlier rulings stay in effect when replaying saved `barbarian-1` characters. Core and condensed rank, background skill, random-training, and alternative Hero reward differences are retained as candidates for optional future rules.
+
+### Final Milestone 2 verification
+
+Core p. 37 gives a Barbarian +1 END on material roll 3. The `human-2` definition inherited the Milestone 1 label `Endurance`, which its generic resolver treated as an item. New `human-3` characters receive the characteristic increase. Original saves, including in-progress `human-2` characters, continue under the version they were created with. The documented interpretations for Relic, the barrister, spirit-animal spells, skill overflow, aging crises, SOC relationships, zero-term traits, and the benefit formula remain applicable. See [Milestone 2 final verification](MILESTONE_2_VERIFICATION.md).

@@ -543,6 +543,7 @@ function outcomeDetail(value) {
 
 function benefitPreview(career) {
   const wrap = element("div", undefined, "benefit-preview");
+  const materials = character.derived.career_materials[career.id] || career.materials;
   const table = element("table");
   const caption = element("caption", "Retirement benefit tables");
   const headers = element("tr");
@@ -552,7 +553,10 @@ function benefitPreview(career) {
   const body = element("tbody");
   career.gold.forEach((gold, index) => {
     const row = element("tr");
-    for (const cell of [index + 1, `${gold} GP`, catalog.materials[career.materials[index]] || career.materials[index]]) {
+    const material = materials[index];
+    const description = character.data_version === "human-2" && material === "Endurance"
+      ? "Record an Endurance entitlement (preserved legacy rule)." : catalog.materials[material] || material;
+    for (const cell of [index + 1, `${gold} GP`, description]) {
       row.append(element("td", cell));
     }
     body.append(row);
@@ -636,7 +640,7 @@ function retirementControls() {
     if (state.benefit_bonuses && selected !== "package") {
       field(controls, `Use +1 bonus (${state.benefit_bonuses} available)`, bonus);
     }
-    if (selected !== "package" && character.data_version === "human-2" && !state.retirement_rolling) {
+    if (selected !== "package" && character.data_version !== "barbarian-1" && !state.retirement_rolling) {
       controls.append(element("p", "Confirming your first random roll closes skill exchanges."));
     }
     controls.append(decisionButton(`Confirm: ${labels[selected]}`, () =>

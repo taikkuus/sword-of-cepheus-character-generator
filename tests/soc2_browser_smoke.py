@@ -172,7 +172,7 @@ def exercise(browser, base, viewport, directory):
     expect(page.locator("#summary")).to_contain_text("Old Tongue · Additional language")
     path = download_to("Éowyn-測試-soc2-character.json", "asa.json")
     exported = json.loads(path.read_text())
-    assert exported["data_version"] == "human-2"
+    assert exported["data_version"] == "human-3"
     assert exported["state"]["phase"] == "done"
     assert exported["state"]["terms"][-1]["end_age"] == 30
     assert exported["state"]["name"] == "Éowyn / 測試"

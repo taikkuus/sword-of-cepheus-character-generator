@@ -52,7 +52,7 @@ class Save(engine.Model):
 
 
 def get_rules_version() -> engine.DataVersion:
-    return "human-2"
+    return engine.LATEST_HUMAN_VERSION
 
 
 def get_die() -> engine.Die:
@@ -116,7 +116,7 @@ def validate_save(save: Save):
         if save.data_version != "barbarian-1" or save.origin_name is not None or save.legacy_revision:
             raise ValueError("Unexpected migration fields in version 1.")
     elif (save.origin_name is None or save.legacy_revision > save.revision
-          or (save.data_version == "human-2" and save.legacy_revision)):
+          or (save.data_version != "barbarian-1" and save.legacy_revision)):
         raise ValueError("Invalid save migration boundary.")
     if replay(save, save.revision) != save.state:
         raise ValueError("The saved character does not match its action history.")
@@ -172,6 +172,7 @@ def view(save: Save):
             "trait_allowance": engine.TRAITS[len(state.terms) - 1] if state.terms else 0,
             "maximum_terms": engine.MAX_TERMS,
             "spell_allowance": state.spell_allowance,
+            "career_materials": {career.id: career.materials for career in state.rules.careers},
             "eligible_careers": {career.name: [
                 key + f" {minimum}+ (current {state.characteristics.get(key, 0)})"
                 for key, minimum in career.prerequisites.items()
@@ -200,7 +201,7 @@ def import_save(document: dict, root: Annotated[Path, Depends(save_root)]):
     if document.get("ruleset") != "sword-of-cepheus-2e":
         raise HTTPException(422, "Choose a Sword of Cepheus 2e save. Traveller saves are incompatible.")
     version = document.get("schema_version")
-    if type(version) is not int or version not in (1, 2) or document.get("data_version") not in ("barbarian-1", "human-2"):
+    if type(version) is not int or version not in (1, 2) or document.get("data_version") not in ("barbarian-1", "human-2", "human-3"):
         raise HTTPException(422, "This save version is unsupported.")
     try:
         save = Save.model_validate(document)

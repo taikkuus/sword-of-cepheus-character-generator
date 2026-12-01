@@ -18,8 +18,8 @@ def command(state, kind, value=None, faces=(), **kwargs):
     assert next(unused, None) is None
 
 
-def ready(career, scores=None):
-    state = rules.begin("Mara", rules.Options(), "human-2")
+def ready(career, scores=None, *, data_version=rules.LATEST_HUMAN_VERSION):
+    state = rules.begin("Mara", rules.Options(), data_version)
     command(state, "assign", scores=scores or (
         [5, 6, 7, 9, 8, 10] if career.name == "Scholar" else [5, 6, 8, 9, 7, 10]))
     command(state, "background", "Peasantry: Animals")
@@ -121,7 +121,7 @@ def test_each_career_gold_material_and_package(career, face):
 
 
 def test_qualifications_and_initial_setup_navigation():
-    state = rules.begin("Mara", rules.Options(generation="rolled"), "human-2")
+    state = rules.begin("Mara", rules.Options(generation="rolled"), rules.LATEST_HUMAN_VERSION)
     command(state, "roll_stats", faces=[6, 6, 1, 4, 3, 4, 4, 4, 3, 3, 4, 5])
     original = state.scores.copy()
     command(state, "assign", scores=original)
@@ -241,7 +241,7 @@ def test_modern_pending_career_save_and_retry(tmp_path):
     try:
         with TestClient(app) as client:
             created = client.post("/api/soc2/characters", json={"name": "Mara"}).json()
-            assert created["data_version"] == "human-2"
+            assert created["data_version"] == rules.LATEST_HUMAN_VERSION
 
             def act(state, kind, **fields):
                 address = f'/api/soc2/characters/{state["id"]}/actions'
