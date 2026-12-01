@@ -879,5 +879,11 @@
       }
     }
   },
-  "pages": {}
+  "pages": {},
+  "career_updates": {
+    "barbarian": {
+      "description": "Survive outside settled lands and serve your tribe through hunting, travel, and conflict.",
+      "special": "The Hero event grants one benefit whether the Endurance check succeeds or fails."
+    }
+  }
 }

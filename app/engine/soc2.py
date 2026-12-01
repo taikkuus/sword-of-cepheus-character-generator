@@ -76,9 +76,9 @@ class Career(Model):
     martial: bool
     event_table: str
     prerequisites: dict[str, int] = Field(default_factory=dict)
-    service: list[str]
-    specialist: list[str]
-    advanced: list[str]
+    service: list[str] = Field(min_length=6, max_length=6)
+    specialist: list[str] = Field(min_length=6, max_length=6)
+    advanced: list[str] = Field(min_length=6, max_length=6)
     gold: list[int] = Field(min_length=6, max_length=6)
     materials: list[str] = Field(min_length=6, max_length=6)
     package_items: list[str]
@@ -147,6 +147,8 @@ def standard_rules():
             definition["careers"].extend(extra.get("careers", []))
             definition["tables"].update(extra.get("tables", {}))
             definition["pages"].update(extra.get("pages", {}))
+            for career in definition["careers"]:
+                career.update(extra.get("career_updates", {}).get(career["id"], {}))
             for key in ("spells", "familiars", "potions"):
                 if key in extra:
                     definition[key] = extra[key]
@@ -470,7 +472,8 @@ def event_skill(state: State, key: str):
 
 
 def relationship(state: State, replacing: bool):
-    allies = [item for item in state.assets if item.label in {"Ally", "Royal ally"}]
+    eligible = {"Ally", "Royal ally", "Noble ally"} if state.standard else {"Ally", "Royal ally"}
+    allies = [item for item in state.assets if item.label in eligible]
     if allies:
         item = allies[-1]
         entry(state, f"Lost {item.label.lower()} (relationship #{item.id}).")
@@ -502,7 +505,8 @@ def resolve_effects(state: State, die: Die, *, trigger_roll=False):
         elif op == "choice":
             options = dict(item.options)
             if "Lose an ally" in options:
-                if not any(a.label in {"Ally", "Royal ally"} for a in state.assets):
+                if not any(a.label in ({"Ally", "Royal ally", "Noble ally"} if state.standard else {"Ally", "Royal ally"})
+                           for a in state.assets):
                     del options["Lose an ally"]
                 elif not state.balance:
                     del options["Lose a benefit"]
@@ -855,7 +859,7 @@ def spend(state: State, kind: str, value: str | None, die: Die, *, use_bonus=Fal
 
 def asset_category(item: Asset) -> str:
     label = item.label
-    if label in {"Ally", "Royal ally", "Enemy", "Noble enemy", "SOC relationship allowance (contact)"}:
+    if label in {"Ally", "Royal ally", "Noble ally", "Enemy", "Noble enemy", "SOC relationship allowance (contact)"}:
         return "Relationships"
     if label in {"Language", "Additional language", "Standard human language"}:
         return "Languages"
@@ -879,7 +883,7 @@ def update_details(state: State, action: Action):
         state.name = name
         return
     item = next((item for item in state.assets if item.id == action.asset_id), None)
-    if (item is None or asset_category(item) not in {"Relationships", "Languages"}
+    if (item is None or asset_category(item) not in {"Relationships", "Languages", "Referee notes"}
             or action.slot is None or action.slot > item.count):
         raise ValueError("Choose an existing relationship or language.")
     item.notes[str(action.slot)] = AssetNote(name=name, description=(action.description or "").strip())
@@ -888,11 +892,11 @@ def update_details(state: State, action: Action):
 def advance(state: State, action: Action, die: Die, *, interactive=False):
     """Apply one validated action. Callers commit only after success."""
     kind, value = action.kind, action.value
+    if action.use_bonus and kind not in {"gold", "material"}:
+        raise ValueError("Roll bonuses only apply to gold or materials.")
     if interactive and kind in {"rename", "annotate"}:
         update_details(state, action)
         return state
-    if action.use_bonus and kind not in {"gold", "material"}:
-        raise ValueError("Roll bonuses only apply to gold or materials.")
     if action.asset_id is not None or action.slot is not None or action.description is not None:
         raise ValueError("Asset details are only accepted when editing an asset.")
     allowed = selections(state)

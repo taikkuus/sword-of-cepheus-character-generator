@@ -15,6 +15,8 @@ RUN pip install -r requirements.txt
 # Copy the application code and version file
 COPY app ./app
 COPY VERSION ./VERSION
+COPY LICENSE ./LICENSE
+COPY licenses ./licenses
 
 # Expose the port uvicorn will serve on
 EXPOSE 8000

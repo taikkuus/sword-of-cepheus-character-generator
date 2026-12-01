@@ -44,11 +44,15 @@ class Save(engine.Model):
     schema_version: Literal[1, 2]
     origin_name: str | None = Field(default=None, min_length=1, max_length=100)
     legacy_revision: Revision = 0
-    data_version: Literal["barbarian-1"] = "barbarian-1"
+    data_version: engine.DataVersion = "barbarian-1"
     id: UuidText
     revision: Revision
     state: engine.State
     journal: list[Receipt] = Field(max_length=512)
+
+
+def get_rules_version() -> engine.DataVersion:
+    return "human-2"
 
 
 def get_die() -> engine.Die:
@@ -73,7 +77,7 @@ def replay_dice(faces: list[int]) -> tuple[engine.Die, Iterator[int]]:
 
 
 def replay(save: Save, revision: int) -> engine.State:
-    state = engine.begin(save.origin_name or save.state.name, save.state.options)
+    state = engine.begin(save.origin_name or save.state.name, save.state.options, save.data_version)
     seen = set()
     for index, receipt in enumerate(save.journal[:revision]):
         command = receipt.command
@@ -109,9 +113,10 @@ def validate_save(save: Save):
     if save.revision != len(save.journal):
         raise ValueError("Save revision and history disagree.")
     if save.schema_version == 1:
-        if save.origin_name is not None or save.legacy_revision:
+        if save.data_version != "barbarian-1" or save.origin_name is not None or save.legacy_revision:
             raise ValueError("Unexpected migration fields in version 1.")
-    elif save.origin_name is None or save.legacy_revision > save.revision:
+    elif (save.origin_name is None or save.legacy_revision > save.revision
+          or (save.data_version == "human-2" and save.legacy_revision)):
         raise ValueError("Invalid save migration boundary.")
     if replay(save, save.revision) != save.state:
         raise ValueError("The saved character does not match its action history.")
@@ -155,16 +160,23 @@ def view(save: Save):
         "actions": engine.selections(state),
         "scene": presentation.scene_view(state),
         "narrative": {entry.id: details for entry in state.log
-                      if (details := presentation.narrative(entry))},
+                      if (details := presentation.narrative(entry, state))},
         "asset_categories": {asset.id: engine.asset_category(asset) for asset in state.assets},
         "derived": {
             "career_name": state.career_rules.name if state.career else None,
             "stamina": state.stamina, "lifeblood": 2 * state.stamina,
             "modifiers": {key: engine.modifier(value) for key, value in state.characteristics.items()},
             "skill_total": state.skill_total, "skill_budget": state.skill_budget,
+            "skill_limit": None if engine.cap(state) == float("inf") else engine.cap(state),
             "benefits": state.balance,
             "trait_allowance": engine.TRAITS[len(state.terms) - 1] if state.terms else 0,
             "maximum_terms": engine.MAX_TERMS,
+            "spell_allowance": state.spell_allowance,
+            "eligible_careers": {career.name: [
+                key + f" {minimum}+ (current {state.characteristics.get(key, 0)})"
+                for key, minimum in career.prerequisites.items()
+                if state.characteristics.get(key, 0) < minimum
+            ] for career in state.rules.careers},
         },
     }
 
@@ -175,9 +187,10 @@ def page(request: Request):
 
 
 @router.post("/api/soc2/characters", status_code=201)
-def create(body: Create, root: Annotated[Path, Depends(save_root)]):
+def create(body: Create, root: Annotated[Path, Depends(save_root)],
+           data_version: Annotated[engine.DataVersion, Depends(get_rules_version)]):
     save = Save(id=str(uuid4()), schema_version=2, origin_name=body.name, revision=0,
-                state=engine.begin(body.name, body.options), journal=[])
+                data_version=data_version, state=engine.begin(body.name, body.options, data_version), journal=[])
     write(root, save)
     return view(save)
 
@@ -187,7 +200,7 @@ def import_save(document: dict, root: Annotated[Path, Depends(save_root)]):
     if document.get("ruleset") != "sword-of-cepheus-2e":
         raise HTTPException(422, "Choose a Sword of Cepheus 2e save. Traveller saves are incompatible.")
     version = document.get("schema_version")
-    if type(version) is not int or version not in (1, 2) or document.get("data_version") != "barbarian-1":
+    if type(version) is not int or version not in (1, 2) or document.get("data_version") not in ("barbarian-1", "human-2"):
         raise HTTPException(422, "This save version is unsupported.")
     try:
         save = Save.model_validate(document)
