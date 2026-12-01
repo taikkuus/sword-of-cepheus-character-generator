@@ -55,74 +55,6 @@ TRAITS = {
     "Battlemage": "Gain +1 initiative while attempting to channel in combat, and Advantage on opposed dispelling or magic-resistance throws.",
 }
 
-NARRATIVES = {
-    "Barbarian": (
-        "Hard travel and violence catch up with you. Find out what lasting mark they leave.",
-        "Time in a city gives you the chance to learn from its people or its trades.",
-        "You spot signs that someone is spying. A quick mind could turn that discovery into useful experience.",
-        "A punishing stretch tests your endurance. You may come away more resourceful, or injured.",
-        "You escape captivity, but the ordeal costs you part of what you would take from the career.",
-        "Something outside your usual duties changes your story. Choose where it happened.",
-        "You bring somebody out of danger. They remember what you did for them.",
-        "Your route takes you beyond familiar country, where you can learn from the journey.",
-        "You take a serious risk to help others. Your deed earns a benefit, regardless of how the attempt ends.",
-        "You find something valuable enough to improve your prospects at retirement.",
-        "A patron takes an interest in you and raises your standing.",
-    ),
-    "Hinterlands": (
-        "A wild threat forces you to defend yourself. The encounter teaches a lesson in survival.",
-        "You leave the wilds with less reward than you expected.",
-        "A relationship turns against you.",
-        "An encounter leaves you choosing between a costly friend and a profitable feud.",
-        "The road brings you into a city, and its own troubles.",
-        "Someone in the hinterlands makes common cause with you.",
-        "Travel among unfamiliar people gives you a chance to learn their language.",
-        "Time spent learning in the wild adds to your education.",
-        "You come across a modest fortune away from settled lands.",
-        "Your efforts earn an unexpected reward.",
-        "Something out of the ordinary interrupts your journey.",
-    ),
-    "Village": (
-        "An incident in the village leaves you at risk of a lasting wound.",
-        "A costly lesson gives you practical experience with weapons.",
-        "Someone in the village takes offense and becomes an enemy.",
-        "A village dispute leaves you with a friend on one side and an enemy on the other.",
-        "Local people offer you a chance to learn how they speak or how their community works.",
-        "A villager comes to trust you and becomes an ally.",
-        "The village recognizes your contribution, improving your standing.",
-        "The people you helped find a way to reward you.",
-        "Village life brings an unexpected sum of gold.",
-        "A loss forces you to give up a benefit or a relationship.",
-        "Your visit takes an unusual turn.",
-    ),
-    "City": (
-        "The city proves dangerous, and you may carry a lasting injury away from it.",
-        "An old friendship turns sour in the crowded streets.",
-        "Illness strikes. A healing check determines whether you face lasting consequences.",
-        "An urban hazard leaves you choosing the best way through under pressure.",
-        "Trouble drives you out of your career and costs you your accumulated benefits.",
-        "You find somebody willing to stand by you in the city.",
-        "City life puts you in contact with speakers of another language.",
-        "An opportunity in the city pays out a modest sum of gold.",
-        "Your city dealings earn an unexpected reward.",
-        "An encounter at court gives you a chance to earn a powerful ally.",
-        "Even by city standards, what happens next is unusual.",
-    ),
-    "Unusual": (
-        "An unexpected teacher offers instruction in a magical discipline.",
-        "A land grant comes with a dispute and a powerful enemy.",
-        "A reversal wipes out the benefits you have accumulated.",
-        "Extreme danger threatens two injuries if your endurance fails you.",
-        "An encounter leaves somebody with a lasting grievance.",
-        "An unusual meeting brings several people into your circle.",
-        "A familiar enters your story. Work out its details with the referee.",
-        "You acquire a magic item whose details belong to the campaign.",
-        "An extraordinary discovery brings a sizeable sum of gold.",
-        "A gap in your memory leaves a mystery for the campaign.",
-        "A religious encounter deepens your knowledge and raises your standing.",
-    ),
-}
-
 MATERIALS = {
     "Weapon": "Weapon allowance of 60 GP. Repeated weapon rewards combine.",
     "Armor": "Armor allowance of 60 GP. Repeated armor rewards combine.",
@@ -284,7 +216,7 @@ def narrative(entry, state=None):
     if entry.total not in tables.get(table, {}):
         return None
     row = tables[table][entry.total]
-    description = row.description or NARRATIVES[table][entry.total - 2]
+    description = row.description or rules.HUMAN_RULES.tables[table][entry.total].description
     return dict(table=table, title=row.title, description=description,
                 effects=describe(row.effects))
 

@@ -251,7 +251,7 @@ function renderSummary() {
   addList(panel, "Known spells", state.known_spells || []);
   renderAssets(panel, state);
   if (state.phase === "done" || state.phase === "dead") {
-    panel.append(element("p", `Sword of Cepheus 2e · Save v${character.schema_version}`));
+    panel.append(element("p", `Human Lifepath · Save v${character.schema_version}`));
   }
 }
 
@@ -343,7 +343,7 @@ function renderScene() {
   if (scene?.changes.length) {
     addList(rollPanel, "Characteristic and DM changes", scene.changes.map(changesText));
     const endurance = scene.changes.find(change => change.key === "END");
-    if (endurance) rollPanel.append(element("p", healthChange(endurance.after - endurance.before)));
+    if (endurance) rollPanel.append(element("p", healthChange(endurance.after - endurance.before, true)));
   }
   if (scene?.step) rollPanel.append(element("p", scene.step[1], "next-step"));
 }
@@ -510,9 +510,11 @@ function careerPicker() {
   if (actions.back_to_stats) controls.append(decisionButton(labels.back_to_stats, () => submit({kind: "back_to_stats"}), "btn"));
 }
 
-function healthChange(enduranceDelta) {
+function healthChange(enduranceDelta, applied = false) {
   const {stamina, lifeblood} = character.derived;
-  return `Stamina ${stamina} → ${stamina + enduranceDelta}; Lifeblood ${lifeblood} → ${lifeblood + 2 * enduranceDelta}.`;
+  const beforeStamina = applied ? stamina - enduranceDelta : stamina;
+  const beforeLifeblood = applied ? lifeblood - 2 * enduranceDelta : lifeblood;
+  return `Stamina ${beforeStamina} → ${beforeStamina + enduranceDelta}; Lifeblood ${beforeLifeblood} → ${beforeLifeblood + 2 * enduranceDelta}.`;
 }
 
 function statDetail(value) {
@@ -756,7 +758,9 @@ function render() {
     description = state.pending?.prompt || (scene.step ? "Resolve the next step when ready."
       : "Review the outcome and acknowledge it to complete the term.");
   } else if (scene?.kind === "aging") {
-    title = scene.step?.[0] === "Roll aging crisis" || state.phase === "dead" ? "Aging Crisis" : "Aging";
+    const crisis = scene.step?.[0] === "Roll aging crisis"
+      || state.log.slice(scene.first_entry - 1).some(entry => entry.text === "Aging crisis survival");
+    title = crisis ? "Aging Crisis" : "Aging";
     description = state.pending?.prompt || (scene.step ? "Starting in term four, aging follows the career event."
       : "Review the result before continuing.");
   } else if (scene?.kind === "benefit") {

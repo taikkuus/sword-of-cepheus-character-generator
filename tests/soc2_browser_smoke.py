@@ -38,23 +38,35 @@ def exercise(browser, base, viewport, directory):
         button(kind).click()
 
     def train():
-        while page.get_by_role("button", name="Improve skill", exact=True).count():
+        while button("Improve skill").count():
             previous = page.locator("#explanation").inner_text()
+            if button("Improve skill").is_disabled():
+                page.locator('#controls input[name^="train-"]:not(:disabled)').first.check()
             button("Improve skill").click()
             expect(page.locator("#explanation")).not_to_have_text(previous)
         heading("Roll a career event")
         expect(page.locator("#last-roll")).to_be_empty()
 
-    button("STR Strength 5 · DM −1").click()
+    page.locator('[data-stat="STR"]').click()
     page.locator('[data-stat="SOC"]').click()
     expect(page.locator('[data-stat="STR"]')).to_contain_text("10 · DM +1")
     page.locator('[data-stat="STR"]').click()
     page.locator('[data-stat="SOC"]').click()
     expect(page.locator('[data-stat="STR"]')).to_contain_text("5 · DM −1")
-    button("Assign scores").click()
+    button("Confirm characteristics").click()
+    expect(button("Confirm background")).to_be_disabled()
     pick("Confirm background", "Athletics", "Peasantry")
+    expect(page.locator(".career-card[data-career]")).to_have_count(12)
+    page.locator('[data-career="shaman"]').click()
+    expect(button("Confirm career")).to_be_disabled()
+    button("Return to characteristic assignment").click()
+    heading("Assign characteristics")
+    button("Reset assignment").click()
+    button("Confirm characteristics").click()
+    pick("Confirm background", "Athletics", "Peasantry")
+    page.locator('[data-career="barbarian"]').click()
     expect(page.get_by_text("Retirement benefit tables")).to_be_visible()
-    button("Enter career").click()
+    button("Confirm career").click()
     pick("Train Service skill", "Melee", "Service")
 
     service = page.locator("#controls").get_by_role("group", name="Service", exact=True)
@@ -70,7 +82,7 @@ def exercise(browser, base, viewport, directory):
     heading("Career event")
     pick("Confirm choice", "Village")
     button("Roll Village event").click()
-    expect(page.locator("#event-context")).to_contain_text("Friendship")
+    expect(page.locator("#event-context")).to_contain_text("Marriage or close bond")
     expect(page.locator("#summary")).to_contain_text("Age 14")
     button("Acknowledge event").click()
     heading("Term complete")
@@ -82,6 +94,8 @@ def exercise(browser, base, viewport, directory):
     train()
     button("Roll career event").click()
     expect(page.locator("#event-context")).to_contain_text("Spy")
+    expect(page.locator("#last-roll")).to_contain_text("Success chance")
+    expect(page.locator("#history")).not_to_contain_text("Your tribe sends you to spy")
     button("Roll INT check").click()
     pick("Confirm choice", "Scout")
     button("Acknowledge event").click()
@@ -106,13 +120,19 @@ def exercise(browser, base, viewport, directory):
     expect(page.locator("#history")).to_contain_text("Career term 4")
 
     button("Retire").click()
-    for reward in ("Buy Barbarian equipment package", "Roll gold", "Roll material benefit"):
-        button(reward).click()
+    button("Exchange a benefit for a skill").click()
+    pick("Exchange benefit for a skill", "Archery")
+    button("Acknowledge reward").click()
+    for option, confirmation in [
+        ("Purchase the equipment package", "Confirm: Buy equipment package"),
+        ("Roll for gold", "Confirm: Roll gold"),
+        ("Roll for a material benefit", "Confirm: Roll material benefit"),
+    ]:
+        button(option).click()
+        button(confirmation).click()
         heading("Benefit reward")
         button("Acknowledge reward").click()
     expect(page.locator("#summary")).to_contain_text("Weapon budget: 60 GP")
-    pick("Exchange benefit for a skill", "Archery")
-    button("Acknowledge reward").click()
     heading("Finalize your character")
     expect(page.locator("#controls").get_by_role("radio", name="Battlemage")).to_be_disabled()
     pick("Select trait", "Beast Friendship")
@@ -152,11 +172,12 @@ def exercise(browser, base, viewport, directory):
     expect(page.locator("#summary")).to_contain_text("Old Tongue · Additional language")
     path = download_to("Éowyn-測試-soc2-character.json", "asa.json")
     exported = json.loads(path.read_text())
+    assert exported["data_version"] == "human-2"
     assert exported["state"]["phase"] == "done"
     assert exported["state"]["terms"][-1]["end_age"] == 30
     assert exported["state"]["name"] == "Éowyn / 測試"
 
-    page.get_by_role("button", name="New character").click()
+    page.get_by_role("button", name="New character", exact=True).click()
     expect(page.get_by_role("heading", name="Create a character")).to_be_visible()
     page.get_by_label("Resume", exact=True).select_option(exported["id"])
     expect(page.get_by_role("heading", name="Character complete")).to_be_visible()
@@ -165,6 +186,33 @@ def exercise(browser, base, viewport, directory):
     assert page.locator("#saved-character").input_value() != exported["id"]
     expect(page.get_by_role("heading", name="Character complete")).to_be_visible()
     expect(page.locator("#summary")).to_contain_text("Old Tongue · Additional language")
+    button("New character").click()
+    page.get_by_label("Name", exact=True).fill("Iria")
+    button("Begin lifepath").click()
+    button("Confirm characteristics").click()
+    pick("Confirm background", "Athletics", "Peasantry")
+    page.locator('[data-career="sorcerer"]').click()
+    button("Confirm career").click()
+    pick("Train Service skill", "Sorcery", "Service")
+    heading("Train for this term")
+    train()
+    button("Roll career event").click()
+    expect(page.locator("#event-context")).to_contain_text("Fame")
+    button("Acknowledge event").click()
+    button("Retire").click()
+    button("Roll for a material benefit").click()
+    button("Confirm: Roll material benefit").click()
+    button("Acknowledge reward").click()
+    button("Roll for gold").click()
+    button("Confirm: Roll gold").click()
+    button("Acknowledge reward").click()
+    pick("Select trait", "Battlemage")
+    pick("Learn selected spell", "Animate Dead")
+    pick("Learn selected spell", "Battle Zeal")
+    pick("Learn selected spell", "Scrying")
+    button("Finish character").click()
+    heading("Character complete")
+    expect(page.locator("#controls")).to_contain_text("Known spells")
     assert not errors, errors
     page.close()
 
@@ -194,7 +242,7 @@ def main():
             assert server.started
             browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
             for width, height in ((1280, 900), (390, 844)):
-                faces[:] = [3, 4, 3, 4, 2, 2, 4, 4, 4, 4, 3, 3, 3, 3, 2, 1]
+                faces[:] = [3, 4, 3, 4, 2, 2, 4, 4, 4, 4, 3, 3, 3, 3, 2, 1, 6, 6, 2, 1]
                 exercise(browser, f"http://127.0.0.1:{port}", {"width": width, "height": height}, directory)
                 assert not faces
                 print(f"{width}×{height}: creation, resume, final sheet and JSON round-trip passed")

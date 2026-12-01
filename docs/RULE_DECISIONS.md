@@ -32,3 +32,7 @@ The project-provided rules handoff supersedes the Milestone 0 source gate for th
 | Deferred rules | Variable term length, career changes, rank, group packages, condensed variants, and the optional Rogue/Vagabond continuation after City expulsion require separate scope. Full equipment selection and magical progression are deferred. |
 
 Before redistribution, verify applicable rules-content licensing and attribution against the actual core notices and condensed-reference notices. The software retains the upstream MIT notice.
+
+## Milestone 2 source corrections
+
+The core and condensed PDFs were directly checked for Milestone 2. See the [source inventory, discrepancy table, and tests](MILESTONE_2.md). The core governs new `human-2` characters. The earlier rulings stay in effect when replaying saved `barbarian-1` characters. Core and condensed rank, background skill, random-training, and alternative Hero reward differences are retained as candidates for optional future rules.

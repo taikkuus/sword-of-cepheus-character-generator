@@ -141,17 +141,15 @@ RULES = Rules.model_validate_json((DATA / "barbarian.json").read_bytes())
 def standard_rules():
     definition = json.loads((DATA / "barbarian.json").read_bytes())
     for filename in ("human-careers.json", "magical-careers.json", "human-shared.json"):
-        path = DATA / filename
-        if path.exists():
-            extra = json.loads(path.read_bytes())
-            definition["careers"].extend(extra.get("careers", []))
-            definition["tables"].update(extra.get("tables", {}))
-            definition["pages"].update(extra.get("pages", {}))
-            for career in definition["careers"]:
-                career.update(extra.get("career_updates", {}).get(career["id"], {}))
-            for key in ("spells", "familiars", "potions"):
-                if key in extra:
-                    definition[key] = extra[key]
+        extra = json.loads((DATA / filename).read_bytes())
+        definition["careers"].extend(extra.get("careers", []))
+        definition["tables"].update(extra.get("tables", {}))
+        definition["pages"].update(extra.get("pages", {}))
+        for career in definition["careers"]:
+            career.update(extra.get("career_updates", {}).get(career["id"], {}))
+        for key in ("spells", "familiars", "potions"):
+            if key in extra:
+                definition[key] = extra[key]
     definition["careers"].sort(key=lambda career: int(definition["pages"][career["event_table"]]))
     return Rules.model_validate_json(json.dumps(definition))
 
