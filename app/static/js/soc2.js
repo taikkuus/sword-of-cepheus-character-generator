@@ -327,8 +327,12 @@ function skillOutcome(line) {
   return {key: match[1], text: `${match[1]} ${level === 1 ? "1" : `${level - 1} → ${level}`}`};
 }
 
+function pluralizeBenefits(text) {
+  return text.replace(/(\d+) (benefit roll|benefit)\(s\)/g, (_, count, label) => counted(Number(count), label));
+}
+
 function displayOutcome(line) {
-  return line.replace("Gained Potion: ", "Gained ")
+  return pluralizeBenefits(line).replace("Gained Potion: ", "Gained ")
     .replace(/^Chose language\./, "Chose Language.")
     .replace(/^Gained one additional known spell.*$/, "Gained 1 additional known spell.")
     .replace(/^Received a (\w+) allowance of (\d+) GP\.$/, (_, kind, amount) =>
@@ -787,7 +791,7 @@ function groupsFor(kind, values) {
     }));
   }
   return [{cards: (["exchange", "reduce"].includes(kind) ? alphabetical(values) : values).map(value => ({
-    value, label: value === "language" ? "Language" : value, detail: kind === "raise_stat" ? statDetail(value)
+    value, label: value === "language" ? "Language" : pluralizeBenefits(value), detail: kind === "raise_stat" ? statDetail(value)
       : kind === "exchange" ? skillDetail(value)
       : kind === "reduce" ? `Level ${state.skills[value]} → ${state.skills[value] - 1}. ${catalog.skills[value] || ""}${value === "Athletics" ? " " + healthChange(-1) : ""}`
       : kind === "resolve" ? outcomeDetail(value) : "",

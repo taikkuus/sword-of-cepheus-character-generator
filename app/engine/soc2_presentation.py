@@ -217,7 +217,9 @@ def roll_step(state):
     if item.op == "wager_roll":
         dm = state.skills.get("Carousing", 0)
         chance = success_chance(dm, 8)
-        return "Roll Carousing wager", f"Roll 2d6 with {dm:+d} Carousing. Success chance {chance:.1%}. Your stake is {item.amount} benefit(s)."
+        benefits = "benefit" if item.amount == 1 else "benefits"
+        return "Roll Carousing wager", (f"Carousing check (8+) · 2d6 {dm:+d} · Success chance {chance:.1%}. "
+                                      f"You are wagering {item.amount} {benefits}.")
     if item.op == "familiar":
         return "Roll familiar", "Roll two dice on the familiar table to identify the creature."
     if item.op == "random_item":
