@@ -16,8 +16,8 @@ PICKS = (2, 2, 2, 1, 1, 1, 1)
 TRAITS = (1, 1, 2, 2, 3, 3, 4)
 MAX_TERMS = len(PICKS)
 Die = Callable[[int], int]
-DataVersion = Literal["barbarian-1", "human-2", "human-3", "human-4"]
-LATEST_HUMAN_VERSION = "human-4"
+DataVersion = Literal["barbarian-1", "human-2", "human-3", "human-4", "human-5"]
+LATEST_HUMAN_VERSION = "human-5"
 JACK = "Jack o’ Trades"
 
 
@@ -168,14 +168,25 @@ SKILLS = RULES.skills
 
 MAGIC = {"Alchemy", "Artifice", "Sorcery"}
 
+GENERATION_TABLES = json.loads((DATA / "generation-options.json").read_bytes())
+CAMPAIGN_PACKAGES = GENERATION_TABLES["packages"]
+RANK_TABLES = GENERATION_TABLES["rank"]
+
 
 
 class Options(Model):
-    generation: Literal["fixed", "rolled"] = "fixed"
+    generation: Literal["fixed", "rolled", "points"] = "fixed"
     cap_three: bool = False
+    training: Literal["choose", "roll"] = "choose"
+    term_length: Literal["fixed", "d6", "2d3"] = "fixed"
+    switching: bool = False
+    switch_penalty: Literal["old", "new", "none"] = "new"
+    rank: bool = False
+    campaign_packages: bool = False
 
 
 class Entry(Model):
+    career: str | None = None
     id: int
     term: int
     text: str
@@ -200,15 +211,24 @@ class Asset(Model):
 
 
 class Ledger(Model):
+    career: str | None = None
     term: int
     reason: str
     delta: int
 
 
 class Term(Model):
+    career: str | None = None
     number: int
     start_age: int
     end_age: int
+
+
+class CareerRank(Model):
+    base: str
+    modifier: int
+    promotions: int
+    title: str
 
 
 class Pending(Model):
@@ -229,7 +249,7 @@ class State(Model):
     data_version: DataVersion = "barbarian-1"
     phase: Literal[
         "generate", "assign", "background", "career", "service", "train",
-        "event", "resolve", "continue", "benefits", "traits", "done", "dead",
+        "event", "resolve", "continue", "switch_service", "benefits", "campaign", "traits", "done", "dead",
     ] = "generate"
     scores: list[int] = Field(default_factory=list)
     characteristics: dict[str, int] = Field(default_factory=dict)
@@ -250,6 +270,11 @@ class State(Model):
     package: bool = False
     retirement_rolling: bool = False
     benefit_bonuses: int = 0
+    career_bonuses: dict[str, int] = Field(default_factory=dict)
+    benefit_source: str | None = None
+    campaign_package: str | None = None
+    campaign_skill: str | None = None
+    ranks: dict[str, CareerRank] = Field(default_factory=dict)
     injury_candidates: list[int] = Field(default_factory=list)
     spell_rewards: int = 0
     known_spells: list[str] = Field(default_factory=list)
@@ -265,7 +290,11 @@ class State(Model):
 
     @property
     def full_traits(self) -> bool:
-        return self.data_version == "human-4"
+        return self.data_version in {"human-4", "human-5"}
+
+    @property
+    def expanded(self) -> bool:
+        return self.data_version == "human-5"
 
     @property
     def standard(self) -> bool:
@@ -290,9 +319,28 @@ class State(Model):
         return sum(entry.delta for entry in self.ledger)
 
     @property
+    def career_balances(self) -> dict[str, int]:
+        balances = {}
+        for row in self.ledger:
+            career = row.career or self.career
+            if career:
+                balances[career] = balances.get(career, 0) + row.delta
+        return balances
+
+    @property
+    def available_benefit_bonuses(self) -> int:
+        if self.expanded:
+            return self.career_bonuses.get(self.benefit_rules.id, 0)
+        return self.benefit_bonuses
+
+    @property
+    def benefit_rules(self) -> Career:
+        return next(career for career in self.rules.careers if career.id == (self.benefit_source or self.career))
+
+    @property
     def term_number(self):
         active = (self.event_stage == "event" or (self.event_stage is None
-                  and self.phase in {"service", "train", "event"}))
+                  and self.phase in {"service", "switch_service", "train", "event"}))
         return len(self.terms) + active
 
     @property
@@ -314,7 +362,9 @@ class Action(Model):
         "raise_stat", "event", "resolve", "continue", "retire", "gold",
         "material", "exchange", "package", "reduce", "trait", "finalize",
         "roll_step", "acknowledge", "rename", "annotate", "back_to_stats", "spell",
-        "spells_batch", "spell_draft", "defer_traits",
+        "spells_batch", "spell_draft", "defer_traits", "roll_service", "roll_training",
+        "switch", "switch_service", "roll_switch_service", "benefit_career",
+        "campaign_package", "campaign_skill", "skip_campaign",
     ]
     value: str | None = Field(default=None, max_length=200)
     scores: list[int] | None = Field(default=None, max_length=6)
@@ -334,6 +384,8 @@ def begin(name: str, options: Options, data_version: DataVersion = "barbarian-1"
     state = State(name=name, options=options, data_version=data_version)
     if options.generation == "fixed":
         state.scores = ARRAY.copy()
+        state.phase = "assign"
+    elif options.generation == "points" and state.expanded:
         state.phase = "assign"
     return state
 
@@ -413,6 +465,27 @@ def acquire_trait(state: State, action: Action):
         entry(state, "Gained two additional known spells from the Spells trait.")
 
 
+def eligible_careers(state: State):
+    return [career for career in state.rules.careers
+            if all(state.characteristics[key] >= score for key, score in career.prerequisites.items())]
+
+
+def training_tables(state: State):
+    career = state.career_rules
+    tables = {"Service": career.service, "Specialist": career.specialist}
+    if state.characteristics["EDU"] >= 8:
+        tables["Advanced Education"] = career.advanced
+    return tables
+
+
+def service_skills(state: State):
+    return [skill for skill in state.career_rules.service if state.skills.get(skill, 0) < 1]
+
+
+def new_service_skills(state: State):
+    return [skill for skill in dict.fromkeys(state.career_rules.service) if skill not in state.skills]
+
+
 def selections(state: State) -> dict[str, list[str]]:
     """The legal actions and their selectable values, shared by API and UI."""
     phase = state.phase
@@ -433,20 +506,28 @@ def selections(state: State) -> dict[str, list[str]]:
             actions["back_to_stats"] = []
         return actions
     if phase == "career":
-        eligible = [career.name for career in state.rules.careers
-                    if all(state.characteristics[key] >= score
-                           for key, score in career.prerequisites.items())]
+        eligible = [career.name for career in eligible_careers(state)]
         actions = {"enter": eligible} if eligible else {}
         if state.standard:
             actions["back_to_stats"] = []
         return actions
     if phase == "service":
-        return {"service": [key for key in state.career_rules.service if state.skills[key] < 1]}
+        if state.expanded and state.options.training == "roll":
+            return {"roll_service": []}
+        return {"service": service_skills(state)}
+    if phase == "switch_service":
+        if state.options.training == "roll":
+            return {"roll_switch_service": []}
+        return {"switch_service": new_service_skills(state)}
     if phase == "train":
-        skills = state.career_rules.service + state.career_rules.specialist
-        if state.characteristics["EDU"] >= 8:
-            skills += state.career_rules.advanced
-        actions = {"train": [key for key in dict.fromkeys(skills) if state.skills.get(key, 0) < cap(state, key)]}
+        tables = training_tables(state)
+        trainable = lambda skill: state.skills.get(skill, 0) < cap(state, skill)
+        if state.expanded and state.options.training == "roll":
+            available = [name for name, rows in tables.items() if any(map(trainable, rows))]
+            actions = {"roll_training": available} if available else {}
+        else:
+            skills = dict.fromkeys(skill for rows in tables.values() for skill in rows)
+            actions = {"train": [skill for skill in skills if trainable(skill)]}
         if not state.stat_bought:
             actions["raise_stat"] = list(STATS)
         return actions
@@ -458,6 +539,10 @@ def selections(state: State) -> dict[str, list[str]]:
         actions = {"retire": []}
         if not state.forced and len(state.terms) < MAX_TERMS:
             actions["continue"] = []
+            if state.expanded and state.options.switching:
+                careers = [career.name for career in eligible_careers(state) if career.id != state.career]
+                if careers:
+                    actions["switch"] = careers
         return actions
     if phase == "benefits":
         skills = [key for key in state.rules.skills if key not in state.exchanged
@@ -466,9 +551,19 @@ def selections(state: State) -> dict[str, list[str]]:
         actions = {"gold": [], "material": []}
         if skills and not state.retirement_rolling:
             actions["exchange"] = skills
+        if state.expanded:
+            balances = state.career_balances
+            sources = [career.name for career in state.rules.careers if balances.get(career.id, 0)]
+            if len(sources) > 1:
+                actions["benefit_career"] = sources
         if not state.package:
             actions["package"] = []
         return actions
+    if phase == "campaign":
+        if not state.campaign_package:
+            return {"campaign_package": list(CAMPAIGN_PACKAGES), "skip_campaign": []}
+        skills = [skill for skill in CAMPAIGN_PACKAGES[state.campaign_package] if state.skills.get(skill, 0) < 1]
+        return {"campaign_skill": skills, "skip_campaign": []} if skills else {"skip_campaign": []}
     if state.skill_total > state.skill_budget:
         return {"reduce": [key for key, level in state.skills.items() if level > 0]}
     actions = {}
@@ -487,8 +582,11 @@ def selections(state: State) -> dict[str, list[str]]:
     return actions
 
 
-def entry(state: State, text: str, **roll_fields):
-    state.log.append(Entry(id=len(state.log) + 1, term=state.term_number, text=text, **roll_fields))
+def entry(state: State, text: str, *, career=None, **roll_fields):
+    if state.expanded:
+        career = career or (state.benefit_source if state.event_stage == "benefit" else state.career)
+    state.log.append(Entry(id=len(state.log) + 1, term=state.term_number, career=career,
+                           text=text, **roll_fields))
 
 
 def roll(state: State, die: Die, text: str, count=2, sides=6, dm=0, target=None, natural=False):
@@ -504,10 +602,12 @@ def roll(state: State, die: Die, text: str, count=2, sides=6, dm=0, target=None,
     return total, success
 
 
-def ledger(state: State, reason: str, delta: int):
-    applied = max(-state.balance, delta)
-    state.ledger.append(Ledger(term=state.term_number, reason=reason, delta=applied))
-    entry(state, f"{reason}: {applied:+d} benefit(s).")
+def ledger(state: State, reason: str, delta: int, career=None):
+    source = (career or state.career) if state.expanded else None
+    balance = state.career_balances.get(source, 0) if source else state.balance
+    applied = max(-balance, delta)
+    state.ledger.append(Ledger(term=state.term_number, reason=reason, delta=applied, career=source))
+    entry(state, f"{reason}: {applied:+d} benefit(s).", career=source)
 
 
 def asset(state: State, label: str, count=1, *, message=None):
@@ -578,7 +678,7 @@ def resolve_effects(state: State, die: Die, *, trigger_roll=False):
     while state.queue and state.pending is None:
         item = state.queue[0]
         op = item.op
-        if op == "crisis" and all(state.characteristics.values()):
+        if op == "crisis" and not depleted_characteristics(state):
             state.queue.pop(0)
             continue
         if state.scene and op in ROLL_EFFECTS:
@@ -594,7 +694,7 @@ def resolve_effects(state: State, die: Die, *, trigger_roll=False):
                 if not any(a.label in ({"Ally", "Royal ally", "Noble ally"} if state.standard else {"Ally", "Royal ally"})
                            for a in state.assets):
                     del options["Lose an ally"]
-                elif not state.balance:
+                elif not (state.career_balances.get(state.career, 0) if state.expanded else state.balance):
                     del options["Lose a benefit"]
             pause(state, item.prompt, options)
         elif op == "check":
@@ -611,11 +711,13 @@ def resolve_effects(state: State, die: Die, *, trigger_roll=False):
                 entry(state, f"{item.key} remains at {state.skills[item.key]} (already level 1 or higher).")
         elif op == "benefit_bonus":
             state.benefit_bonuses += item.amount
+            if state.expanded:
+                state.career_bonuses[state.career] = state.career_bonuses.get(state.career, 0) + item.amount
             entry(state, f"Earned +1 on {item.amount} separate benefit roll(s).")
         elif op == "wager":
             options = {"Do not wager": []}
             options.update({f"Wager {amount} benefit(s)": [effect("wager_roll", amount=amount)]
-                            for amount in range(1, state.balance + 1)})
+                            for amount in range(1, (state.career_balances.get(state.career, 0) if state.expanded else state.balance) + 1)})
             pause(state, "Choose how many accrued benefits to wager on Carousing 8+.", options)
         elif op == "wager_roll":
             _, won = roll(state, die, "Carousing wager", dm=state.skills.get("Carousing", 0),
@@ -660,12 +762,19 @@ def resolve_effects(state: State, die: Die, *, trigger_roll=False):
         elif op == "referee":
             asset(state, "Referee review: " + item.key)
         elif op == "stat":
-            state.characteristics[item.key] = max(1, state.characteristics[item.key] + item.amount)
+            before = state.characteristics[item.key]
+            floor = min(1, before) if state.expanded else 1
+            state.characteristics[item.key] = max(floor, before + item.amount)
             entry(state, f"{item.key} is now {state.characteristics[item.key]}.")
         elif op == "benefit":
             ledger(state, "Event adjustment", item.amount)
         elif op == "lose_benefits":
-            ledger(state, "All accrued benefits lost", -state.balance)
+            if state.expanded:
+                for career, balance in state.career_balances.items():
+                    if balance:
+                        ledger(state, "All accrued benefits lost", -balance, career)
+            else:
+                ledger(state, "All accrued benefits lost", -state.balance)
         elif op == "asset":
             asset(state, item.key, item.amount)
         elif op in {"betray", "lose_ally"}:
@@ -690,7 +799,9 @@ def resolve_effects(state: State, die: Die, *, trigger_roll=False):
                 entry(state, "Aging has no effect this term.")
             aging(state, result)
         elif op == "injury_reduce":
-            state.characteristics[item.key] = max(1, state.characteristics[item.key] - item.amount)
+            before = state.characteristics[item.key]
+            floor = min(1, before) if state.expanded else 1
+            state.characteristics[item.key] = max(floor, before - item.amount)
             entry(state, f"Injury reduced {item.key} to {state.characteristics[item.key]}.")
         elif op == "aging_reduce":
             state.characteristics[item.key] = max(0, state.characteristics[item.key] - item.amount)
@@ -744,19 +855,24 @@ def open_scene(state: State, kind: Literal["event", "aging", "benefit", "trait"]
     state.phase = "resolve"
 
 
-def finish_term(state: State):
+def finish_term(state: State, die: Die):
     number = state.term_number
+    years = 4
+    if state.expanded and state.options.term_length != "fixed":
+        d6 = state.options.term_length == "d6"
+        years, _ = roll(state, die, "Term length", count=1 if d6 else 2, sides=6 if d6 else 3)
     state.event_stage = "aging"
-    state.terms.append(Term(number=number, start_age=state.age, end_age=state.age + 4))
-    state.age += 4
+    state.terms.append(Term(number=number, career=state.career if state.expanded else None,
+                            start_age=state.age, end_age=state.age + years))
+    state.age += years
     entry(state, f"Term {number} completed at age {state.age}.")
     return number
 
 
-def acknowledge(state: State):
+def acknowledge(state: State, die: Die):
     kind = state.scene.kind
     state.scene = None
-    if kind == "event" and finish_term(state) >= 4:
+    if kind == "event" and finish_term(state, die) >= 4:
         open_scene(state, "aging")
         enqueue(state, effect("aging_roll"))
         return
@@ -764,7 +880,7 @@ def acknowledge(state: State):
     if state.phase == "dead":
         return
     if kind == "benefit":
-        state.phase = "benefits" if state.balance else "traits"
+        next_retirement_step(state)
     elif kind == "trait":
         state.phase = "traits"
     else:
@@ -794,8 +910,13 @@ def aging(state: State, result: int):
         pause(state, "Choose which characteristics are affected by aging.", options)
 
 
+def depleted_characteristics(state: State):
+    before = state.scene.before_stats if state.expanded and state.scene else {}
+    return [key for key in STATS if state.characteristics.get(key) == 0 and before.get(key, 1) > 0]
+
+
 def crisis(state: State, die: Die):
-    depleted = [key for key in STATS if state.characteristics[key] == 0]
+    depleted = depleted_characteristics(state)
     if not depleted:
         return
     _, survived = roll(state, die, "Aging crisis survival", target=6)
@@ -814,7 +935,7 @@ def settle(state: State, die: Die):
     if state.scene or state.pending:
         return
     if state.event_stage == "event":
-        number = finish_term(state)
+        number = finish_term(state, die)
         if number >= 4:
             result, _ = roll(state, die, "Aging", dm=-number)
             aging(state, result)
@@ -823,7 +944,7 @@ def settle(state: State, die: Die):
             return
     if state.phase != "dead":
         if state.event_stage == "benefit":
-            state.phase = "benefits" if state.balance else "traits"
+            next_retirement_step(state)
         else:
             state.phase = "continue"
             if state.forced:
@@ -842,8 +963,58 @@ def start_term(state: State):
             state.skills.setdefault(key, 0)
 
 
+def next_retirement_step(state: State):
+    if state.balance:
+        state.phase = "benefits"
+        if state.expanded and not state.career_balances.get(state.benefit_source, 0):
+            state.benefit_source = next(career for career, count in state.career_balances.items() if count)
+    else:
+        state.phase = "campaign" if state.expanded and state.options.campaign_packages else "traits"
+
+
+def start_switch(state: State, destination: Career):
+    old = state.career
+    state.career = destination.id
+    entry(state, f"Switched to {destination.name}.")
+    start_term(state)
+    if new_service_skills(state):
+        state.phase = "switch_service"
+    else:
+        entry(state, "You already know every Service skill in this career.")
+    penalty = state.options.switch_penalty
+    if penalty != "none":
+        # The new term's credit covers a switch when no old rolls remain.
+        source = old if penalty == "old" and state.career_balances[old] else destination.id
+        reason = "Career switch cost"
+        if penalty == "old" and source != old:
+            reason += " (old career had no benefits left)"
+        ledger(state, reason, -1, source)
+
+
+def finish_training_pick(state: State):
+    state.picks -= 1
+    if state.picks == 0:
+        state.phase = "event"
+
+
+def determine_ranks(state: State, die: Die):
+    for career_id in dict.fromkeys(term.career for term in state.terms):
+        career = next(career for career in state.rules.careers if career.id == career_id)
+        titles = RANK_TABLES["titles"][career_id]
+        minima = RANK_TABLES["noble_soc_minima" if career_id == "noble" else "soc_minima"]
+        base = max(0, sum(state.characteristics["SOC"] >= minimum for minimum in minima) - 1)
+        total, _ = roll(state, die, f"{career.name} rank modifier")
+        adjustment = RANK_TABLES["modifiers"][total - 2]
+        promotions = sum(row.career == career_id and row.reason == "Spent on exchange"
+                         for row in state.ledger) // 2
+        rank = min(len(titles) - 1, max(0, base + adjustment + promotions))
+        state.ranks[career_id] = CareerRank(base=titles[base], modifier=adjustment,
+                                           promotions=promotions, title=titles[rank])
+        entry(state, f"{career.name} rank: {titles[rank]}.")
+
+
 def start_retirement(state: State):
-    state.phase = "benefits" if state.balance else "traits"
+    next_retirement_step(state)
     entry(state, "Retired from the career.")
 
 
@@ -888,18 +1059,20 @@ def material_reward(state: State, label: str):
 
 def material_roll(state: State, die: Die, bonus: int = 0):
     total, _ = roll(state, die, "Material roll", count=1, dm=bonus)
-    material_reward(state, state.career_rules.materials[min(total, 6) - 1])
+    material_reward(state, state.benefit_rules.materials[min(total, 6) - 1])
 
 
 def spend(state: State, kind: str, value: str | None, die: Die, *, use_bonus=False):
-    career = state.career_rules
-    if use_bonus and (not state.standard or kind not in {"gold", "material"} or not state.benefit_bonuses):
+    career = state.benefit_rules
+    if use_bonus and (not state.standard or kind not in {"gold", "material"} or not state.available_benefit_bonuses):
         raise ValueError("No benefit-roll bonus is available for this action.")
     bonus = int(use_bonus)
     state.benefit_bonuses -= bonus
+    if state.expanded and bonus:
+        state.career_bonuses[career.id] -= bonus
     if state.standard and kind in {"gold", "material"}:
         state.retirement_rolling = True
-    ledger(state, f"Spent on {kind}", -1)
+    ledger(state, f"Spent on {kind}", -1, career.id)
     if state.standard and kind == "material":
         material_roll(state, die, bonus)
         resolve_effects(state, die)
@@ -1029,7 +1202,10 @@ def advance(state: State, action: Action, die: Die, *, interactive=False):
         state.skills.clear()
         entry(state, "Returned to characteristic assignment before career entry.")
     elif kind == "assign":
-        if action.scores is None or sorted(action.scores) != sorted(state.scores):
+        if state.expanded and state.options.generation == "points":
+            if action.scores is None or len(action.scores) != len(STATS) or min(action.scores) < 0 or sum(action.scores) != 42:
+                raise ValueError("Assign exactly 42 points across all six characteristics.")
+        elif action.scores is None or sorted(action.scores) != sorted(state.scores):
             raise ValueError("Assign each generated score exactly once.")
         state.characteristics = dict(zip(STATS, action.scores))
         entry(state, "Assigned characteristics.")
@@ -1043,9 +1219,33 @@ def advance(state: State, action: Action, die: Die, *, interactive=False):
         state.career = next(career.id for career in state.rules.careers if career.name == value)
         ledger(state, "Initial career benefit", 1)
         start_term(state)
-    elif kind == "service":
+    elif kind in {"service", "roll_service"}:
+        if kind == "roll_service":
+            face, _ = roll(state, die, "Initial Service training", count=1)
+            value = state.career_rules.service[face - 1]
+            if value not in service_skills(state):
+                entry(state, f"{value} already has level 1. Roll again for initial Service training.")
+                return state
         skill_gain(state, value)
         state.phase = "train"
+    elif kind in {"switch_service", "roll_switch_service"}:
+        if kind == "roll_switch_service":
+            face, _ = roll(state, die, "New career Service skill", count=1)
+            value = state.career_rules.service[face - 1]
+            if value not in new_service_skills(state):
+                entry(state, f"You already know {value}. Roll again for the new career Service skill.")
+                return state
+        state.skills[value] = 0
+        entry(state, f"New career Service skill: {value} 0.")
+        state.phase = "train"
+    elif kind == "roll_training":
+        face, _ = roll(state, die, f"{value} training", count=1)
+        skill = training_tables(state)[value][face - 1]
+        if state.skills.get(skill, 0) < cap(state, skill):
+            skill_gain(state, skill)
+            finish_training_pick(state)
+        else:
+            entry(state, f"{skill} is at the skill cap. Roll again without spending a training pick.")
     elif kind in {"train", "raise_stat"}:
         if kind == "train":
             skill_gain(state, value)
@@ -1053,9 +1253,7 @@ def advance(state: State, action: Action, die: Die, *, interactive=False):
             state.characteristics[value] += 1
             state.stat_bought = True
             entry(state, f"Training raised {value} to {state.characteristics[value]}.")
-        state.picks -= 1
-        if state.picks == 0:
-            state.phase = "event"
+        finish_training_pick(state)
     elif kind == "event":
         if interactive:
             open_scene(state, "event")
@@ -1066,7 +1264,7 @@ def advance(state: State, action: Action, die: Die, *, interactive=False):
     elif kind == "roll_step":
         resolve_effects(state, die, trigger_roll=True)
     elif kind == "acknowledge":
-        acknowledge(state)
+        acknowledge(state, die)
     elif kind == "resolve":
         if action.choice_id != state.pending.id:
             raise ValueError("This choice is stale.")
@@ -1076,8 +1274,22 @@ def advance(state: State, action: Action, die: Die, *, interactive=False):
         settle(state, die)
     elif kind == "continue":
         start_term(state)
+    elif kind == "switch":
+        start_switch(state, next(career for career in state.rules.careers if career.name == value))
     elif kind == "retire":
         start_retirement(state)
+    elif kind == "benefit_career":
+        state.benefit_source = next(career.id for career in state.rules.careers if career.name == value)
+    elif kind == "campaign_package":
+        state.campaign_package = value
+        entry(state, f"Selected the {value} campaign package.")
+    elif kind == "campaign_skill":
+        state.campaign_skill = value
+        skill_gain(state, value)
+        state.phase = "traits"
+    elif kind == "skip_campaign":
+        state.phase = "traits"
+        entry(state, "Skipped the campaign skill package.")
     elif kind in {"gold", "material", "exchange", "package"}:
         if interactive:
             open_scene(state, "benefit")
@@ -1107,6 +1319,8 @@ def advance(state: State, action: Action, die: Die, *, interactive=False):
             for spell in spells:
                 entry(state, f"Learned {spell}.")
     elif kind == "finalize":
+        if state.expanded and state.options.rank:
+            determine_ranks(state, die)
         missing = TRAITS[len(state.terms) - 1] - len(state.traits) - state.deferred_traits
         if missing:
             asset(state, "Referee review: remaining trait selection", missing)

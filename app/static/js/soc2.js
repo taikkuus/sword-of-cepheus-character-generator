@@ -19,6 +19,8 @@ let swapFeedback = "";
 const sign = number => number >= 0 ? `+${number}` : `−${Math.abs(number)}`;
 const counted = (count, singular, plural = singular + "s") => `${count} ${count === 1 ? singular : plural}`;
 const alphabetical = values => [...values].sort((a, b) => a.localeCompare(b));
+const careerTitle = id => catalog.careers.find(career => career.id === id)?.name;
+const fullTraits = () => ["human-4", "human-5"].includes(character.data_version);
 
 const phases = {
   generate: ["Generate characteristics", "Roll six pairs of dice. You choose where each total goes."],
@@ -27,7 +29,9 @@ const phases = {
   career: ["Choose a career", "Select a career to preview its training, benefits, and entry requirements. Confirm to start your first term."],
   service: ["Choose a Service skill", "Your Service skills start at least at level 0. Choose one below level 1 to improve."],
   train: ["Train for this term", "Each pick raises one skill by a level. You can spend one pick per term to raise a characteristic instead. Advanced Education requires EDU 8 or higher."],
-  event: ["Roll a career event", "One event happens each term. Resolve its choices before the term ends and four years pass."],
+  event: ["Roll a career event", "One event happens each term. Resolve its choices before completing the term."],
+  switch_service: ["New career Service skill", "Gain one Service skill at level 0. Your existing skills and total terms carry forward."],
+  campaign: ["Campaign skill package", "Choose one package skill at level 1 or skip the package."],
   resolve: ["Resolve a choice", "Your roll is saved. Choose how to resolve the outcome."],
   continue: ["Continue or retire", "Another term brings training, another event and a benefit. Starting in term four, every completed term also brings an aging check."],
   benefits: ["Spend retirement benefits", "Spend one benefit on each gold or material roll, skill increase, or the one-time equipment package."],
@@ -42,6 +46,10 @@ const labels = {
   continue: "Start another term", retire: "Retire", gold: "Roll gold",
   material: "Roll material benefit", exchange: "Exchange benefit for a skill",
   package: "Buy equipment package", reduce: "Reduce skill by one",
+  roll_service: "Roll initial Service skill", roll_training: "Roll training",
+  switch: "Switch career", switch_service: "Gain Service skill", roll_switch_service: "Roll new career Service skill",
+  benefit_career: "Use selected career", campaign_package: "Choose package", campaign_skill: "Gain package skill",
+  skip_campaign: "Skip campaign package",
   trait: "Select trait", finalize: "Finish character", back_to_stats: "Return to characteristic assignment", spell: "Learn selected spell",
 };
 
@@ -186,6 +194,11 @@ function submit(action) {
       if (["gold", "material", "package", "exchange"].includes(action.kind)) {
         drafts.delete("benefit-menu");
         drafts.delete(`bonus-${action.kind}`);
+      }
+      if (action.kind === "benefit_career") {
+        drafts.delete("benefit-menu");
+        drafts.delete("bonus-gold");
+        drafts.delete("bonus-material");
       }
       if (action.kind === "rename") drafts.delete("edit:name");
       if (action.kind === "annotate") {
@@ -365,7 +378,10 @@ function renderSummary() {
   panel.append(rename, element("p", state.phase === "dead"
     ? `Deceased · ${counted(derived.benefits, "unclaimed benefit")}`
     : `${counted(derived.benefits, "benefit")} available`));
-  addList(panel, "Career history", state.terms.map(term => `Term ${term.number} · ages ${term.start_age}–${term.end_age}`));
+  addList(panel, "Career history", state.terms.map(term => `${careerTitle(term.career) || derived.career_name} · Term ${term.number} · ages ${term.start_age}–${term.end_age}`));
+  const settings = element("details");
+  settings.append(element("summary", "Generation settings used"), settingsReview(state.options));
+  panel.append(settings);
   renderAbilities(panel, state, derived);
   renderAssets(panel, state);
 }
@@ -465,7 +481,7 @@ function logHighlights(entries, {scene = false} = {}) {
         }
         i++;
       }
-      text = `Purchased ${character.derived.career_name} equipment package${coins.length ? `, including ${coins.join(", ")}` : ""}.`;
+      text = `Purchased ${careerTitle(entry.career) || character.derived.career_name} equipment package${coins.length ? `, including ${coins.join(", ")}` : ""}.`;
     } else if (line.startsWith("Spent on ") && next?.dice.length) {
       continue;
     } else if ((line === "Potion tens" || line === "Familiar group") &&
@@ -549,8 +565,9 @@ function renderLog(reset = false) {
     if (phase === "Background" && entry.term) {
       const term = character.state.terms[entry.term - 1];
       const start = term?.start_age ?? character.state.age;
-      const end = term?.end_age ?? start + 4;
-      group = `Career term ${entry.term} · ${character.derived.career_name} · Ages ${start}–${end}`;
+      const end = term?.end_age ?? (character.state.options.term_length === "fixed" ? start + 4 : null);
+      const age = end === null ? `Age ${start}` : `Ages ${start}–${end}`;
+      group = `Career term ${entry.term} · ${careerTitle(term?.career || entry.career) || character.derived.career_name} · ${age}`;
     }
     if (previous !== group) {
       list = element("ol");
@@ -583,7 +600,15 @@ function renderScene() {
   context.replaceChildren();
   if (!character) return;
   const {scene, state} = character;
-  if (!scene && state.phase !== "assign") return;
+  if (!scene && state.phase !== "assign") {
+    if (["train", "service", "switch_service", "event"].includes(state.phase)) {
+      const [roll, result] = state.log.slice(-2);
+      if (roll?.dice.length && /^(?:Initial Service training|New career Service skill|Service training|Specialist training|Advanced Education training)$/.test(roll.text)) {
+        rollPanel.append(element("p", `${roll.text} · ${rollText(roll)}`, "roll-readout"), element("p", result.text));
+      }
+    }
+    return;
+  }
   const entries = scene ? state.log.slice(scene.first_entry - 1) :
     state.log.filter(entry => entry.text.startsWith("Characteristic roll "));
   for (const event of scene?.events || []) {
@@ -892,6 +917,35 @@ function packagePreview(career, panel) {
 function groupsFor(kind, values) {
   const {state, scene} = character;
   const career = catalog.careers.find(row => row.id === state.career);
+  if (kind === "roll_training") {
+    const tables = {"Service": career.service, "Specialist": career.specialist, "Advanced Education": career.advanced};
+    const offered = Object.keys(tables).filter(name => name !== "Advanced Education" || state.characteristics.EDU >= 8);
+    return [{cards: offered.map(name => ({
+      value: name,
+      detail: tables[name].map((skill, index) => `${index + 1}. ${skill}`).join(" · "),
+    }))}];
+  }
+  if (kind === "switch_service") {
+    return [{cards: alphabetical(new Set(career.service)).map(skill => ({
+      value: skill, detail: Object.hasOwn(state.skills, skill) ? `Retain level ${state.skills[skill]}.` : "Gain at level 0.",
+    }))}];
+  }
+  if (kind === "benefit_career") {
+    return [{cards: alphabetical(values).map(name => ({
+      value: name, detail: counted(character.career_balances[catalog.careers.find(career => career.name === name).id], "benefit"),
+    }))}];
+  }
+  if (kind === "campaign_package") {
+    return [{cards: alphabetical(values).map(name => ({
+      value: name, detail: alphabetical(character.campaign_packages[name]).join(", "),
+    }))}];
+  }
+  if (kind === "campaign_skill") {
+    return [{cards: alphabetical(character.campaign_packages[state.campaign_package]).map(skill => ({
+      value: skill,
+      detail: values.includes(skill) ? `Gain level 1. ${catalog.skills[skill]}` : `Already at level ${state.skills[skill]}.`,
+    }))}];
+  }
   if (kind === "background") {
     return Object.entries(catalog.backgrounds).map(([name, skills]) => ({
       title: name, detail: catalog.background_text[name], cards: alphabetical(skills).map(skill => ({
@@ -1015,8 +1069,8 @@ function referenceFilters(container, noun, options, initial, onChange) {
 }
 
 function traitPicker(values) {
-  const {state, trait_choices: choices, actions, data_version: version} = character;
-  const modern = version === "human-4";
+  const {state, trait_choices: choices, actions} = character;
+  const modern = fullTraits();
   const panel = element("section", undefined, "reference-picker");
   const eligible = new Set(values);
   const grid = element("div", undefined, "decision-grid trait-grid");
@@ -1239,6 +1293,17 @@ function spellPicker() {
 function retirementControls() {
   const {state, actions, derived} = character;
   const selected = drafts.get("benefit-menu");
+  const source = character.benefit_career || state.career;
+  const career = catalog.careers.find(career => career.id === source);
+  const balance = character.career_balances[source] ?? derived.benefits;
+  if (state.options.switching) {
+    controls.append(element("h3", `${career.name} retirement benefits`));
+    addList(controls, "Benefits by career", Object.entries(character.career_balances)
+      .map(([id, remaining]) => `${careerTitle(id)} · ${counted(remaining, "benefit")}`));
+    if (actions.benefit_career) {
+      choiceCards("benefit_career", actions.benefit_career, groupsFor("benefit_career", actions.benefit_career));
+    }
+  }
   const options = [
     ["gold", "Roll for gold", "Gain spendable gold."],
     ["material", "Roll for a material benefit", "Gain an allowance, item, ally, or other career reward."],
@@ -1263,12 +1328,11 @@ function retirementControls() {
   }
   controls.append(grid);
   if (!selected || !actions[selected]) return;
-  const career = catalog.careers.find(career => career.id === state.career);
   const panel = element("section", undefined, "decision-card benefit-details");
   panel.id = "benefit-details";
   panel.tabIndex = -1;
   panel.append(element("h3", options.find(([kind]) => kind === selected)[1]),
-    element("p", `Spend 1 benefit · ${derived.benefits} → ${derived.benefits - 1} remaining`));
+    element("p", `Spend 1 benefit · ${balance} → ${balance - 1} remaining`));
   if (selected === "exchange") {
     panel.append(element("p", "Each skill can be improved at most once this way. Purchased skills may come from outside your career tables."));
     choiceCards("exchange", actions.exchange, groupsFor("exchange", actions.exchange), panel);
@@ -1283,10 +1347,10 @@ function retirementControls() {
         element("p", selected === "gold"
           ? "Roll 1d6 for the listed amount."
           : "Roll 1d6 for the listed reward. Rewards that grant choices or further rolls resolve before another benefit can be spent."));
-      if (state.benefit_bonuses) {
+      if (derived.benefit_bonuses) {
         bonus.checked = drafts.get(`bonus-${selected}`) || false;
         bonus.addEventListener("change", () => drafts.set(`bonus-${selected}`, bonus.checked));
-        field(panel, `Use +1 bonus (${state.benefit_bonuses} available, highest table row 6)`, bonus);
+        field(panel, `Use +1 bonus (${derived.benefit_bonuses} available, highest table row 6)`, bonus);
       }
       if (character.data_version !== "barbarian-1" && !state.retirement_rolling) {
         panel.append(element("p", "Confirming your first random roll permanently closes skill exchanges.", "next-step"));
@@ -1317,7 +1381,12 @@ function finalSummary() {
     bio.append(element("p", "Completed with rewards or choices to resolve with your referee. See the relevant sections below."));
   }
   addList(bio, "Career history", state.terms.map(term =>
-    `${derived.career_name} · Term ${term.number} · Ages ${term.start_age}–${term.end_age}`));
+    `${careerTitle(term.career) || derived.career_name} · Term ${term.number} · Ages ${term.start_age}–${term.end_age}`));
+  if (state.campaign_skill) {
+    bio.append(element("p", `Campaign skill · ${state.campaign_package} · ${state.campaign_skill}`));
+  }
+  addList(bio, "Career ranks", Object.entries(state.ranks).map(([id, rank]) =>
+    `${careerTitle(id)} · ${rank.title} · Base ${rank.base} · Modifier ${sign(rank.modifier)} · ${counted(rank.promotions, "promotion")}`));
   controls.append(bio);
   const sections = element("div", undefined, "completed-sheet");
   renderAbilities(sections, state, derived, true);
@@ -1336,18 +1405,28 @@ function renderControls() {
   const {state, actions, scene, derived} = character;
   if (state.phase === "career") return careerPicker();
   if (state.phase === "benefits") return retirementControls();
+  if (state.phase === "campaign") {
+    const kind = state.campaign_package ? "campaign_skill" : "campaign_package";
+    if (state.campaign_package) controls.append(element("h3", state.campaign_package));
+    const values = actions[kind] || [];
+    choiceCards(kind, values, groupsFor(kind, values));
+    controls.append(decisionButton(labels.skip_campaign, () => submit({kind: "skip_campaign"}), "btn"));
+    return;
+  }
   if (!scene && ["done", "dead"].includes(state.phase)) return finalSummary();
   if (actions.spell) return spellPicker();
   if (state.phase === "train" && state.stat_bought) {
     controls.append(element("p", "You have already used this term’s characteristic increase."));
   }
   const legacyDeferral = state.phase === "traits" && actions.finalize
-    && state.traits.length < derived.trait_allowance && character.data_version !== "human-4";
+    && state.traits.length < derived.trait_allowance && !fullTraits();
   if (actions.trait || actions.defer_traits || legacyDeferral) traitPicker(actions.trait || []);
   for (const [kind, values] of Object.entries(actions)) {
     if (["trait", "defer_traits"].includes(kind) || (kind === "finalize" && legacyDeferral)) continue;
-    if (kind === "assign") assignment();
-    else if (values.length) choiceCards(kind, values, groupsFor(kind, values));
+    if (kind === "assign") {
+      if (state.options.generation === "points") pointAssignment();
+      else assignment();
+    } else if (values.length) choiceCards(kind, values, groupsFor(kind, values));
     else {
       const title = kind === "roll_step" ? scene.step[0]
         : kind === "acknowledge" ? {event: "Acknowledge event", aging: "Acknowledge aging",
@@ -1357,28 +1436,66 @@ function renderControls() {
   }
 }
 
+function pointAssignment() {
+  const grid = element("div", undefined, "points-grid");
+  const status = element("p");
+  status.setAttribute("role", "status");
+  const inputs = STATS.map(stat => {
+    const input = element("input");
+    input.type = "number";
+    input.min = "0";
+    input.step = "1";
+    input.value = drafts.get(`points-${stat}`) ?? character.state.characteristics[stat] ?? 0;
+    field(grid, stat, input);
+    return input;
+  });
+  const save = decisionButton(labels.assign, () =>
+    submit({kind: "assign", scores: inputs.map(input => input.valueAsNumber)}));
+  const update = () => {
+    inputs.forEach((input, index) => drafts.set(`points-${STATS[index]}`, input.value));
+    const scores = inputs.map(input => input.valueAsNumber);
+    const total = scores.reduce((sum, score) => sum + (Number.isFinite(score) ? score : 0), 0);
+    status.textContent = `${total} / 42 allocated · ${42 - total} remaining`;
+    save.disabled = total !== 42 || scores.some(score => !Number.isInteger(score) || score < 0);
+  };
+  inputs.forEach(input => input.addEventListener("input", update));
+  controls.append(grid, status, save);
+  update();
+}
+
 function creationForm() {
-  const form = element("form");
+  const form = element("form", undefined, "settings-start-form");
   const name = element("input");
   name.required = true;
   name.maxLength = 100;
-  const generate = selection(["Fixed array", "Optional: rolled scores"]);
-  const cap = element("input");
-  cap.type = "checkbox";
   field(form, "Name", name);
-  field(form, "Characteristics", generate);
-  form.append(element("p", "The fixed array gives you 5, 6, 7, 8, 9, and 10 to assign. The optional rolled method gives you six 2d6 results to assign."));
-  field(form, "Optional: level 3 skill cap", cap);
-  form.append(element("p", "This optional cap limits all starting skills to level 3 after the first term. The first-term level 2 limit applies either way."));
-  form.append(element("button", "Begin lifepath", "btn primary"));
+  const review = element("section");
+  review.id = "generation-settings-review";
+  const update = () => review.replaceChildren(settingsReview(savedGenerationSettings()));
+  update();
+  const dialog = byId("generation-settings-dialog");
+  controls.append(form);
+  form.append(element("h3", "Review generation settings"), review,
+    decisionButton("Adjust generation settings", () => {
+      byId("generation-settings-content").replaceChildren(generationSettingsForm(() => {
+        update();
+        dialog.close();
+      }));
+      dialog.showModal();
+    }, "btn"), element("button", "Begin lifepath", "btn primary"));
   form.addEventListener("submit", event => {
     event.preventDefault();
     perform(async () => useCharacter(await api("/characters", {
-      name: name.value, options: {generation: generate.selectedIndex ? "rolled" : "fixed", cap_three: cap.checked},
+      name: name.value, options: savedGenerationSettings(),
     })));
   });
-  controls.append(form);
 }
+
+window.addEventListener("storage", event => {
+  if (event.key === generationSettingsKey) {
+    byId("generation-settings-review")?.replaceChildren(settingsReview(savedGenerationSettings()));
+  }
+});
 
 function render(resetLog = false) {
   closeMechanicalDetail();
@@ -1396,18 +1513,28 @@ function render(resetLog = false) {
   }
   const {state, actions, derived, scene} = character;
   let [title, description] = phases[state.phase];
-  if (state.career && ["service", "train", "event", "continue", "resolve"].includes(state.phase)
+  if (state.career && ["service", "switch_service", "train", "event", "continue", "resolve"].includes(state.phase)
       && scene?.kind !== "benefit") {
     const last = state.terms.at(-1);
-    const active = ["service", "train", "event"].includes(state.phase) || scene?.kind === "event";
-    const term = active ? {number: state.terms.length + 1, start_age: state.age, end_age: state.age + 4} : last;
-    if (term) byId("term-context").textContent =
-      `${derived.career_name} · Term ${term.number} · Ages ${term.start_age}–${term.end_age}`;
+    const active = ["service", "switch_service", "train", "event"].includes(state.phase) || scene?.kind === "event";
+    const term = active ? {number: state.terms.length + 1, start_age: state.age,
+      end_age: state.options.term_length === "fixed" ? state.age + 4 : null} : last;
+    if (term) {
+      const age = term.end_age === null ? `Starts at age ${term.start_age}` : `Ages ${term.start_age}–${term.end_age}`;
+      byId("term-context").textContent = `${careerTitle(term.career) || derived.career_name} · Term ${term.number} · ${age}`;
+    }
   }
-  if (scene?.kind === "event") {
+  if (state.phase === "assign" && state.options.generation === "points") {
+    title = "Allocate characteristic points";
+    description = "Distribute 42 points among STR, DEX, END, INT, EDU, and SOC.";
+  } else if (state.phase === "service" && state.options.training === "roll") {
+    title = "Roll a Service skill";
+    description = "Roll on the printed Service table. A result already at level 1 leaves your background skill intact and allows another roll.";
+  } else if (scene?.kind === "event") {
     title = "Career event";
     description = state.pending?.prompt || (scene.step ? "Resolve the next step when ready."
-      : "Review the outcome and acknowledge it to complete the term.");
+      : state.options.term_length === "fixed" ? "Review the outcome and acknowledge it to complete the term."
+      : "Review the outcome. Acknowledging it rolls the term length.");
   } else if (scene?.kind === "aging") {
     const crisis = scene.step?.[0] === "Roll aging crisis"
       || state.log.slice(scene.first_entry - 1).some(entry => entry.text === "Aging crisis survival");

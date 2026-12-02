@@ -46,3 +46,7 @@ Core p. 37 gives a Barbarian +1 END on material roll 3. The `human-2` definition
 Core pp. 58–69 and 177–231 govern the full trait and spell catalogs. New `human-4` characters can acquire the full set of traits. The previous rules profiles keep their original outcomes and trait choices. Spell category groups organize the reference and impose no additional character creation restriction. The referee adjudicates Shaman spirit-animal spell themes (p. 45). The generator records the entitlement and agreed notes.
 
 Prophecy refers to a spell called *Prophetic Trance* (p. 66) without a matching spell entry. The weekly use and exemption from a Sorcery roll or mishap are recorded. Its missing procedure stays with the referee. A Signature Weapon must be an identified item the character owns (p. 68). An unspent allowance is not a specific item. A player can defer their remaining selections if a referee-defined item is needed. See the [Milestone 2.1 report](MILESTONE_2_1.md) for citations, testing, and compatibility.
+
+## Milestone 3 generation options
+
+Core pp. 24–35 and p. 70 govern the optional lifepath. The Condensed Guide supplies Roll training as an opt-in. The engine uses core printed career rows for dice. See the [Milestone 3 report](MILESTONE_3.md) for the rolled skill retry, empty career benefit pool, point allocation and rank boundary rulings, with fixtures for those cases.

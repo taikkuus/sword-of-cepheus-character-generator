@@ -227,6 +227,9 @@ def view(save: Save):
         "initial_assignment": next((receipt.command.action.scores for receipt in reversed(save.journal)
                                     if receipt.command.action.kind == "assign"), None),
         "scene": presentation.scene_view(state),
+        "campaign_packages": engine.CAMPAIGN_PACKAGES,
+        "career_balances": state.career_balances if state.expanded else {},
+        "benefit_career": state.benefit_rules.id if state.career else None,
         "history_details": history,
         "narrative": {entry.id: details for entry in state.log
                       if (details := presentation.narrative(entry, state))},
@@ -248,6 +251,7 @@ def view(save: Save):
             "skill_total": state.skill_total, "skill_budget": state.skill_budget,
             "skill_limit": None if engine.cap(state) == float("inf") else engine.cap(state),
             "benefits": state.balance,
+            "benefit_bonuses": state.available_benefit_bonuses if state.career else 0,
             "trait_allowance": engine.TRAITS[len(state.terms) - 1] if state.terms else 0,
             "maximum_terms": engine.MAX_TERMS,
             "spell_allowance": state.spell_allowance,
@@ -266,6 +270,11 @@ def page(request: Request):
     return templates.TemplateResponse(request, "soc2.html", {"catalog": presentation.catalog()})
 
 
+@router.get("/soc2/settings", response_class=HTMLResponse)
+def settings_page(request: Request):
+    return templates.TemplateResponse(request, "soc2-settings.html")
+
+
 @router.post("/api/soc2/characters", status_code=201)
 def create(body: Create, root: Annotated[Path, Depends(save_root)],
            data_version: Annotated[engine.DataVersion, Depends(get_rules_version)]):
@@ -280,7 +289,7 @@ def import_save(document: dict, root: Annotated[Path, Depends(save_root)]):
     if document.get("ruleset") != "sword-of-cepheus-2e":
         raise HTTPException(422, "Choose a Sword of Cepheus 2e save. Traveller saves are incompatible.")
     version = document.get("schema_version")
-    if type(version) is not int or version not in (1, 2) or document.get("data_version") not in ("barbarian-1", "human-2", "human-3", "human-4"):
+    if type(version) is not int or version not in (1, 2) or document.get("data_version") not in ("barbarian-1", "human-2", "human-3", "human-4", "human-5"):
         raise HTTPException(422, "This save version is unsupported.")
     try:
         save = Save.model_validate(document)

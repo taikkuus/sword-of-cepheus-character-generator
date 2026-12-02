@@ -271,7 +271,7 @@ def roll_step(state):
     if item.op == "injury_detail":
         return "Roll injury detail", "Roll 1d6 to identify the lasting injury."
     if item.op == "crisis":
-        depleted = ", ".join(key for key, score in state.characteristics.items() if score == 0)
+        depleted = ", ".join(rules.depleted_characteristics(state))
         chance = success_chance(0, 6, natural=False)
         return "Roll aging crisis", (f"{depleted} reached zero. Roll unmodified 2d6 against 6. Survival chance {chance:.1%}. "
                                      "Survival restores every depleted characteristic to 1 and forces retirement. Failure is fatal.")

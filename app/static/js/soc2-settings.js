@@ -1,0 +1,124 @@
+"use strict";
+
+const generationSettingsKey = "soc2-generation-settings-v1";
+const generationSettingsGroups = [
+  ["Starting characteristics", [
+    ["generation", "Generation method", [
+      ["fixed", "Fixed Array", "Core Rulebook · default", "Assign 5, 6, 7, 8, 9, and 10 in any order."],
+      ["rolled", "Random", "Core Rulebook · optional rule", "Roll 2d6 six times and assign the results."],
+      ["points", "42-Point Allocation", "Core Rulebook · optional rule", "Distribute exactly 42 points among the six characteristics."],
+    ]],
+  ]],
+  ["Training and terms", [
+    ["training", "Skill training", [
+      ["choose", "Choose", "Core Rulebook · default", "Choose a skill for each available training pick."],
+      ["roll", "Roll", "Condensed Guide variant", "Choose an eligible table, then roll 1d6 in printed row order. Capped results leave the pick available."],
+    ]],
+    ["cap_three", "Level-3 starting skill cap", [
+      [false, "Disabled", "Core Rulebook · default", "The first-term level-2 limit and final INT + EDU limit still apply."],
+      [true, "Enabled", "Core Rulebook · optional rule", "Limit individual starting skills to level 3 after term one."],
+    ]],
+    ["term_length", "Term length", [
+      ["fixed", "Fixed 4 years", "Core Rulebook · default", "Every term lasts four years."],
+      ["d6", "1d6 years", "Condensed Guide variant", "Roll the length of each term. The core checklist also offers this option."],
+      ["2d3", "2d3 years", "Project-specific option", "Roll two three-sided dice for the length of each term."],
+    ]],
+  ]],
+  ["Careers and retirement", [
+    ["switching", "Career switching", [
+      [false, "Disabled", "Core Rulebook · default", "Finish the lifepath in one career."],
+      [true, "Enabled", "Core Rulebook · optional rule", "Switch after a completed term and gain one new career Service skill at level 0."],
+    ]],
+    ["switch_penalty", "Career-switch benefit penalty", [
+      ["new", "Remove benefit from new career", "Project-specific option · default", "Spend one benefit from the career you enter."],
+      ["old", "Remove benefit from old career", "Project-specific option", "Spend one from the career you leave, or from the new term if the old balance is empty."],
+      ["none", "Do not reduce benefits", "Project-specific option", "Keep the benefits from both careers."],
+    ]],
+    ["rank", "Rank", [
+      [false, "Disabled", "Core Rulebook · default", "Retire without determining rank."],
+      [true, "Enabled", "Core Rulebook · optional rule", "Roll separately for each career at finalization. Every two benefits exchanged for skills from that career grant one promotion."],
+    ]],
+    ["campaign_packages", "Campaign skill packages", [
+      [false, "Disabled", "Core Rulebook · default", "Finalize using the skills from the lifepath."],
+      [true, "Enabled", "Core Rulebook · optional rule", "Choose one eligible package skill at level 1 or skip the package."],
+    ]],
+  ]],
+];
+
+function savedGenerationSettings() {
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(generationSettingsKey)); }
+  catch { saved = {}; }
+  return Object.fromEntries(generationSettingsGroups.flatMap(([, settings]) => settings.map(([key, , options]) => [
+    key, options.find(([value]) => value === saved?.[key])?.[0] ?? options[0][0],
+  ])));
+}
+
+function settingsNode(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function settingsReview(settings) {
+  const review = settingsNode("dl", "", "settings-review");
+  for (const [, group] of generationSettingsGroups) {
+    for (const [key, name, options] of group) {
+      if (key === "switch_penalty" && !settings.switching) continue;
+      const [, value, source] = options.find(([value]) => value === settings[key]);
+      const detail = settingsNode("dd", value);
+      detail.append(settingsNode("small", source));
+      review.append(settingsNode("dt", name), detail);
+    }
+  }
+  return review;
+}
+
+function generationSettingsForm(onSave) {
+  const values = savedGenerationSettings();
+  const form = settingsNode("form", "", "generation-settings");
+  const status = settingsNode("p");
+  status.setAttribute("role", "status");
+  for (const [title, group] of generationSettingsGroups) {
+    const section = settingsNode("fieldset");
+    section.append(settingsNode("legend", title));
+    for (const [key, label, options] of group) {
+      const row = settingsNode("div", "", "settings-field");
+      const select = settingsNode("select");
+      select.setAttribute("aria-label", label);
+      const field = settingsNode("label", label);
+      field.append(select);
+      for (const [value, title] of options) select.add(new Option(title, String(value)));
+      select.value = String(values[key]);
+      const source = settingsNode("small");
+      const description = settingsNode("p");
+      const update = () => {
+        const [value, , citation, text] = options.find(([value]) => String(value) === select.value);
+        values[key] = value;
+        source.textContent = citation;
+        description.textContent = text;
+      };
+      update();
+      select.addEventListener("change", update);
+      row.append(field, source, description);
+      section.append(row);
+    }
+    form.append(section);
+  }
+  const save = settingsNode("button", "Save settings", "btn primary");
+  form.append(save, status);
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    try {
+      localStorage.setItem(generationSettingsKey, JSON.stringify(values));
+      status.textContent = "Settings saved.";
+      onSave?.();
+    } catch {
+      status.textContent = "The browser could not save these settings.";
+    }
+  });
+  return form;
+}
+
+document.getElementById("generation-settings-page")?.append(generationSettingsForm());
