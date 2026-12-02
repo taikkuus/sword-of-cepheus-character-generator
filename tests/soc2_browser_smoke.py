@@ -170,12 +170,15 @@ def exercise(browser, base, viewport, directory, edge_saves):
     page.get_by_label("Search traits").fill("battlemage")
     expect(page.locator("#controls").get_by_role("radio", name="Battlemage")).to_be_disabled()
     expect(page.locator(".trait-grid")).to_contain_text("Sorcery 1+ (current 0)")
+    page.locator(".trait-grid .mechanic-summary").click()
+    expect(page.locator("#controls").get_by_role("radio", name="Battlemage")).not_to_be_checked()
     page.get_by_label("Search traits").fill("")
     page.get_by_label("Filter traits").select_option("Eligible")
     expect(page.locator(".trait-grid")).to_contain_text("No prerequisites.")
     selected_trait = page.get_by_role("radio", name="Beast Friendship", exact=True)
-    selected_trait.check()
     selected_card = selected_trait.locator("xpath=ancestor::article")
+    selected_card.locator(".mechanic-summary").click()
+    expect(selected_trait).to_be_checked()
     inspected_card = page.get_by_role("button", name="Details for Thrower").locator("xpath=ancestor::article")
     assert selected_card.evaluate("el => getComputedStyle(el).backgroundColor") != inspected_card.evaluate(
         "el => getComputedStyle(el).backgroundColor")
@@ -360,12 +363,25 @@ def exercise(browser, base, viewport, directory, edge_saves):
     pick("Select trait", "Battlemage")
     expect(button("Learn selected spells")).to_be_disabled()
     page.get_by_label("Search spells").fill("banish")
-    page.get_by_role("checkbox", name="Select Banishment", exact=True).check()
+    banishment = page.get_by_role("checkbox", name="Select Banishment", exact=True)
+    banishment_card = banishment.locator("xpath=ancestor::article")
+    banishment_card.click(position={"x": 4, "y": 4})
+    expect(banishment).to_be_checked()
+    banishment_card.locator(".mechanic-summary").click()
+    expect(banishment).not_to_be_checked()
+    banishment_card.click(position={"x": 4, "y": 4})
+    expect(banishment).to_be_checked()
     page.get_by_label("Search spells").fill("")
     page.get_by_label("Filter spells").select_option("Arcane")
     expect(page.get_by_role("checkbox", name="Select Banishment", exact=True)).to_have_count(0)
     page.get_by_label("Search spells").fill("Battle Zeal")
-    page.get_by_role("checkbox", name="Select Battle Zeal", exact=True).check()
+    battle_zeal = page.get_by_role("checkbox", name="Select Battle Zeal", exact=True)
+    page.get_by_role("button", name="Details for Battle Zeal", exact=True).click()
+    expect(page.locator("#mechanical-detail")).to_be_visible()
+    expect(battle_zeal).not_to_be_checked()
+    page.keyboard.press("Escape")
+    battle_zeal.locator("xpath=ancestor::article").get_by_text("Battle Zeal", exact=True).click()
+    expect(battle_zeal).to_be_checked()
     expect(button("Save spell draft")).to_have_count(0)
     expect(page.locator(".spell-toolbar")).to_contain_text("2 pending")
     page.get_by_text("Review pending spells", exact=True).click()
@@ -400,6 +416,9 @@ def exercise(browser, base, viewport, directory, edge_saves):
     page.get_by_role("checkbox", name="Select Scrying", exact=True).check()
     page.get_by_label("Search spells").fill("healing")
     expect(page.locator(".spell-results input").first).to_be_disabled()
+    page.locator(".spell-results .mechanic-summary").first.click()
+    expect(page.locator(".spell-results input").first).not_to_be_checked()
+    expect(page.locator(".spell-toolbar")).to_contain_text("3 pending")
     button("Learn selected spells").click()
     saved = download_to("Iria-soc2-character.json", "iria-learned.json")
     assert json.loads(saved.read_text())["state"]["known_spells"] == ["Banishment", "Battle Zeal", "Scrying"]
@@ -409,6 +428,11 @@ def exercise(browser, base, viewport, directory, edge_saves):
     page.locator("#controls").get_by_role("button", name="Battle Zeal", exact=True).click()
     expect(page.locator("#mechanical-detail")).to_contain_text("Core rulebook · p.")
     expect(page.locator("#mechanical-detail")).to_contain_text("Casting time")
+    metadata = page.locator("#mechanical-detail .spell-metadata")
+    assert metadata.locator("dt").first.evaluate("el => getComputedStyle(el).color") != (
+        metadata.locator("dd").first.evaluate("el => getComputedStyle(el).color")
+    )
+    expect(page.locator("#mechanical-detail .detail-critical")).to_have_text("Critical success")
     second = page.locator("#controls").get_by_role("button", name="Banishment", exact=True)
     second.focus()
     page.keyboard.press("Enter")
@@ -447,6 +471,17 @@ def exercise(browser, base, viewport, directory, edge_saves):
     expect(page.locator("#last-roll")).to_contain_text("The successful check avoided injury.")
     expect(page.locator("#last-roll")).not_to_contain_text("Make an injury check.")
     expect(page.locator("#history")).not_to_contain_text("Chose Sorcery.")
+    page.get_by_label("Import JSON").set_input_files(edge_saves["shaman_injury"])
+    expect(page.locator("#event-context")).to_contain_text("Attacked")
+    for section in ("#last-roll", "#history"):
+        expect(page.locator(section)).to_contain_text("Lost a finger.")
+        expect(page.locator(section)).not_to_contain_text("Gained Finger lost.")
+    injury_id = page.locator("#saved-character").input_value()
+    injury_save = page.request.get(f"{base}/api/soc2/characters/{injury_id}/export").json()
+    original_injury = json.loads(edge_saves["shaman_injury"].read_text())
+    assert injury_save["journal"] == original_injury["journal"]
+    assert injury_save["state"]["log"] == original_injury["state"]["log"]
+    assert any(asset["label"] == "Finger lost" for asset in injury_save["state"]["assets"])
     page.get_by_label("Import JSON").set_input_files(edge_saves["shaman_package"])
     heading("Benefit reward")
     expect(page.locator("#last-roll")).to_contain_text("Purchased Shaman equipment package.")
@@ -455,6 +490,9 @@ def exercise(browser, base, viewport, directory, edge_saves):
     heading("Career event")
     expect(page.locator("#last-roll")).to_contain_text("Refused the duel · SOC 10 → 9.")
     expect(page.locator("#history")).not_to_contain_text("Chose Refuse.")
+    page.get_by_label("Import JSON").set_input_files(edge_saves["shaman_complete"])
+    heading("Character complete")
+    expand_referee_popover(page, viewport)
     page.get_by_label("Resume", exact=True).select_option(label="Audit character (deceased)")
     heading("The lifepath has ended")
     manage_saved_characters(page, base)
@@ -486,6 +524,58 @@ def inspect_details(page, label, title, *, layout):
     trigger.click()
     page.mouse.click(1, 1)
     expect(popover).to_be_hidden()
+
+
+def expand_referee_popover(page, viewport):
+    page.set_viewport_size({"width": viewport["width"], "height": 460})
+    trigger = page.locator(".completed-sheet").get_by_role(
+        "button", name="2 remaining trait selections — referee review required", exact=True,
+    )
+    # Keep the rendered trigger near the lower viewport edge at both widths.
+    trigger.evaluate("""el => {
+      el.scrollIntoView({block: "end", behavior: "instant"});
+      const offset = innerHeight - 38 - el.getBoundingClientRect().bottom;
+      el.style.transform = `translateY(${offset}px)`;
+      el.focus({preventScroll: true});
+    }""")
+    anchor = trigger.bounding_box()
+    assert anchor["y"] + anchor["height"] > 460 * .9, anchor
+    page.keyboard.press("Enter")
+    popover = page.locator("#mechanical-detail")
+    expect(popover).to_be_visible()
+    initial = popover.bounding_box()
+    first = popover.locator("details").nth(0)
+    first.locator("summary").press("Enter")
+    page.wait_for_function("""initial => {
+      const rect = document.getElementById("mechanical-detail").getBoundingClientRect();
+      return rect.height > initial.height && rect.bottom <= innerHeight && rect.top >= 0;
+    }""", arg=initial)
+    if viewport["width"] > 840:
+        assert initial["y"] + popover.bounding_box()["height"] > 460
+    expect(first.locator("summary")).to_be_focused()
+    first.get_by_label("Name", exact=True).fill("An unsaved choice")
+
+    second = popover.locator("details").nth(1)
+    second.locator("summary").press("Enter")
+    notes = second.get_by_label("Description", exact=True)
+    notes.fill("Discuss this choice during session zero.")
+    assert popover.evaluate("el => el.scrollHeight > el.clientHeight")
+    page.wait_for_function("document.getElementById('mechanical-detail').getBoundingClientRect().bottom <= innerHeight")
+    expect(notes).to_be_focused()
+    first.evaluate("el => el.open = false")
+    expect(notes).to_be_focused()
+    expect(notes).to_have_value("Discuss this choice during session zero.")
+    first.locator("summary").press("Enter")
+    expect(first.get_by_label("Name", exact=True)).to_have_value("An unsaved choice")
+    second.get_by_role("button", name="Save details", exact=True).click()
+    expect(popover).to_be_hidden()
+    expect(page.locator("#notice")).to_have_text("Progress saved.")
+    trigger.click()
+    reopened = popover.locator("details").nth(1)
+    reopened.locator("summary").press("Enter")
+    expect(reopened.get_by_label("Description", exact=True)).to_have_value("Discuss this choice during session zero.")
+    page.keyboard.press("Escape")
+    page.set_viewport_size(viewport)
 
 
 def manage_saved_characters(page, base):
@@ -681,8 +771,26 @@ def edge_characters(base, faces, directory):
         shaman.act("roll_step", faces=(2, 3))
         success = export(shaman, "shaman-success.json")
         shaman.act("acknowledge")
+        shaman.act("continue")
+        shaman.train("Religion", "Survival")
+        shaman.act("event", faces=(3, 6))
+        shaman.act("resolve", value="Archery")
+        shaman.act("roll_step", faces=(1, 1))
+        shaman.act("roll_step", faces=(4, 3))
+        shaman.act("roll_step", faces=(3,))
+        injury = export(shaman, "shaman-injury.json")
+        shaman.act("acknowledge")
         shaman.act("retire")
         shaman.act("package")
+        package = export(shaman, "shaman-package.json")
+        shaman.act("acknowledge")
+        while "gold" in shaman.view["actions"]:
+            shaman.act("gold", faces=(1,))
+            shaman.act("acknowledge")
+        shaman.act("defer_traits")
+        allowance = shaman.view["derived"]["spell_allowance"]
+        shaman.act("spells_batch", spells=shaman.view["actions"]["spell"][:allowance])
+        shaman.act("finalize")
         duel = JournalGame(client, faces)
         duel.act("rename", value="Courtier")
         duel.setup("Noble", "Melee")
@@ -691,7 +799,8 @@ def edge_characters(base, faces, directory):
         duel.act("resolve", value="Refuse")
         return {"potion": export(potion, "potion.json"), "dead": export(dead, "dead.json"),
                 "duel": export(duel, "duel.json"), "shaman_pending": pending, "shaman_success": success,
-                "shaman_package": export(shaman, "shaman-package.json")}
+                "shaman_injury": injury, "shaman_package": package,
+                "shaman_complete": export(shaman, "shaman-complete.json")}
 
 
 def main():

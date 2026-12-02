@@ -246,6 +246,7 @@
 }
 .soc2 .reference-trigger:focus-visible { outline: 2px dashed var(--text); outline-offset: 2px; }
 .soc2 #mechanical-detail {
+  --detail-muted: color-mix(in srgb, var(--text, var(--cream)) 72%, var(--bg-panel));
   position: fixed;
   inset: auto;
   margin: 0;
@@ -267,6 +268,27 @@
 .soc2 .spell-metadata { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .2rem .6rem; }
 .soc2 .spell-metadata dt { font-weight: bold; }
 .soc2 .spell-metadata dd { margin: 0; }
+.soc2 #mechanical-detail .spell-metadata {
+  gap: .3rem .9rem;
+  margin: .4rem 0 .75rem;
+  padding-bottom: .7rem;
+  border-bottom: 1px solid var(--border);
+}
+.soc2 #mechanical-detail .spell-metadata dt {
+  color: var(--detail-muted);
+  font-size: .92em;
+  font-weight: 500;
+}
+.soc2 #mechanical-detail .spell-metadata dd { color: var(--text, var(--cream)); }
+.soc2 #mechanical-detail .detail-critical {
+  margin: .85rem 0 .25rem;
+  color: var(--amber-bright);
+}
+.soc2 #mechanical-detail .detail-source {
+  margin-top: .75rem;
+  color: var(--detail-muted);
+  font-size: .85em;
+}
 .soc2 .choice-exchange > button, .soc2 .benefit-details > button { width: 100%; }
 .soc2 .package-items { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 0 .65rem; }
 .soc2 .character-list .decision-card { padding: .4rem .55rem; }

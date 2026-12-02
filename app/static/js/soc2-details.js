@@ -1,12 +1,14 @@
 "use strict";
 
 const mechanicalDetail = document.getElementById("mechanical-detail");
+const detailResize = new ResizeObserver(positionMechanicalDetail);
 let detailTrigger = null;
 
 function closeMechanicalDetail(restoreFocus = false) {
   const trigger = detailTrigger;
   if (!trigger) return;
   detailTrigger = null;
+  detailResize.disconnect();
   mechanicalDetail.hidePopover();
   mechanicalDetail.replaceChildren();
   trigger.setAttribute("aria-expanded", "false");
@@ -17,20 +19,28 @@ function positionMechanicalDetail() {
   if (!detailTrigger) return;
   if (!detailTrigger.isConnected) return closeMechanicalDetail();
   const anchor = detailTrigger.getBoundingClientRect();
+  const viewport = window.visualViewport;
   const gutter = 10;
-  const width = Math.min(480, window.innerWidth - gutter * 2);
+  const viewportWidth = viewport?.width ?? window.innerWidth;
+  const viewportHeight = viewport?.height ?? window.innerHeight;
+  const leftEdge = (viewport?.offsetLeft ?? 0) + gutter;
+  const topEdge = (viewport?.offsetTop ?? 0) + gutter;
+  const rightEdge = leftEdge + viewportWidth - gutter * 2;
+  const bottomEdge = topEdge + viewportHeight - gutter * 2;
+  const width = Math.min(480, rightEdge - leftEdge);
   mechanicalDetail.style.width = `${width}px`;
+  mechanicalDetail.style.maxHeight = `${Math.min(viewportHeight * .65, bottomEdge - topEdge)}px`;
   const height = mechanicalDetail.getBoundingClientRect().height;
   const right = anchor.right + gutter;
-  const toRight = right + width <= window.innerWidth - gutter;
-  const toLeft = anchor.left >= width + gutter * 2;
+  const toRight = right + width <= rightEdge;
+  const toLeft = anchor.left - width - gutter >= leftEdge;
   const x = toRight ? right : toLeft ? anchor.left - width - gutter
-    : Math.min(anchor.left, window.innerWidth - width - gutter);
+    : Math.min(anchor.left, rightEdge - width);
   const below = anchor.bottom + gutter;
   const y = toRight || toLeft ? anchor.top
-    : below + height <= window.innerHeight - gutter ? below : anchor.top - height - gutter;
-  mechanicalDetail.style.left = `${Math.max(gutter, x)}px`;
-  mechanicalDetail.style.top = `${Math.max(gutter, Math.min(y, window.innerHeight - height - gutter))}px`;
+    : below + height <= bottomEdge ? below : anchor.top - height - gutter;
+  mechanicalDetail.style.left = `${Math.max(leftEdge, x)}px`;
+  mechanicalDetail.style.top = `${Math.max(topEdge, Math.min(y, bottomEdge - height))}px`;
 }
 
 function detailPopover(title, draw, label = title) {
@@ -49,6 +59,8 @@ function detailPopover(title, draw, label = title) {
     mechanicalDetail.replaceChildren(header, content);
     mechanicalDetail.showPopover();
     positionMechanicalDetail();
+    detailResize.observe(mechanicalDetail, {box: "border-box"});
+    detailResize.observe(content);
     close.focus({preventScroll: true});
   }, "reference-trigger");
   button.dataset.detailTrigger = "";
@@ -71,6 +83,8 @@ document.addEventListener("keydown", event => {
   }
 });
 window.addEventListener("resize", positionMechanicalDetail);
+window.visualViewport?.addEventListener("resize", positionMechanicalDetail);
+window.visualViewport?.addEventListener("scroll", positionMechanicalDetail);
 window.addEventListener("scroll", event => {
   if (!(event.target instanceof Node) || !mechanicalDetail.contains(event.target)) positionMechanicalDetail();
 }, true);

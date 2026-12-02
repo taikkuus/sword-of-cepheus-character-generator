@@ -142,3 +142,21 @@ Spell picks are automatically stored per character in the current browser. Expor
 | Private historical import/export | The supplied `barbarian-1` export retained its original receipt journal and visible-log source entries. `human-2`, `human-3`, and `human-4` were exercised through the suite's replay fixtures. |
 
 The public Git diff contains no private PDFs, reference extracts, or saves. These refinements are ready for final local acceptance testing.
+
+### Final acceptance corrections
+
+- The shared mechanical popover observes its content and border box while open. It repositions on expansion, collapse, and viewport changes. The visual viewport sets its height cap and bounds. Long forms scroll inside the popover, and repositioning keeps the existing form nodes, focus, and drafts.
+- Choice, trait, and spell cards share the same click handler. Clicking the card body activates the native control once. Disabled controls stay disabled. Details, labels, and other interactive elements keep their own behavior.
+- Mechanical details use subdued metadata labels and source citations, brighter values, a divider before the description, and a distinct critical-success heading. The reference text is unchanged.
+- The result panel and lifepath log use natural wording for lost limbs, an eye, a finger, teeth, scars, and physical injuries. A Shaman's permanent record still stores `Finger lost`, and its displayed outcome reads “Lost a finger.”
+
+The correction changes only presentation. Engine code, authoritative rules data, saved state, dice, action receipts, and historical source log entries retain their existing format and behavior.
+
+| Command or check | Result |
+|---|---|
+| `.venv/bin/python -m pytest -q` | 1,510 passed before and after the corrections, with two inherited Starlette deprecation warnings. |
+| `PYTHONPATH=.:/tmp/cepheus-m0-browser CHROMIUM_PATH=/usr/bin/chromium .venv/bin/python -u -m tests.soc2_browser_smoke` | Passed at 1280×900 and 390×844. The referee-notes regression opens the popover near the lower edge, expands its sections, checks internal scroll and bounds, and saves a note. It also checks focus and drafts, body and label activation, disabled cards, and Details clicks. The Shaman injury appears in both display surfaces while its imported journal, injury record, and raw log stay intact. |
+| `.venv/bin/python tests/smoke_all_careers.py` | 514 Traveller paths passed. |
+| Supplied historical export | A `barbarian-1` JSON import and export retained its original journal and raw log. |
+
+Browser verification used Chromium desktop and mobile viewport emulation.

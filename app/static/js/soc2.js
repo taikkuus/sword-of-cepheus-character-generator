@@ -397,7 +397,19 @@ function pluralizeBenefits(text) {
   return text.replace(/(\d+) (benefit roll|benefit)\(s\)/g, (_, count, label) => counted(Number(count), label));
 }
 
+const injuryOutcomes = new Map([
+  ["Gained Hand lost.", "Lost a hand."],
+  ["Gained Eye lost.", "Lost an eye."],
+  ["Gained Foot lost.", "Lost a foot."],
+  ["Gained Finger lost.", "Lost a finger."],
+  ["Gained Teeth lost.", "Lost teeth."],
+  ["Gained Severe scars.", "Was left with severe scars."],
+  ["Gained Visible scars.", "Was left with visible scars."],
+  ["Gained Physical injury.", "Suffered a physical injury."],
+]);
+
 function displayOutcome(line) {
+  if (injuryOutcomes.has(line)) return injuryOutcomes.get(line);
   return pluralizeBenefits(line).replace("Gained Potion: ", "Gained ")
     .replace(/^Chose language\./, "Chose Language.")
     .replace(/^Gained one additional known spell.*$/, "Gained 1 additional known spell.")
@@ -716,9 +728,7 @@ function choiceCards(kind, values, groups, container = controls) {
       tile.append(selectionLabel(radio, card.label || card.value));
       if (card.detail) tile.append(element("p", card.detail));
       if (card.branches?.length) tile.append(consequenceList(card.branches));
-      tile.addEventListener("click", event => {
-        if (!event.target.closest("label")) radio.click();
-      });
+      enableCardSelection(tile, radio);
       radio.addEventListener("change", () => {
         drafts.set(kind, card.value);
         selected = card.value;
@@ -924,7 +934,7 @@ function groupsFor(kind, values) {
 }
 
 function sourceExcerpt(pages) {
-  if (pages) return element("p", `Core rulebook · ${/^\d+$/.test(String(pages)) ? "p." : "pp."} ${pages}`);
+  if (pages) return element("p", `Core rulebook · ${/^\d+$/.test(String(pages)) ? "p." : "pp."} ${pages}`, "detail-source");
 }
 
 function referenceDetails(title, description, pages, extra = [], {popover = false, label = title, extraContent} = {}) {
@@ -952,7 +962,7 @@ function spellDetails(name, {popover = false, label = name} = {}) {
       ["Casting time", time], ["Channeling", channeling ? "Not permitted" : "See general casting rules"],
     ]) metadata.append(element("dt", key), element("dd", value));
     container.append(metadata, element("p", ref.description));
-    if (ref.critical) container.append(element("h4", "Critical success"), element("p", ref.critical));
+    if (ref.critical) container.append(element("h4", "Critical success", "detail-critical"), element("p", ref.critical));
     if (ref.pages) container.append(sourceExcerpt(ref.pages));
   };
   if (popover) return detailPopover(name, draw, label);
@@ -967,6 +977,15 @@ function selectionLabel(input, title) {
   input.setAttribute("aria-label", title);
   label.append(input, element("strong", title));
   return label;
+}
+
+function enableCardSelection(card, input) {
+  card.addEventListener("click", event => {
+    if (event.defaultPrevented || input.matches(":disabled") ||
+        event.target.closest("button, a[href], label, input, select, textarea, summary, [contenteditable], [role=button], [role=link]")) return;
+    input.focus({preventScroll: true});
+    input.click();
+  });
 }
 
 function mechanicSummary(description) {
@@ -1058,6 +1077,7 @@ function traitPicker(values) {
         select.name = "trait-choice";
         select.checked = available && drafts.get("trait") === name;
         select.disabled = !available;
+        enableCardSelection(card, select);
         select.addEventListener("change", () => {
           drafts.set("trait", name);
           updateAcquisition();
@@ -1194,6 +1214,7 @@ function spellPicker() {
         const check = element("input");
         check.type = "checkbox";
         check.value = name;
+        enableCardSelection(card, check);
         check.addEventListener("change", () => updateSpell(name, check.checked));
         const label = selectionLabel(check, name);
         const learned = state.known_spells.includes(name);
