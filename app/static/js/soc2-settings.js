@@ -17,7 +17,7 @@ const generationSettingsGroups = [
     ["cap_three", "Level-3 starting skill cap", [
       [false, "Disabled", "Core Rulebook · default", "The first-term level-2 limit and final INT + EDU limit still apply."],
       [true, "Enabled", "Core Rulebook · optional rule", "Limit individual starting skills to level 3 after term one."],
-    ]],
+    ], "Limit starting skills to level 3"],
     ["term_length", "Term length", [
       ["fixed", "Fixed 4 years", "Core Rulebook · default", "Every term lasts four years."],
       ["d6", "1d6 years", "Core Rulebook · optional rule", "Roll one six-sided die for the length of each term."],
@@ -28,7 +28,7 @@ const generationSettingsGroups = [
     ["switching", "Career switching", [
       [false, "Disabled", "Core Rulebook · default", "Finish the lifepath in one career."],
       [true, "Enabled", "Core Rulebook · optional rule", "Switch after a completed term and gain one new career Service skill at level 0."],
-    ]],
+    ], "Allow career switching"],
     ["switch_penalty", "Career-switch benefit penalty", [
       ["new", "Remove benefit from new career", "Project-specific option · default", "Spend one benefit from the career you enter."],
       ["old", "Remove benefit from old career", "Project-specific option", "Spend one from the career you leave, or from the new term if the old balance is empty."],
@@ -37,11 +37,11 @@ const generationSettingsGroups = [
     ["rank", "Rank", [
       [false, "Disabled", "Core Rulebook · default", "Retire without determining rank."],
       [true, "Enabled", "Core Rulebook · optional rule", "Roll separately for each career at finalization. Every two benefits exchanged for skills from that career grant one promotion."],
-    ]],
+    ], "Determine career ranks"],
     ["campaign_packages", "Campaign skill packages", [
       [false, "Disabled", "Core Rulebook · default", "Finalize using the skills from the lifepath."],
       [true, "Enabled", "Core Rulebook · optional rule", "Choose one eligible package skill at level 1 or skip the package."],
-    ]],
+    ], "Allow campaign skill packages"],
   ]],
 ];
 
@@ -91,19 +91,18 @@ function generationSettingsForm(onSave) {
   for (const [title, group] of generationSettingsGroups) {
     const section = settingsNode("fieldset");
     section.append(settingsNode("legend", title));
-    for (const [key, label, options] of group) {
+    for (const [key, label, options, checkboxLabel] of group) {
       const row = settingsNode("div", "", "settings-field");
-      const toggle = typeof options[0][0] === "boolean";
+      const toggle = Boolean(checkboxLabel);
       const control = settingsNode(toggle ? "input" : "select");
       inputs[key] = control;
-      control.setAttribute("aria-label", label);
+      control.setAttribute("aria-label", checkboxLabel || label);
       const field = settingsNode("label", "", toggle ? "settings-toggle" : "settings-select");
       const name = settingsNode("span", label);
-      const value = settingsNode("span", "", "setting-toggle-value");
       if (toggle) {
         control.type = "checkbox";
         control.checked = values[key];
-        field.append(name, control, value);
+        field.append(name, control, settingsNode("span", checkboxLabel));
       } else {
         for (const [value, title] of options) control.add(new Option(title, String(value)));
         control.value = String(values[key]);
@@ -114,10 +113,9 @@ function generationSettingsForm(onSave) {
       description.id = `generation-setting-${key}`;
       control.setAttribute("aria-describedby", description.id);
       const update = () => {
-        const [selected, title, citation, text] = options.find(([choice]) =>
+        const [selected, , citation, text] = options.find(([choice]) =>
           toggle ? choice === control.checked : choice === control.value);
         values[key] = selected;
-        if (toggle) value.textContent = title;
         source.textContent = citation;
         description.textContent = text;
         updateDependencies();

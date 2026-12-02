@@ -836,8 +836,9 @@ def exercise_settings(browser, base, viewport, screenshots, legacy_save):
     context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base) else route.abort())
     settings = {
         "Generation method": "points", "Skill training": "roll", "Term length": "2d3",
-        "Level-3 starting skill cap": "true", "Career switching": "true",
-        "Career-switch benefit penalty": "none", "Rank": "true", "Campaign skill packages": "true",
+        "Limit starting skills to level 3": "true", "Allow career switching": "true",
+        "Career-switch benefit penalty": "old", "Determine career ranks": "true",
+        "Allow campaign skill packages": "true",
     }
     def button(label):
         return page.get_by_role("button", name=label, exact=True)
@@ -865,14 +866,22 @@ def exercise_settings(browser, base, viewport, screenshots, legacy_save):
     for label, value in settings.items():
         field = page.get_by_label(label, exact=True)
         if value == "true":
-            field.check()
+            label_text = page.locator(".settings-toggle").get_by_text(label, exact=True)
+            expect(field).not_to_be_checked()
+            label_text.click()
+            expect(field).to_be_checked()
+            expect(label_text).to_have_text(label)
         else:
             field.select_option(value)
-    switching = page.get_by_label("Career switching", exact=True)
-    switching.uncheck()
+    switching = page.get_by_role("checkbox", name="Allow career switching", exact=True)
+    switching_label = page.locator(".settings-toggle").get_by_text("Allow career switching", exact=True)
+    switching_label.click()
+    expect(switching).not_to_be_checked()
+    expect(switching_label).to_have_text("Allow career switching")
     expect(penalty).to_be_disabled()
-    expect(penalty).to_have_value("none")
-    switching.check()
+    expect(penalty).to_have_value("old")
+    switching_label.click()
+    expect(switching).to_be_checked()
     expect(penalty).to_be_enabled()
     button("Save settings").click()
     expect(page.get_by_role("status")).to_have_text("Settings saved.")
@@ -909,21 +918,42 @@ def exercise_settings(browser, base, viewport, screenshots, legacy_save):
     expect(name_field).to_have_value("Talia")
     button("Begin lifepath").click()
     heading("Allocate characteristic points")
-    expect(button("Increase STR")).to_be_disabled()
+    allocation = page.locator("#controls").get_by_role("status")
+    strength = page.get_by_label("STR", exact=True)
+    plus = button("Increase STR")
+    minus = button("Decrease STR")
+    confirm_points = button("Confirm characteristics")
+    expect(plus).to_be_enabled()
+    expect(confirm_points).to_be_enabled()
     expect(page.locator(".allocation-derived")).to_contain_text("Stamina 7 · Lifeblood 14 · Total skill capacity 14")
-    button("Decrease STR").click()
-    expect(button("Confirm characteristics")).to_be_disabled()
-    expect(button("Increase STR")).to_be_enabled()
-    button("Increase STR").click()
-    page.get_by_label("STR", exact=True).fill("1")
-    expect(page.get_by_label("STR", exact=True)).to_have_attribute("aria-invalid", "true")
-    expect(button("Decrease STR")).to_be_disabled()
+    for _ in range(2):
+        plus.click()
+    expect(allocation).to_have_text("44 / 42 allocated · 2 points over budget")
+    expect(page.locator(".allocation-over-budget")).to_have_count(1)
+    expect(confirm_points).to_be_disabled()
+    for _ in range(3):
+        plus.click()
+    expect(strength).to_have_value("12")
+    expect(plus).to_be_disabled()
+    strength.fill("3")
+    minus.click()
+    expect(strength).to_have_value("2")
+    expect(minus).to_be_disabled()
+    strength.fill("5")
+    expect(allocation).to_have_text("40 / 42 allocated · 2 points remaining")
+    expect(confirm_points).to_be_disabled()
+    for invalid in ("1", "13", "7.5", ""):
+        strength.fill(invalid)
+        expect(strength).to_have_attribute("aria-invalid", "true")
+        expect(confirm_points).to_be_disabled()
     button("Reset allocation").click()
-    expect(page.get_by_label("STR", exact=True)).to_have_value("7")
+    expect(strength).to_have_value("7")
+    expect(allocation).to_have_text("42 / 42 allocated · Allocation complete")
+    expect(confirm_points).to_be_enabled()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     for stat, score in zip(("STR", "DEX", "END", "INT", "EDU", "SOC"), (5, 6, 8, 7, 6, 10)):
         page.get_by_label(stat, exact=True).fill(str(score))
-    expect(page.locator("#controls").get_by_role("status")).to_have_text("42 / 42 allocated · 0 remaining")
+    expect(allocation).to_have_text("42 / 42 allocated · Allocation complete")
     expect(page.locator(".allocation-derived")).to_contain_text("Stamina 8 · Lifeblood 16 · Total skill capacity 13")
     expect(page.locator(".allocation-eligibility")).to_contain_text("Noble · Eligible")
     expect(page.locator(".allocation-eligibility")).to_contain_text("Sorcerer · Needs INT 8+")
@@ -938,8 +968,14 @@ def exercise_settings(browser, base, viewport, screenshots, legacy_save):
     page.locator('[data-career="barbarian"]').click()
     button("Confirm career").click()
     heading("Roll a Service skill")
-    expect(page.locator("#controls .training-rows li")).to_have_count(6)
-    expect(page.locator("#controls .training-rows li").nth(4)).to_contain_text("Already known at level 1")
+    service = page.get_by_role("table", name="Service table")
+    expect(service.get_by_role("columnheader")).to_have_text(["Roll", "Skill", "Result"])
+    initial_rows = service.locator("tbody tr")
+    expect(initial_rows.locator("td:first-child")).to_have_text(["1", "2", "3", "4", "5", "6"])
+    expect(initial_rows.locator("td:nth-child(2)")).to_have_text(
+        ["Animals", "Melee", "Archery", "Riding", "Athletics", "Survival"])
+    expect(initial_rows.nth(1).locator(".training-result")).to_have_text("0 → 1")
+    expect(initial_rows.nth(4).locator(".training-reroll")).to_have_text("Already known at level 1 — reroll")
     button("Roll initial Service skill").click()
     expect(page.locator("#last-roll")).to_contain_text("Initial Service roll 5 · Athletics already known")
     page.reload()
@@ -969,24 +1005,60 @@ def exercise_settings(browser, base, viewport, screenshots, legacy_save):
     expect(button("Confirm career switch")).to_be_disabled()
     expect(page.locator('[data-career="scholar"]')).to_contain_text("Requires EDU 8+")
     page.locator('[data-career="noble"]').click()
-    expect(page.locator(".selected-career")).to_contain_text("Leave Barbarian and enter Noble.")
-    expect(page.locator(".selected-career")).to_contain_text("No benefit is deducted.")
-    expect(page.locator(".selected-career")).to_contain_text("one new Noble Service skill at level 0")
+    preview = page.locator(".selected-career")
+    expect(preview).to_contain_text("Leave Barbarian and enter Noble.")
+    expect(preview).to_contain_text("Deduct 1 benefit from Barbarian.")
+    expect(preview).to_contain_text("one new Noble Service skill at level 0")
+    expect(preview).to_contain_text("costs 1 benefit from this career")
+    expect(preview).to_contain_text("one package per distinct career")
+    expect(preview).to_contain_text("Includes 81 GP.")
+    expect(preview.locator(".package-items")).to_contain_text("Plate armor")
     capture("career-switch-preview")
     if screenshots and viewport["width"] > 840:
         button("Confirm career switch").scroll_into_view_if_needed()
         capture("career-switch-confirmation")
-    revision = page.request.get(f"{base}/api/soc2/characters/{page.locator('#saved-character').input_value()}").json()["revision"]
-    button("Cancel career switch").click()
-    expect(page.locator("#controls [data-career]")).to_have_count(0)
-    assert page.request.get(f"{base}/api/soc2/characters/{page.locator('#saved-character').input_value()}").json()["revision"] == revision
-    button("Switch career").click()
-    page.locator('[data-career="noble"]').click()
+    export_url = f"{base}/api/soc2/characters/{page.locator('#saved-character').input_value()}/export"
+    before_switch = page.request.get(export_url).json()
+    top_cancel = page.locator("#controls > button").filter(has_text="Cancel career switch")
+    bottom_cancel = preview.get_by_role("button", name="Cancel career switch", exact=True)
+    for cancel in (top_cancel, bottom_cancel):
+        cancel.click()
+        heading("Term complete")
+        expect(page.locator("#controls [data-career]")).to_have_count(0)
+        assert page.request.get(export_url).json() == before_switch
+        button("Switch career").click()
+        page.locator('[data-career="noble"]').click()
     button("Confirm career switch").click()
     heading("New career Service skill")
     expect(page.locator("#summary")).to_contain_text("Noble (active career)")
     expect(page.locator("#summary")).to_contain_text("Term 2 in progress · Started at age 17")
-    expect(page.locator("#controls .training-rows li").first).to_contain_text("Already known at level 0")
+    def verify_switch_log(heading_text):
+        term_two = page.locator("#history h3").filter(has_text="Career term 2 ·")
+        expect(term_two).to_have_text([heading_text])
+        items = term_two.locator("xpath=following-sibling::ol[1]").locator("li")
+        expect(items.nth(0)).to_have_text("Switched from Barbarian to Noble.")
+        expect(items.nth(1)).to_have_text("Earned 1 Noble benefit for the term.")
+        expect(items.nth(2)).to_have_text("Career switch cost · Barbarian −1 benefit.")
+
+    verify_switch_log("Career term 2 · Noble · Age 17")
+    switched = page.request.get(export_url).json()
+    assert switched["journal"][:-1] == before_switch["journal"]
+    assert switched["journal"][-1]["dice"] == []
+    switch_record, _, deduction_record = switched["state"]["log"][-3:]
+    assert (switch_record["text"], switch_record["term"]) == ("Switched to Noble.", 1)
+    assert (deduction_record["career"], deduction_record["term"]) == ("barbarian", 2)
+    imported = page.request.post(f"{base}/api/soc2/import", data=switched)
+    assert imported.ok and imported.json()["state"] == switched["state"]
+
+    new_rows = service.locator("tbody tr")
+    expect(new_rows.locator("td:nth-child(2)")).to_have_text(
+        ["Riding", "Carousing", "Govern", "Leadership", "Melee", "Archery"])
+    expect(new_rows.nth(0).locator(".training-reroll")).to_have_text("Already known at level 0 — reroll")
+    expect(new_rows.nth(2).locator(".training-result")).to_have_text("Untrained → 0")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.reload()
+    heading("New career Service skill")
+    verify_switch_log("Career term 2 · Noble · Age 17")
     button("Roll new career Service skill").click()
     expect(page.locator("#last-roll")).to_contain_text("New career Service roll 1 · Riding already known")
     heading("New career Service skill")
@@ -1001,6 +1073,12 @@ def exercise_settings(browser, base, viewport, screenshots, legacy_save):
     button("Acknowledge event").click()
     heading("Term complete")
     expect(page.locator("#term-context")).to_contain_text("Noble · Term 2 · Ages 17–22")
+    verify_switch_log("Career term 2 · Noble · Ages 17–22")
+    expect(page.locator("#event-context")).to_contain_text("Switched from Barbarian to Noble.")
+    expect(page.locator("#event-context")).to_contain_text("Career switch cost · Barbarian −1 benefit.")
+    page.reload()
+    heading("Term complete")
+    verify_switch_log("Career term 2 · Noble · Ages 17–22")
     button("Retire").click()
     heading("Spend retirement benefits")
     def pool(name):
@@ -1032,6 +1110,17 @@ def exercise_settings(browser, base, viewport, screenshots, legacy_save):
     pick("Military", "Choose package")
     battle = page.locator("#controls").get_by_role("radio", name="Battle", exact=True)
     expect(battle).to_be_enabled()
+    archery = page.get_by_role("radio", name="Archery", exact=True).locator("xpath=ancestor::article")
+    scope = "Use bows and crossbows, including primitive firearms in higher-tech settings."
+    expect(archery).to_contain_text(scope)
+    archery.get_by_role("button", name="Details for Archery").click()
+    detail = page.locator("#mechanical-detail")
+    expect(detail.locator("p").first).to_have_text(scope)
+    expect(detail).to_contain_text("Archery/STR 6+")
+    expect(detail).to_contain_text("Archery/DEX 12+")
+    expect(detail).to_contain_text("Core rulebook · p. 18")
+    expect(archery.get_by_role("radio")).not_to_be_checked()
+    page.keyboard.press("Escape")
     button("Change Package").click()
     pick("Exploration", "Choose package")
     expect(page.locator("#controls").get_by_role("radio", name="Survival", exact=True)).to_be_disabled()
@@ -1129,10 +1218,10 @@ def main():
                 exercise(browser, base, {"width": width, "height": height}, directory, edge_saves, screenshots)
                 assert not faces
                 print(f"{width}×{height}: Barbarian, Noble, Sorcerer and Shaman flows, details, JSON and saved-character management passed")
-                faces[:] = [5, 6, 1, 4, 4, 1, 2, 1, 3, 3, 1, 6, 6, 2, 3, 1, 3, 4, 6, 6] + [3, 4] * 6
+                faces[:] = [5, 6, 1, 5, 6, 1, 2, 1, 3, 3, 1, 6, 6, 2, 3, 1, 3, 4, 6, 6] + [3, 4] * 6
                 exercise_settings(browser, base, {"width": width, "height": height}, screenshots, edge_saves["legacy_options"])
                 assert not faces
-                print(f"{width}×{height}: persistent settings, random training and terms, switching, packages and rank passed")
+                print(f"{width}×{height}: persistent settings, point editing, Service tables, switch cancellation and log chronology, packages and ranks passed")
             browser.close()
         finally:
             server.should_exit = True

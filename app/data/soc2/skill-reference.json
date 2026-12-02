@@ -1,17 +1,17 @@
 {
   "Alchemy": {
-    "short": "Mix alchemical substances, prepare herbs and make poisons.",
-    "description": "Covers chemistry as well as alchemy. An EDU check can be used to prepare a toxin from natural ingredients or brew a contact poison for a blade.",
+    "short": "Make and combine alchemical or chemical substances. The skill covers herbalism and poison-making.",
+    "description": "The rulebook gives EDU checks for preparing a toxin from natural ingredients and for making a contact poison.",
     "page": "17"
   },
   "Animals": {
-    "short": "Care for and train animals, and raise crops.",
+    "short": "Care for and train animals, and carry out agricultural work.",
     "description": "Use it to calm a frightened animal, saddle an untamed horse or cultivate enough food for a group. Growing food takes time.",
     "page": "17–18"
   },
   "Archery": {
-    "short": "Use bows and crossbows, plus early firearms in settings that have them.",
-    "description": "Applies to preparing a bow as well as shooting it. The rulebook illustrates a straightforward STR check to string a bow and a difficult DEX check to shoot through a hanging rope.",
+    "short": "Use bows and crossbows, including primitive firearms in higher-tech settings.",
+    "description": "Example checks are Archery/STR 6+ to string a bow and Archery/DEX 12+ to shoot through a rope to free a hanging companion.",
     "page": "18"
   },
   "Artifice": {
@@ -20,14 +20,14 @@
     "page": "18"
   },
   "Artillery": {
-    "short": "Set up and use siege engines, including ballistae and catapults.",
-    "description": "In higher-technology settings the skill also covers early cannon. Setting up an engine can use INT, while counter-battery fire can use EDU.",
+    "short": "Operate siege engines such as ballistae and catapults. In higher-tech settings, the skill also covers primitive cannon.",
+    "description": "Example checks use INT to position a siege engine and EDU for counter-battery fire.",
     "page": "18"
   },
   "Athletics": {
-    "short": "Climb, run, balance and throw weapons. Each level adds 1 Stamina and 2 Lifeblood.",
+    "short": "Handle feats of physical exertion such as climbing, running, balancing and throwing weapons. Each level adds 1 Stamina and 2 Lifeblood.",
     "description": "Add Athletics to appropriate physical characteristic checks. It never takes the untrained penalty. Use DEX when aiming a thrown weapon. Examples of other uses include climbing without tools, running a marathon and keeping your footing on a tightrope.",
-    "page": "18, 55, 119"
+    "page": "18, 26, 55, 119"
   },
   "Battle": {
     "short": "Plan and assess tactics on land or at sea.",
@@ -40,27 +40,27 @@
     "page": "18–19"
   },
   "Craft": {
-    "short": "Build and repair devices, make art, pick locks and disarm traps.",
+    "short": "Build, maintain and repair mechanical devices. The skill also covers visual arts, lockpicking and disarming traps.",
     "description": "Applies to jobs such as fixing a wheel, building a crossbow or bridge, and painting a mosaic. A trap can be disarmed with INT or DEX. Sneak is another way to pick a lock.",
     "page": "19, 21"
   },
   "Deception": {
     "short": "Bluff, lie, forge documents and detect lies.",
-    "description": "Covers making or checking a forgery and convincing someone of a false story. Detecting a lie can use an opposed INT check.",
+    "description": "Faking an official seal can use EDU. Detecting a lie can use an opposed INT check.",
     "page": "19"
   },
   "Govern": {
-    "short": "Work with administrations, laws and public affairs.",
+    "short": "Run kingdoms or cities and navigate bureaucracies and law.",
     "description": "Use it to interpret local laws, assess commercial ledgers, or find the official who can help or take a bribe.",
     "page": "19"
   },
   "Healing": {
     "short": "Diagnose and treat disease, poison and injuries, including surgery.",
-    "description": "Follow Environmental Hazards for treatment of disease and poison, and the Damage rules for tending the wounded.",
-    "page": "19, 109, 122"
+    "description": "Follow Environmental Hazards for disease and poison and Healing and Medical Care for wound treatment. Serious and mortal wounds require at least Healing 1.",
+    "page": "19, 109–110, 126"
   },
   "Insight": {
-    "short": "Observe, research and analyze evidence.",
+    "short": "Combine observation, forensic investigation, research and analysis.",
     "description": "Use it to locate clues in a library or crime scene, detect a lie in an opposed INT check, and find a hidden door or message. Basic mystery clues can be given without a check.",
     "page": "19–20, 23"
   },
@@ -71,7 +71,7 @@
   },
   "Leadership": {
     "short": "Direct and rally groups in a crisis.",
-    "description": "Applies to rallied soldiers, an exhausted crew, and morale checks under the personal combat rules.",
+    "description": "Examples include rallying soldiers or spurring a rowing crew on. At the referee’s discretion, a Leadership/SOC 10+ check before battle can apply its Effect to allied morale.",
     "page": "20, 123"
   },
   "Liaison": {
@@ -110,8 +110,8 @@
     "page": "21–22"
   },
   "Sorcery": {
-    "short": "Work with spells, magical texts and ritual practice.",
-    "description": "EDU can identify a written spell. INT can identify which parts of a ritual must be interrupted to disrupt it. During creation, each level gives two known spells before extra entitlements.",
+    "short": "Practice sorcery and interpret spells, magical texts and rituals.",
+    "description": "Use Sorcery/EDU 8+ to identify a spell in a text or Sorcery/INT 8+ to identify the parts of a ritual to interrupt. Each level of Sorcery grants two starting spells before extra entitlements.",
     "page": "21, 177"
   },
   "Steward": {
@@ -120,7 +120,7 @@
     "page": "22"
   },
   "Streetwise": {
-    "short": "Find and deal with underworld contacts.",
+    "short": "Understand underworld society and know how to deal with it.",
     "description": "Use it to locate a fence, recognize a gang from its gear or clothing, and understand how to behave with organized criminals.",
     "page": "22"
   },
@@ -131,7 +131,7 @@
   },
   "Watercraft": {
     "short": "Operate, maintain and navigate boats and ships.",
-    "description": "Covers keeping a vessel seaworthy, anticipating storms, or navigating rapids and shoals. A successful faster-route check can save Effect + 1d6 days on a long voyage.",
+    "description": "Covers keeping a vessel seaworthy, anticipating storms, or navigating rapids and shoals. A Watercraft/EDU 10+ check to plot a faster course can save Effect + 1d6 days on a long voyage.",
     "page": "22"
   }
 }

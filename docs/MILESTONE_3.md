@@ -2,7 +2,21 @@
 
 Open **Generation settings** from `/soc2` or go directly to `/soc2/settings`. The new-character screen reviews the browser preferences before starting a lifepath. Each character keeps a separate settings snapshot in its JSON save.
 
-## Final acceptance requirements
+## Final cleanup and merge readiness
+
+The final pass refines the accepted Milestone 3 interfaces. It keeps the same rules profiles, game mechanics, schema 2, and underlying journal records.
+
+| Cleanup requirement | Verification |
+|---|---|
+| Affirmative checkbox labels | Clicked the four labels on desktop and mobile. They stayed the same when toggled or reloaded. Career switching still controls whether the penalty is editable and preserves its chosen value. |
+| Temporary point over-allocation | Raised a score from the default 42-point starting allocation to reach 44. The editor warned about the overage and blocked confirmation. Browser tests checked the 2 and 12 limits, invalid numbers, under-budget text and reset. The API rejected an allocation of 44 with valid individual scores. |
+| Active term and benefit-pool chronology | Switched from Barbarian to Noble with the old-career penalty. The switch, Noble term credit and Barbarian deduction appeared under a single Noble heading before and after completion and refresh. The term summary matched and exported records replayed unchanged. |
+| Switch cancellation and package preview | The top and bottom cancellation controls returned to the same term and produced identical exports. Preview displayed the Noble package cost, 81 GP, equipment and the applicable purchase limit. |
+| Compact Service tables | Desktop and mobile checked the original die order, an already-trained initial Service result, a level-zero reroll on switching, and an untrained result. Valid and invalid rolls continued to use the same recorded dice. |
+| Skill definitions and sources | Reviewed all 27 skills against the core rulebook. Detail views begin with the same scope shown on cards, with examples and citations below. The Archery test checks bows, crossbows, the higher-tech firearms qualification, STR 6+, DEX 12+, and printed p. 18. |
+| Regression and delivery | Verified the fantasy and Traveller routes, save replay, Docker build and offline smoke. The cleanup is part of PR #5. |
+
+## Milestone 3 acceptance requirements
 
 | Request | Implementation and verification |
 |---|---|
@@ -51,24 +65,23 @@ These captures use generated browser-test characters.
 
 ## Local retest checklist
 
-1. Run `docker compose up --build` and open `http://localhost:2026/soc2`. Check that the Traveller generator still opens at `http://localhost:2026/`.
-2. Open Generation Settings. Enable 42-point allocation, Roll training, switching, rank and campaign packages. Try disabling switching and reenabling it to verify that the penalty preference survives. Choose 1d6 or 2d3 terms.
-3. Start a new character. Try the plus and minus controls and reset. Check the live skill capacity and Noble, Scholar, Shaman and Sorcerer eligibility. Confirm 42 points and compare the Service and Specialist tables as you train.
-4. Complete a term, preview a switch and cancel. Then switch, complete a second term and retire. Change between career pools with a benefit preview open. Purchase both equipment packages and verify the correct balances and gear.
-5. Preview Military and check that Battle is available when untrained. Change packages before claiming a skill. At three or more terms, select two traits across different search queries. Refresh and export to check the draft, then confirm and resolve any pending rewards.
-6. Inspect career years and rank details on the completed sheet. Change global settings and resume an older character to compare its recorded settings and history.
+1. Run `docker compose up --build` and open `http://localhost:2026/soc2`. Check the Traveller generator at `http://localhost:2026/`.
+2. In Generation Settings, click the affirmative labels. Toggle career switching off and on with the old-career penalty selected. Save and reload to verify the preference.
+3. Start with 42-point allocation and Roll training. Click plus twice at 42, check the over-budget warning, and reset. Try a fractional score and check that confirmation stays disabled. Compare initial Service and regular training tables.
+4. Finish a term, preview another career, and check its package cost, cash and gear. Try both cancel buttons. Commit a switch and check that the old-career deduction sits under the new career's term before and after completion and refresh.
+5. Open Archery details from its card and check that the weapon scope appears above the two example checks and page reference. Resume an older save and compare its settings and journal.
 
 ## Verification results
 
 | Command or check | Result |
 |---|---|
-| `.venv/bin/python -m pytest -q` | 1,532 baseline tests passed. 1,541 passed after the refinements, with two inherited Starlette deprecation warnings. |
+| `.venv/bin/python -m pytest -q` | 1,541 passed before and after the cleanup, with two inherited Starlette deprecation warnings. |
 | `.venv/bin/python -m pytest -q tests/test_soc2*.py` | 515 fantasy tests passed, including the twelve human career and shared-event sweeps, replay and migration. |
 | `.venv/bin/python tests/smoke_all_careers.py` | 514 Traveller paths passed, with zero failures. |
-| `SOC2_SCREENSHOTS=docs/screenshots/milestone-3 PYTHONPATH=.:/tmp/cepheus-m0-browser CHROMIUM_PATH=/usr/bin/chromium .venv/bin/python -u -m tests.soc2_browser_smoke` | The existing and targeted flows passed at 1280×900 and 390×844. Six-card allocation was also checked at 1740 pixels. A local Chromium executable and Python Playwright are required for this script. |
+| `SOC2_SCREENSHOTS=/tmp/soc3-cleanup-screens PYTHONPATH=.:/tmp/cepheus-m0-browser CHROMIUM_PATH=/usr/bin/chromium .venv/bin/python -u -m tests.soc2_browser_smoke` | The existing lifepaths and targeted cleanup flows passed at 1280×900 and 390×844. Six-card allocation was also checked at 1740 pixels. A local Chromium executable and Python Playwright are required for this script. |
 | `docker compose config -q` | Passed. |
-| `docker build --secret id=proxy_ca,src=/etc/ssl/certs/ca-certificates.crt -f /tmp/soc21.Dockerfile -t soc2-milestone3-acceptance .` | Passed. The ordinary build encountered a Cloud proxy certificate error. The session-only Dockerfile mounted the CA during pip installation with TLS verification enabled. |
-| `docker run --network none --rm --entrypoint python -i soc2-milestone3-acceptance - < /tmp/soc3a-docker-smoke.py` | Passed. `/`, `/soc2` and `/soc2/settings` returned HTTP 200. Character creation used schema 2 and `human-6`. Confirmed deletion worked. The image included the license notices and excluded PDFs and saves. |
+| `docker build --secret id=proxy_ca,src=/etc/ssl/certs/ca-certificates.crt -f /tmp/soc21.Dockerfile -t soc2-milestone3-cleanup .` | Passed. The ordinary build encountered a Cloud proxy certificate error. The session-only Dockerfile mounted the CA during pip installation with TLS verification enabled. |
+| `docker run --network none --rm --entrypoint python -i soc2-milestone3-cleanup - < /tmp/soc3a-docker-smoke.py` | Passed. `/`, `/soc2` and `/soc2/settings` returned HTTP 200. Character creation used schema 2 and `human-6`. Confirmed deletion worked. The image included the license notices and excluded PDFs and saves. |
 | Supplied historical JSON | The `barbarian-1` export replayed all 35 journal entries with its original log and settings. The supplied save and private references stayed out of Git. |
 
 ## Boundaries

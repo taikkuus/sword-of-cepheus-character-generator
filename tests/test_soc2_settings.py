@@ -36,7 +36,7 @@ def test_generation_methods_and_snapshot(journal_api, generation, scores, rolls)
         game.act("roll_stats", faces=rolls)
         assert [entry["dice"] for entry in game.state["log"]] == [list(rolls[i:i + 2]) for i in range(0, 12, 2)]
     if generation == "points":
-        for invalid in ([2, 3, 12, 8, 8, 8], [2, 5, 12, 8, 8, 8],
+        for invalid in ([2, 3, 12, 8, 8, 8], [9, 7, 7, 7, 7, 7], [2, 5, 12, 8, 8, 8],
                         [1, 5, 12, 8, 8, 8], [2, 3, 13, 8, 8, 8],
                         [-1, 7, 12, 8, 8, 8], [2.5, 3.5, 12, 8, 8, 8],
                         [True, 5, 12, 8, 8, 8], [21, 21]):
@@ -463,7 +463,12 @@ def test_all_skills_have_core_references_and_concise_summaries():
     for item in presentation.SKILL_REFERENCE.values():
         assert item["short"] and item["description"] and item["page"]
         assert item["short"] != item["description"]
-    assert "crossbows" in presentation.SKILL_REFERENCE["Archery"]["short"]
+    archery = presentation.SKILL_REFERENCE["Archery"]
+    assert "bows and crossbows" in archery["short"]
+    assert "primitive firearms in higher-tech settings" in archery["short"]
+    assert "Archery/STR 6+" in archery["description"]
+    assert "Archery/DEX 12+" in archery["description"]
+    assert archery["page"] == "18"
     assert "never takes the untrained penalty" in presentation.SKILL_REFERENCE["Athletics"]["description"]
 
 

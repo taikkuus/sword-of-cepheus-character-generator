@@ -524,6 +524,15 @@ function trainingResult(entry, next) {
   return outcome ? `${label} roll ${entry.dice[0]} · ${outcome}` : null;
 }
 
+function isCareerSwitch(entry) {
+  return entry.text.startsWith("Switched to ");
+}
+
+function logTermNumber(entry) {
+  // The switch is journaled at the end of the prior term, before the new term begins.
+  return entry.term + Number(isCareerSwitch(entry));
+}
+
 function logHighlights(entries, {scene = false} = {}) {
   const results = [];
   const lastReset = entries.findLastIndex(entry => entry.text.startsWith("Returned to characteristic assignment"));
@@ -548,6 +557,9 @@ function logHighlights(entries, {scene = false} = {}) {
     } else if (line === "Term length") {
       const mode = character.state.options.term_length === "d6" ? "1d6" : "2d3";
       text = `Term length (${mode}) · ${rollText(entry)} ${entry.total === 1 ? "year" : "years"}`;
+    } else if (isCareerSwitch(entry)) {
+      const priorCareer = careerTitle(character.state.terms[entry.term - 1]?.career);
+      if (priorCareer) text = line.replace("Switched to ", `Switched from ${priorCareer} to `);
     } else if (line.startsWith("Career switch cost")) {
       const fallback = line.includes("old career had no benefits");
       text = `Career switch cost · ${careerPrefix(entry)}−1 benefit${fallback ? " (old career had no benefits left)" : ""}.`;
@@ -680,12 +692,12 @@ function renderLog(reset = false) {
     else if (/^Selected |^Reduced |^Learned |^Completed character creation|remaining trait selection/.test(entry.text)) phase = "Finalization";
     let group = phase;
     if (phase === "Background" && entry.term) {
-      const number = entry.term + Number(entry.text.startsWith("Switched to "));
+      const number = logTermNumber(entry);
       const term = character.state.terms[number - 1];
       const start = term?.start_age ?? character.state.age;
       const end = term?.end_age ?? (character.state.options.term_length === "fixed" ? start + 4 : null);
       const age = end === null ? `Age ${start}` : `Ages ${start}–${end}`;
-      group = `Career term ${number} · ${careerTitle(term?.career || entry.career) || character.derived.career_name} · ${age}`;
+      group = `Career term ${number} · ${careerTitle(term?.career) || character.derived.career_name} · ${age}`;
     }
     if (previous !== group) {
       list = element("ol");
@@ -919,7 +931,7 @@ function careerPreview(career) {
     table.append(row);
   });
   preview.append(table, benefitTable(career));
-  packagePreview(career, preview);
+  packagePreview(career, preview, {showTerms: true});
   return preview;
 }
 
@@ -939,14 +951,15 @@ function careerPicker({switching = false} = {}) {
   const kind = switching ? "switch" : "enter";
   const selected = catalog.careers.find(career => career.id === drafts.get(key));
   const grid = element("div", undefined, "decision-grid career-grid");
+  function cancelSwitch() {
+    drafts.delete("switch-preview");
+    drafts.delete(key);
+    renderControls();
+    controls.querySelector("[data-switch-start]")?.focus();
+  }
   if (switching) {
     controls.append(element("h3", "Explore a career switch"),
-      decisionButton("Cancel career switch", () => {
-        drafts.delete("switch-preview");
-        drafts.delete(key);
-        renderControls();
-        controls.querySelector("[data-switch-start]")?.focus();
-      }, "btn"));
+      decisionButton("Cancel career switch", cancelSwitch, "btn"));
   }
   for (const career of catalog.careers) {
     const eligible = actions[kind]?.includes(career.name);
@@ -978,7 +991,13 @@ function careerPicker({switching = false} = {}) {
     const enter = decisionButton(switching ? "Confirm career switch" : "Confirm career",
       () => submit({kind, value: selected.name}));
     enter.disabled = !actions[kind]?.includes(selected.name);
-    details.append(enter);
+    if (switching) {
+      const buttons = element("div", undefined, "career-switch-buttons");
+      buttons.append(enter, decisionButton("Cancel career switch", cancelSwitch, "btn"));
+      details.append(buttons);
+    } else {
+      details.append(enter);
+    }
     controls.append(details);
   }
   if (actions.back_to_stats) controls.append(decisionButton(labels.back_to_stats, () => submit({kind: "back_to_stats"}), "btn"));
@@ -1082,14 +1101,26 @@ function benefitTable(career, mode = "preview") {
   return table;
 }
 
-function packagePreview(career, panel) {
+function packagePreview(career, panel, {showTerms = false} = {}) {
   const money = [
     ...(career.package_gold ? [`${career.package_gold} GP`] : []),
     ...(career.package_silver ? [`${career.package_silver} SP`] : []),
     ...(career.package_copper ? [`${career.package_copper} CP`] : []),
   ];
   panel.append(element("h3", "Equipment package"));
-  if (money.length) panel.append(element("p", `Includes ${money.join(", ")}.`));
+  if (showTerms) {
+    const perCareer = character.data_version === "human-6";
+    const purchased = character.equipment_packages.includes(career.id);
+    if (purchased) panel.append(element("p", "This career’s equipment package has already been purchased."));
+    else if (!perCareer && character.state.package) {
+      panel.append(element("p", "This save’s one equipment package has already been purchased."));
+    } else {
+      panel.append(element("p", perCareer
+        ? "At retirement, this package costs 1 benefit from this career. You can purchase one package per distinct career."
+        : "At retirement, this package costs 1 benefit. This save allows one equipment package per character."));
+    }
+  }
+  if (money.length || showTerms) panel.append(element("p", `Includes ${money.join(", ") || "0 GP"}.`));
   const items = element("ul", undefined, "package-items");
   for (const item of career.package_items) items.append(element("li", item));
   panel.append(items);
@@ -1179,9 +1210,28 @@ function trainingTable(rows) {
   return list;
 }
 
+function serviceTable(rows) {
+  const table = element("table", undefined, "service-table");
+  table.append(element("caption", "Service table"));
+  const header = table.createTHead().insertRow();
+  for (const title of ["Roll", "Skill", "Result"]) {
+    const cell = element("th", title);
+    cell.scope = "col";
+    header.append(cell);
+  }
+  const body = table.createTBody();
+  for (const [index, row] of rows.entries()) {
+    const result = row.reason ? row.reason.replace(" · reroll", " — reroll")
+      : `${row.current ?? "Untrained"} → ${row.resulting}`;
+    body.insertRow().append(element("td", index + 1), element("td", row.skill),
+      element("td", result, row.reason ? "training-reroll" : "training-result"));
+  }
+  return table;
+}
+
 function skillReference(skill, label, popover) {
   const ref = catalog.skill_reference[skill];
-  return referenceDetails(label === "Details" ? skill : label, ref.description, ref.page, [], {popover, label});
+  return referenceDetails(label === "Details" ? skill : label, ref.description, ref.page, [ref.short], {popover, label});
 }
 
 function sourceExcerpt(pages) {
@@ -1712,7 +1762,7 @@ function renderControls() {
   if (actions.spell) return spellPicker();
   if (actions.roll_service || actions.roll_switch_service) {
     const kind = actions.roll_service ? "roll_service" : "roll_switch_service";
-    controls.append(element("h3", "Service table"), trainingTable(character.training_rows.Service),
+    controls.append(serviceTable(character.training_rows.Service),
       element("p", "Roll 1d6. Previously trained results marked reroll leave the award available."),
       decisionButton(labels[kind], () => submit({kind})));
     return;
@@ -1798,9 +1848,15 @@ function pointAssignment() {
       input.setAttribute("aria-invalid", String(!usable(score)));
       modifier.textContent = usable(score) ? `DM ${sign(Math.floor(score / 3) - 2)}` : "DM —";
       minus.disabled = !Number.isInteger(score) || score <= minimum;
-      plus.disabled = total >= budget || !Number.isInteger(score) || score < minimum || score >= maximum;
+      plus.disabled = !Number.isInteger(score) || score < minimum || score >= maximum;
     });
-    status.textContent = `${total} / ${budget} allocated · ${budget - total} remaining`;
+    const difference = budget - total;
+    const valid = values.every(usable);
+    const progress = difference > 0 ? `${counted(difference, "point")} remaining`
+      : difference < 0 ? `${counted(-difference, "point")} over budget`
+      : valid ? "Allocation complete" : "Check individual scores";
+    status.textContent = `${total} / ${budget} allocated · ${progress}`;
+    status.classList.toggle("allocation-over-budget", difference < 0);
     const [,, end, int, edu] = values;
     derived.textContent = usable(end) ? `Stamina ${end} · Lifeblood ${2 * end}` : "Stamina — · Lifeblood —";
     derived.textContent += usable(int) && usable(edu) ? ` · Total skill capacity ${int + edu}` : " · Total skill capacity —";
@@ -1809,7 +1865,7 @@ function pointAssignment() {
         !usable(values[STATS.indexOf(key)]) || values[STATS.indexOf(key)] < need);
       return element("li", `${career.name} · ${misses.length ? `Needs ${misses.map(([key, need]) => `${key} ${need}+`).join(", ")}` : "Eligible"}`);
     }));
-    save.disabled = total !== budget || values.some(score => !usable(score));
+    save.disabled = difference !== 0 || !valid;
   }
   slots.forEach(({input}) => input.addEventListener("input", update));
   const buttons = element("div", undefined, "allocation-buttons");
@@ -1906,7 +1962,7 @@ function render(resetLog = false) {
     title = "Term complete";
     description = state.forced ? "Your character must retire." : actions.continue ? phases.continue[1] : "You have reached the term limit.";
     const highlights = logHighlights(state.log.filter(entry =>
-      entry.term + Number(entry.text.startsWith("Switched to ")) === state.terms.length))
+      logTermNumber(entry) === state.terms.length))
       .map(({text}) => text).filter(text => !/^Term \d+ completed|^Initial career benefit/.test(text));
     addList(byId("event-context"), "This term", highlights);
   } else if (state.phase === "benefits") {

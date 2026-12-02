@@ -351,6 +351,7 @@
 .soc2 .point-adjustment input { appearance: textfield; }
 .soc2 .point-adjustment input::-webkit-inner-spin-button { appearance: none; }
 .soc2 .point-adjustment input[aria-invalid="true"] { border-color: var(--danger, #eb7777); }
+.soc2 .allocation-over-budget { color: var(--amber-bright); font-weight: bold; }
 .soc2 .allocation-derived { color: var(--accent, #7ef2cb); }
 .soc2 .allocation-eligibility { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
 .soc2 .allocation-buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -371,3 +372,7 @@
 .soc2 .acquisition-fields { display: grid; gap: .4rem; }
 .soc2 .trait-acquisition { display: grid; justify-items: start; gap: .3rem; }
 .soc2 .trait-acquisition + .trait-acquisition { border-top: 1px solid var(--border); padding-top: .4rem; }
+
+.soc2 .career-switch-buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
+.soc2 .service-table :is(th, td) { padding: .25rem .45rem; white-space: normal; }
+.soc2 .service-table td:first-child { color: var(--amber-bright); }
