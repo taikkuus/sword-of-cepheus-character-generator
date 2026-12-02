@@ -1,0 +1,29 @@
+{
+  "source": "Sword of Cepheus 2nd Edition, pp. 25, 29–35",
+  "packages": {
+    "Exploration": ["Scout", "Craft", "Riding", "Natural Philosophy", "Survival"],
+    "Military": ["Battle", "Leadership", "Artillery", "Melee", "Archery"],
+    "Seafaring": ["Watercraft", "Artillery", "Craft", "Scout", "Healing"],
+    "Trading": ["Govern", "Liaison", "Carousing", "Streetwise", "Steward"],
+    "Criminal": ["Streetwise", "Sneak", "Govern", "Scout", "Deception"]
+  },
+  "rank": {
+    "soc_minima": [2, 5, 7, 8, 10, 11],
+    "noble_soc_minima": [10, 11, 12, 13, 14, 15],
+    "modifiers": [-3, -2, -2, -1, -1, 0, 0, 1, 1, 2, 2],
+    "titles": {
+      "barbarian": ["Brave", "Warrior", "Chief", "Warlord", "Thane", "Jarl"],
+      "commoner": ["Peasant", "Commoner", "Apprentice", "Journeyman", "Burgher", "Burgermeister"],
+      "noble": ["Tribune", "Quaestor", "Praetor", "Legate", "Proconsul", "Consul"],
+      "pirate": ["Crew", "Bosun", "Lieutenant", "Mate", "Captain", "Commodore"],
+      "priest": ["Acolyte", "Curate", "Priest", "Elder", "Primate", "Patriarch / Matriarch"],
+      "rogue": ["Footpad", "Associate", "Soldier", "Lieutenant", "Underboss", "Consigliere"],
+      "sailor": ["Crew", "Bosun", "Midshipman", "Lieutenant", "Captain", "Commodore"],
+      "scholar": ["Student", "Undergraduate", "Graduate", "Master", "Doctor", "Sage"],
+      "shaman": ["Initiate", "Healer", "Shaman", "Elder", "Oracle", "High Shaman"],
+      "soldier": ["Munifex", "Optio", "Centurion", "Primus Pilus", "Tribune", "Legate"],
+      "sorcerer": ["Acolyte", "Initiate", "Apprentice", "Mage", "Wizard", "Archmage"],
+      "vagabond": ["Vagrant", "Tramp", "Drifter", "Wanderer", "Rogue", "Traveller"]
+    }
+  }
+}

@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Human Lifepath · Character Creator</title>
   <link rel="stylesheet" href="/static/css/style.css">
-  <link rel="stylesheet" href="/static/css/soc2.css?v=6">
+  <link rel="stylesheet" href="/static/css/soc2.css?v=9">
   <script id="soc2-catalog" type="application/json">{{ catalog | tojson }}</script>
   <script src="/static/js/soc2-details.js?v=2" defer></script>
-  <script src="/static/js/soc2.js?v=7" defer></script>
+  <script src="/static/js/soc2-settings.js?v=3" defer></script>
+  <script src="/static/js/soc2.js?v=10" defer></script>
   <script src="/static/js/soc2-library.js?v=2" defer></script>
 </head>
 <body class="soc2">
@@ -19,6 +20,7 @@
   <nav class="save-controls" aria-label="Character saves">
     <button class="btn" id="new-character">New character</button>
     <label>Resume <select id="saved-character" aria-label="Resume"><option value="">Choose a saved character</option></select></label>
+    <a class="btn" href="/soc2/settings">Generation settings</a>
     <button class="btn" id="manage-characters" type="button">Manage characters</button>
     <button class="btn" id="export-character" disabled>Export JSON</button>
     <label>Import JSON <input id="import-character" type="file" accept=".json,application/json"></label>
@@ -42,6 +44,13 @@
       <div id="history"></div>
     </aside>
   </main>
+  <dialog id="generation-settings-dialog" class="character-dialog" aria-labelledby="settings-dialog-title">
+    <div class="manager-toolbar">
+      <h2 id="settings-dialog-title">Character Generation Settings</h2>
+      <form method="dialog"><button class="btn" type="submit">Close</button></form>
+    </div>
+    <div id="generation-settings-content"></div>
+  </dialog>
   <div id="mechanical-detail" popover="manual" role="dialog" aria-labelledby="mechanical-detail-title"></div>
   <dialog class="character-dialog" id="character-manager" aria-labelledby="character-manager-title">
     <div class="manager-toolbar">

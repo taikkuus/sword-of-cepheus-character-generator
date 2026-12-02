@@ -12,11 +12,11 @@ import uvicorn
 from playwright.sync_api import expect, sync_playwright
 
 from app.main import app
-from app.soc2 import get_die, save_root
+from app.soc2 import get_die, get_rules_version, save_root
 from tests.test_soc2_final_verification import JournalGame
 
 
-def exercise(browser, base, viewport, directory, edge_saves):
+def exercise(browser, base, viewport, directory, edge_saves, screenshots):
     context = browser.new_context(viewport=viewport)
     page = context.new_page()
     page.set_default_timeout(8000)
@@ -44,7 +44,8 @@ def exercise(browser, base, viewport, directory, edge_saves):
         controls = page.locator("#controls")
         if group:
             controls = controls.get_by_role("group", name=group, exact=True)
-        controls.get_by_role("radio", name=label, exact=True).check()
+        controls.get_by_role("checkbox" if kind == "Confirm Selected Traits" else "radio",
+                             name=label, exact=True).check()
         button(kind).click()
 
     def train():
@@ -112,7 +113,7 @@ def exercise(browser, base, viewport, directory, edge_saves):
     expect(page.locator("#summary")).to_contain_text("Age 18")
     expect(page.locator("#last-roll")).to_be_empty()
 
-    button("Start another term").click()
+    page.get_by_role("button", name="Continue as Barbarian").click()
     heading("Train for this term")
     train()
     button("Roll career event").click()
@@ -125,7 +126,7 @@ def exercise(browser, base, viewport, directory, edge_saves):
     heading("Term complete")
 
     for term in [3, 4]:
-        button("Start another term").click()
+        page.get_by_role("button", name="Continue as Barbarian").click()
         heading("Train for this term")
         train()
         button("Roll career event").click()
@@ -168,14 +169,14 @@ def exercise(browser, base, viewport, directory, edge_saves):
     heading("Finalize your character")
     page.get_by_label("Filter traits").select_option("Unavailable")
     page.get_by_label("Search traits").fill("battlemage")
-    expect(page.locator("#controls").get_by_role("radio", name="Battlemage")).to_be_disabled()
+    expect(page.locator("#controls").get_by_role("checkbox", name="Battlemage")).to_be_disabled()
     expect(page.locator(".trait-grid")).to_contain_text("Sorcery 1+ (current 0)")
     page.locator(".trait-grid .mechanic-summary").click()
-    expect(page.locator("#controls").get_by_role("radio", name="Battlemage")).not_to_be_checked()
+    expect(page.locator("#controls").get_by_role("checkbox", name="Battlemage")).not_to_be_checked()
     page.get_by_label("Search traits").fill("")
     page.get_by_label("Filter traits").select_option("Eligible")
     expect(page.locator(".trait-grid")).to_contain_text("No prerequisites.")
-    selected_trait = page.get_by_role("radio", name="Beast Friendship", exact=True)
+    selected_trait = page.get_by_role("checkbox", name="Beast Friendship", exact=True)
     selected_card = selected_trait.locator("xpath=ancestor::article")
     selected_card.locator(".mechanic-summary").click()
     expect(selected_trait).to_be_checked()
@@ -184,9 +185,24 @@ def exercise(browser, base, viewport, directory, edge_saves):
         "el => getComputedStyle(el).backgroundColor")
     inspect_details(page, "Details for Thrower", "Thrower", layout=".trait-grid")
     expect(selected_trait).to_be_checked()
-    expect(inspected_card.get_by_role("radio")).not_to_be_checked()
-    button("Select trait").click()
-    pick("Select trait", "Armor Piercing")
+    expect(inspected_card.get_by_role("checkbox")).not_to_be_checked()
+    page.get_by_label("Search traits").fill("armor piercing")
+    page.get_by_role("checkbox", name="Armor Piercing", exact=True).check()
+    page.get_by_label("Filter traits").select_option("All Traits")
+    expect(page.locator(".trait-toolbar")).to_contain_text("2 pending")
+    page.reload()
+    heading("Finalize your character")
+    expect(page.locator(".trait-toolbar")).to_contain_text("2 pending")
+    with page.expect_download() as draft_export:
+        page.locator("#export-character").click()
+    trait_save = json.loads(Path(draft_export.value.path()).read_text())
+    assert [pick["name"] for pick in trait_save["state"]["trait_draft"]] == ["Beast Friendship", "Armor Piercing"]
+    response = page.request.post(f"{base}/api/soc2/import", data=trait_save)
+    assert response.ok and response.json()["state"]["trait_draft"] == trait_save["state"]["trait_draft"]
+    if screenshots and viewport["width"] > 840:
+        page.locator(".trait-toolbar summary").click()
+        page.screenshot(path=screenshots / "batch-traits.png", animations="disabled")
+    button("Confirm Selected Traits").click()
     button("Finish character").click()
     heading("Character complete")
     expect(page.locator("#summary")).to_contain_text("25 GP")
@@ -227,7 +243,7 @@ def exercise(browser, base, viewport, directory, edge_saves):
     expect(page.locator("#summary")).to_contain_text("Old Tongue · Additional language")
     path = download_to("Éowyn-測試-soc2-character.json", "asa.json")
     exported = json.loads(path.read_text())
-    assert exported["data_version"] == "human-4"
+    assert exported["data_version"] == "human-6"
     assert sum(line["text"].startswith("Background: Peasantry") for line in exported["state"]["log"]) == 2
     assert exported["state"]["phase"] == "done"
     assert exported["state"]["terms"][-1]["end_age"] == 30
@@ -273,7 +289,7 @@ def exercise(browser, base, viewport, directory, edge_saves):
         history = page.locator(".log-panel")
         history.evaluate("el => { el.style.fontSize = '24px'; el.scrollTop = 0; }")
         assert history.evaluate("el => el.scrollHeight > el.clientHeight")
-    button("Start another term").click()
+    page.get_by_role("button", name="Continue as Noble").click()
     heading("Train for this term")
     if viewport["width"] > 840:
         assert history.evaluate("el => el.scrollTop === 0")
@@ -307,11 +323,11 @@ def exercise(browser, base, viewport, directory, edge_saves):
     button("Acknowledge reward").click()
     page.get_by_label("Filter traits").select_option("Eligible")
     page.get_by_label("Search traits").fill("profession")
-    page.get_by_role("radio", name="Profession", exact=True).focus()
+    page.get_by_role("checkbox", name="Profession", exact=True).focus()
     page.keyboard.press("Space")
-    expect(button("Select trait")).to_be_disabled()
+    expect(button("Confirm Selected Traits")).to_be_disabled()
     page.get_by_label("Name your profession").fill("Bailiff")
-    button("Select trait").click()
+    button("Confirm Selected Traits").click()
     button("Finish character").click()
     heading("Character complete")
     expect(page.locator("#controls")).to_contain_text("Profession · Bailiff")
@@ -360,7 +376,7 @@ def exercise(browser, base, viewport, directory, edge_saves):
     page.locator('[data-benefit-mode="gold"]').click()
     button("Confirm: Roll gold").click()
     button("Acknowledge reward").click()
-    pick("Select trait", "Battlemage")
+    pick("Confirm Selected Traits", "Battlemage")
     expect(button("Learn selected spells")).to_be_disabled()
     page.get_by_label("Search spells").fill("banish")
     banishment = page.get_by_role("checkbox", name="Select Banishment", exact=True)
@@ -791,16 +807,380 @@ def edge_characters(base, faces, directory):
         allowance = shaman.view["derived"]["spell_allowance"]
         shaman.act("spells_batch", spells=shaman.view["actions"]["spell"][:allowance])
         shaman.act("finalize")
+        app.dependency_overrides[get_rules_version] = lambda: "human-4"
+        try:
+            legacy = JournalGame(client, faces, options={"generation": "rolled", "cap_three": True})
+        finally:
+            del app.dependency_overrides[get_rules_version]
+        legacy.act("roll_stats", faces=(2, 3, 3, 3, 3, 4, 4, 4, 4, 5, 5, 5))
+        legacy.setup("Barbarian", "Melee")
+        legacy_path = export(legacy, "legacy-options.json")
         duel = JournalGame(client, faces)
         duel.act("rename", value="Courtier")
         duel.setup("Noble", "Melee")
         duel.train("Govern", "Riding")
         duel.act("event", faces=(2, 3))
         duel.act("resolve", value="Refuse")
-        return {"potion": export(potion, "potion.json"), "dead": export(dead, "dead.json"),
+        return {"legacy_options": legacy_path, "potion": export(potion, "potion.json"), "dead": export(dead, "dead.json"),
                 "duel": export(duel, "duel.json"), "shaman_pending": pending, "shaman_success": success,
                 "shaman_injury": injury, "shaman_package": package,
                 "shaman_complete": export(shaman, "shaman-complete.json")}
+
+
+def exercise_settings(browser, base, viewport, screenshots, legacy_save):
+    """Cover settings persistence and the optional lifepath with live browser actions."""
+    context = browser.new_context(viewport=viewport)
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base) else route.abort())
+    settings = {
+        "Generation method": "points", "Skill training": "roll", "Term length": "2d3",
+        "Limit starting skills to level 3": "true", "Allow career switching": "true",
+        "Career-switch benefit penalty": "old", "Determine career ranks": "true",
+        "Allow campaign skill packages": "true",
+    }
+    def button(label):
+        return page.get_by_role("button", name=label, exact=True)
+
+    def heading(text):
+        expect(page.locator("#phase-title")).to_have_text(text)
+
+    def pick(label, confirm):
+        page.locator("#controls").get_by_role("radio", name=label, exact=True).check()
+        button(confirm).click()
+
+    def capture(name, *, mobile=False):
+        if screenshots and (viewport["width"] > 840 or mobile):
+            screenshot = screenshots / f"{name}.png"
+            page.screenshot(path=screenshot, animations="disabled")
+
+    assert page.goto(f"{base}/soc2").ok
+    page.get_by_role("link", name="Generation settings", exact=True).click()
+    expect(page.get_by_role("heading", name="Character Generation Settings", exact=True)).to_be_visible()
+    term = page.get_by_label("Term length", exact=True)
+    term.select_option("d6")
+    expect(term.locator("xpath=ancestor::div[contains(@class, 'settings-field')]")).to_contain_text("Core Rulebook · optional rule")
+    penalty = page.get_by_label("Career-switch benefit penalty", exact=True)
+    expect(penalty).to_be_disabled()
+    for label, value in settings.items():
+        field = page.get_by_label(label, exact=True)
+        if value == "true":
+            label_text = page.locator(".settings-toggle").get_by_text(label, exact=True)
+            expect(field).not_to_be_checked()
+            label_text.click()
+            expect(field).to_be_checked()
+            expect(label_text).to_have_text(label)
+        else:
+            field.select_option(value)
+    switching = page.get_by_role("checkbox", name="Allow career switching", exact=True)
+    switching_label = page.locator(".settings-toggle").get_by_text("Allow career switching", exact=True)
+    switching_label.click()
+    expect(switching).not_to_be_checked()
+    expect(switching_label).to_have_text("Allow career switching")
+    expect(penalty).to_be_disabled()
+    expect(penalty).to_have_value("old")
+    switching_label.click()
+    expect(switching).to_be_checked()
+    expect(penalty).to_be_enabled()
+    button("Save settings").click()
+    expect(page.get_by_role("status")).to_have_text("Settings saved.")
+    page.reload()
+    for label, value in settings.items():
+        field = page.get_by_label(label, exact=True)
+        if value == "true":
+            expect(field).to_be_checked()
+        else:
+            expect(field).to_have_value(value)
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    assert page.locator(".generation-settings").evaluate(
+        "node => Math.abs(node.getBoundingClientRect().left - (innerWidth - node.getBoundingClientRect().right)) < 20")
+    assert penalty.evaluate("""node => {
+        const context = document.createElement('canvas').getContext('2d');
+        context.font = getComputedStyle(node).font;
+        return [...node.options].every(option => context.measureText(option.text).width + 25 <= node.clientWidth);
+    }""")
+    if viewport["width"] > 840:
+        assert page.locator(".settings-field select").evaluate_all("""nodes => {
+            const pairs = [nodes.slice(1, 3), nodes.slice(-1)];
+            return pairs.every(row => new Set(row.map(x => x.getBoundingClientRect().top)).size === 1);
+        }""")
+    if screenshots and viewport["width"] > 840:
+        page.set_viewport_size({"width": viewport["width"], "height": 1260})
+    capture("settings-desktop" if viewport["width"] > 840 else "settings-mobile", mobile=True)
+    page.set_viewport_size(viewport)
+    page.get_by_role("link", name="Back to character generator", exact=True).click()
+    expect(page.locator("#controls")).to_contain_text("42-Point Allocation")
+    name_field = page.locator("#controls").get_by_label("Name", exact=True)
+    name_field.fill("Talia")
+    button("Adjust generation settings").click()
+    button("Save settings").click()
+    expect(name_field).to_have_value("Talia")
+    button("Begin lifepath").click()
+    heading("Allocate characteristic points")
+    allocation = page.locator("#controls").get_by_role("status")
+    strength = page.get_by_label("STR", exact=True)
+    plus = button("Increase STR")
+    minus = button("Decrease STR")
+    confirm_points = button("Confirm characteristics")
+    expect(plus).to_be_enabled()
+    expect(confirm_points).to_be_enabled()
+    expect(page.locator(".allocation-derived")).to_contain_text("Stamina 7 · Lifeblood 14 · Total skill capacity 14")
+    for _ in range(2):
+        plus.click()
+    expect(allocation).to_have_text("44 / 42 allocated · 2 points over budget")
+    expect(page.locator(".allocation-over-budget")).to_have_count(1)
+    expect(confirm_points).to_be_disabled()
+    for _ in range(3):
+        plus.click()
+    expect(strength).to_have_value("12")
+    expect(plus).to_be_disabled()
+    strength.fill("3")
+    minus.click()
+    expect(strength).to_have_value("2")
+    expect(minus).to_be_disabled()
+    strength.fill("5")
+    expect(allocation).to_have_text("40 / 42 allocated · 2 points remaining")
+    expect(confirm_points).to_be_disabled()
+    for invalid in ("1", "13", "7.5", ""):
+        strength.fill(invalid)
+        expect(strength).to_have_attribute("aria-invalid", "true")
+        expect(confirm_points).to_be_disabled()
+    button("Reset allocation").click()
+    expect(strength).to_have_value("7")
+    expect(allocation).to_have_text("42 / 42 allocated · Allocation complete")
+    expect(confirm_points).to_be_enabled()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    for stat, score in zip(("STR", "DEX", "END", "INT", "EDU", "SOC"), (5, 6, 8, 7, 6, 10)):
+        page.get_by_label(stat, exact=True).fill(str(score))
+    expect(allocation).to_have_text("42 / 42 allocated · Allocation complete")
+    expect(page.locator(".allocation-derived")).to_contain_text("Stamina 8 · Lifeblood 16 · Total skill capacity 13")
+    expect(page.locator(".allocation-eligibility")).to_contain_text("Noble · Eligible")
+    expect(page.locator(".allocation-eligibility")).to_contain_text("Sorcerer · Needs INT 8+")
+    if viewport["width"] > 840:
+        page.set_viewport_size({"width": 1740, "height": viewport["height"]})
+        assert page.locator(".points-grid").evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length") == 6
+    capture("point-allocation" if viewport["width"] > 840 else "point-allocation-mobile", mobile=True)
+    page.set_viewport_size(viewport)
+    button("Confirm characteristics").click()
+    page.get_by_role("group", name="Peasantry", exact=True).get_by_role("radio", name="Athletics").check()
+    button("Confirm background").click()
+    page.locator('[data-career="barbarian"]').click()
+    button("Confirm career").click()
+    heading("Roll a Service skill")
+    service = page.get_by_role("table", name="Service table")
+    expect(service.get_by_role("columnheader")).to_have_text(["Roll", "Skill", "Result"])
+    initial_rows = service.locator("tbody tr")
+    expect(initial_rows.locator("td:first-child")).to_have_text(["1", "2", "3", "4", "5", "6"])
+    expect(initial_rows.locator("td:nth-child(2)")).to_have_text(
+        ["Animals", "Melee", "Archery", "Riding", "Athletics", "Survival"])
+    expect(initial_rows.nth(1).locator(".training-result")).to_have_text("0 → 1")
+    expect(initial_rows.nth(4).locator(".training-reroll")).to_have_text("Already known at level 1 — reroll")
+    button("Roll initial Service skill").click()
+    expect(page.locator("#last-roll")).to_contain_text("Initial Service roll 5 · Athletics already known")
+    page.reload()
+    heading("Roll a Service skill")
+    expect(page.locator("#last-roll")).to_contain_text("Initial Service roll 5")
+    button("Roll initial Service skill").click()
+    heading("Train for this term")
+    expect(page.locator("#last-roll")).to_contain_text("Initial Service roll 6 · Gained Survival 1")
+    expect(page.locator("#controls").get_by_role("radio", name="Advanced Education", exact=True)).to_have_count(0)
+    specialist = page.locator("#controls").locator("article").filter(has_text="Specialist")
+    expect(specialist.locator("li").first).to_contain_text("Survival")
+    expect(specialist.locator("li")).to_have_count(6)
+    expect(button("Choose a training table")).to_be_disabled()
+    capture("rolled-training")
+    pick("Specialist", "Roll on Specialist Table")
+    expect(page.locator("#last-roll")).to_contain_text("Survival 1 → 2")
+    pick("STR", "Improve characteristic")
+    button("Roll career event").click()
+    heading("Career event")
+    expect(page.locator("#explanation")).to_contain_text("rolls the term length")
+    button("Acknowledge event").click()
+    heading("Term complete")
+    expect(page.locator("#term-context")).to_contain_text("Barbarian · Term 1 · Ages 14–17")
+    expect(page.locator("#controls [data-career]")).to_have_count(0)
+    button("Switch career").click()
+    page.locator('[data-career="scholar"]').click()
+    expect(button("Confirm career switch")).to_be_disabled()
+    expect(page.locator('[data-career="scholar"]')).to_contain_text("Requires EDU 8+")
+    page.locator('[data-career="noble"]').click()
+    preview = page.locator(".selected-career")
+    expect(preview).to_contain_text("Leave Barbarian and enter Noble.")
+    expect(preview).to_contain_text("Deduct 1 benefit from Barbarian.")
+    expect(preview).to_contain_text("one new Noble Service skill at level 0")
+    expect(preview).to_contain_text("costs 1 benefit from this career")
+    expect(preview).to_contain_text("one package per distinct career")
+    expect(preview).to_contain_text("Includes 81 GP.")
+    expect(preview.locator(".package-items")).to_contain_text("Plate armor")
+    capture("career-switch-preview")
+    if screenshots and viewport["width"] > 840:
+        button("Confirm career switch").scroll_into_view_if_needed()
+        capture("career-switch-confirmation")
+    export_url = f"{base}/api/soc2/characters/{page.locator('#saved-character').input_value()}/export"
+    before_switch = page.request.get(export_url).json()
+    top_cancel = page.locator("#controls > button").filter(has_text="Cancel career switch")
+    bottom_cancel = preview.get_by_role("button", name="Cancel career switch", exact=True)
+    for cancel in (top_cancel, bottom_cancel):
+        cancel.click()
+        heading("Term complete")
+        expect(page.locator("#controls [data-career]")).to_have_count(0)
+        assert page.request.get(export_url).json() == before_switch
+        button("Switch career").click()
+        page.locator('[data-career="noble"]').click()
+    button("Confirm career switch").click()
+    heading("New career Service skill")
+    expect(page.locator("#summary")).to_contain_text("Noble (active career)")
+    expect(page.locator("#summary")).to_contain_text("Term 2 in progress · Started at age 17")
+    def verify_switch_log(heading_text):
+        term_two = page.locator("#history h3").filter(has_text="Career term 2 ·")
+        expect(term_two).to_have_text([heading_text])
+        items = term_two.locator("xpath=following-sibling::ol[1]").locator("li")
+        expect(items.nth(0)).to_have_text("Switched from Barbarian to Noble.")
+        expect(items.nth(1)).to_have_text("Earned 1 Noble benefit for the term.")
+        expect(items.nth(2)).to_have_text("Career switch cost · Barbarian −1 benefit.")
+
+    verify_switch_log("Career term 2 · Noble · Age 17")
+    switched = page.request.get(export_url).json()
+    assert switched["journal"][:-1] == before_switch["journal"]
+    assert switched["journal"][-1]["dice"] == []
+    switch_record, _, deduction_record = switched["state"]["log"][-3:]
+    assert (switch_record["text"], switch_record["term"]) == ("Switched to Noble.", 1)
+    assert (deduction_record["career"], deduction_record["term"]) == ("barbarian", 2)
+    imported = page.request.post(f"{base}/api/soc2/import", data=switched)
+    assert imported.ok and imported.json()["state"] == switched["state"]
+
+    new_rows = service.locator("tbody tr")
+    expect(new_rows.locator("td:nth-child(2)")).to_have_text(
+        ["Riding", "Carousing", "Govern", "Leadership", "Melee", "Archery"])
+    expect(new_rows.nth(0).locator(".training-reroll")).to_have_text("Already known at level 0 — reroll")
+    expect(new_rows.nth(2).locator(".training-result")).to_have_text("Untrained → 0")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    page.reload()
+    heading("New career Service skill")
+    verify_switch_log("Career term 2 · Noble · Age 17")
+    button("Roll new career Service skill").click()
+    expect(page.locator("#last-roll")).to_contain_text("New career Service roll 1 · Riding already known")
+    heading("New career Service skill")
+    button("Roll new career Service skill").click()
+    heading("Train for this term")
+    expect(page.locator("#last-roll")).to_contain_text("Govern 0")
+    pick("Service", "Roll on Service Table")
+    expect(page.locator("#last-roll")).to_contain_text("Gained Govern 1")
+    pick("Specialist", "Roll on Specialist Table")
+    heading("Roll a career event")
+    button("Roll career event").click()
+    button("Acknowledge event").click()
+    heading("Term complete")
+    expect(page.locator("#term-context")).to_contain_text("Noble · Term 2 · Ages 17–22")
+    verify_switch_log("Career term 2 · Noble · Ages 17–22")
+    expect(page.locator("#event-context")).to_contain_text("Switched from Barbarian to Noble.")
+    expect(page.locator("#event-context")).to_contain_text("Career switch cost · Barbarian −1 benefit.")
+    page.reload()
+    heading("Term complete")
+    verify_switch_log("Career term 2 · Noble · Ages 17–22")
+    button("Retire").click()
+    heading("Spend retirement benefits")
+    def pool(name):
+        return page.get_by_role("group", name="Retirement benefit pools").get_by_role("button", name=name)
+    pool("Noble").click()
+    expect(page.locator("#controls")).to_contain_text("Spend from Noble")
+    page.locator('[data-benefit-mode="gold"]').click()
+    expect(page.locator("#benefit-details")).to_contain_text("1000 GP")
+    capture("retirement-by-career")
+    pool("Barbarian").click()
+    expect(page.locator("#controls")).to_contain_text("Spend from Barbarian")
+    expect(page.locator("#benefit-details")).to_have_count(0)
+    pool("Noble").click()
+    page.locator('[data-benefit-mode="package"]').click()
+    expect(page.locator("#benefit-details")).to_contain_text("Spend 1 Noble benefit")
+    button("Confirm: Buy equipment package").click()
+    button("Acknowledge reward").click()
+    expect(pool("Noble")).to_be_disabled()
+    expect(pool("Noble")).to_contain_text("Equipment package purchased")
+    expect(page.locator("#controls")).to_contain_text("Spend from Barbarian")
+    page.locator('[data-benefit-mode="package"]').click()
+    expect(page.locator("#benefit-details")).to_contain_text("Spend 1 Barbarian benefit")
+    button("Confirm: Buy equipment package").click()
+    button("Acknowledge reward").click()
+    page.locator('[data-benefit-mode="gold"]').click()
+    button("Confirm: Roll gold").click()
+    button("Acknowledge reward").click()
+    heading("Campaign skill package")
+    pick("Military", "Choose package")
+    battle = page.locator("#controls").get_by_role("radio", name="Battle", exact=True)
+    expect(battle).to_be_enabled()
+    archery = page.get_by_role("radio", name="Archery", exact=True).locator("xpath=ancestor::article")
+    scope = "Use bows and crossbows, including primitive firearms in higher-tech settings."
+    expect(archery).to_contain_text(scope)
+    archery.get_by_role("button", name="Details for Archery").click()
+    detail = page.locator("#mechanical-detail")
+    expect(detail.locator("p").first).to_have_text(scope)
+    expect(detail).to_contain_text("Archery/STR 6+")
+    expect(detail).to_contain_text("Archery/DEX 12+")
+    expect(detail).to_contain_text("Core rulebook · p. 18")
+    expect(archery.get_by_role("radio")).not_to_be_checked()
+    page.keyboard.press("Escape")
+    button("Change Package").click()
+    pick("Exploration", "Choose package")
+    expect(page.locator("#controls").get_by_role("radio", name="Survival", exact=True)).to_be_disabled()
+    expect(page.locator("#controls input[type=radio]")).to_have_count(5)
+    assert page.locator("#controls input[type=radio]").evaluate_all(
+        "entries => entries.map(entry => entry.value)"
+    ) == ["Craft", "Natural Philosophy", "Riding", "Scout", "Survival"]
+    capture("campaign-package")
+    riding_card = page.get_by_role("radio", name="Riding", exact=True).locator("xpath=ancestor::article")
+    expect(riding_card).to_contain_text("0 → 1")
+    riding_card.get_by_role("button", name="Details for Riding").click()
+    expect(page.locator("#mechanical-detail")).to_contain_text("Core rulebook · p. 21")
+    expect(riding_card.get_by_role("radio")).not_to_be_checked()
+    page.keyboard.press("Escape")
+    pick("Riding", "Gain package skill")
+    page.get_by_role("checkbox", name="Thrower", exact=True).check()
+    button("Confirm Selected Traits").click()
+    button("Finish character").click()
+    heading("Character complete")
+    expect(page.locator(".career-sheet")).to_contain_text("1 term · 3 years served")
+    expect(page.locator(".career-sheet")).to_contain_text("1 term · 5 years served")
+    expect(page.locator(".career-sheet")).to_contain_text("Jarl · Rank details")
+    expect(page.locator(".career-sheet")).to_contain_text("Legate · Rank details")
+    button("Jarl · Rank details").click()
+    expect(page.locator("#mechanical-detail")).to_contain_text("Rank modifier roll")
+    expect(page.locator("#mechanical-detail")).to_contain_text("3 + 4 = 7")
+    capture("career-ranks")
+    page.keyboard.press("Escape")
+    expect(page.locator("#history")).to_contain_text("Term length (2d3) · 1 + 2 = 3 years")
+    expect(page.locator("#history")).to_contain_text("Exploration campaign package · Riding 0 → 1")
+    expect(page.locator("#history")).to_contain_text("Barbarian gold roll 1")
+    original_id = page.locator("#saved-character").input_value()
+    url = f"{base}/api/soc2/characters/{original_id}/export"
+    original = page.request.get(url).json()
+    assert original["state"]["options"]["term_length"] == "2d3"
+    assert original["state"]["campaign_skill"] == "Riding"
+
+    button("New character").click()
+    button("Adjust generation settings").click()
+    dialog = page.locator("#generation-settings-dialog")
+    dialog.get_by_label("Generation method", exact=True).select_option("rolled")
+    button("Save settings").click()
+    expect(dialog).to_be_hidden()
+    expect(page.locator("#controls")).to_contain_text("Random")
+    page.locator("#controls").get_by_label("Name", exact=True).fill("Tomas")
+    button("Begin lifepath").click()
+    button("Roll characteristics").click()
+    heading("Assign characteristics")
+    expect(page.locator("#last-roll .assignment-rolls span")).to_have_count(6)
+    assert page.request.get(url).json() == original
+    page.locator("#import-character").set_input_files(legacy_save)
+    expect(page.locator("#summary > h3").first).to_have_text("Audit character")
+    saved_settings = page.locator("#summary").locator("details").filter(has_text="Generation settings used")
+    saved_settings.locator("summary").click()
+    expect(saved_settings).to_contain_text("Random")
+    expect(saved_settings).to_contain_text("Enabled")
+    expect(saved_settings).to_contain_text("Fixed 4 years")
+    expect(saved_settings.get_by_text("Legacy default inferred", exact=True)).to_have_count(5)
+    assert not errors, errors
+    context.close()
 
 
 def main():
@@ -828,12 +1208,20 @@ def main():
             assert server.started
             browser = playwright.chromium.launch(executable_path=os.environ.get("CHROMIUM_PATH"))
             base = f"http://127.0.0.1:{port}"
+            screenshots = os.environ.get("SOC2_SCREENSHOTS")
+            screenshots = Path(screenshots) if screenshots else None
+            if screenshots:
+                screenshots.mkdir(parents=True, exist_ok=True)
             edge_saves = edge_characters(base, faces, directory)
             for width, height in ((1280, 900), (390, 844)):
                 faces[:] = [3, 4, 3, 4, 2, 2, 4, 4, 4, 4, 3, 3, 3, 3, 2, 1, 3, 3, 6, 6, 3, 2, 6, 6, 2, 1]
-                exercise(browser, base, {"width": width, "height": height}, directory, edge_saves)
+                exercise(browser, base, {"width": width, "height": height}, directory, edge_saves, screenshots)
                 assert not faces
                 print(f"{width}×{height}: Barbarian, Noble, Sorcerer and Shaman flows, details, JSON and saved-character management passed")
+                faces[:] = [5, 6, 1, 5, 6, 1, 2, 1, 3, 3, 1, 6, 6, 2, 3, 1, 3, 4, 6, 6] + [3, 4] * 6
+                exercise_settings(browser, base, {"width": width, "height": height}, screenshots, edge_saves["legacy_options"])
+                assert not faces
+                print(f"{width}×{height}: persistent settings, point editing, Service tables, switch cancellation and log chronology, packages and ranks passed")
             browser.close()
         finally:
             server.should_exit = True
