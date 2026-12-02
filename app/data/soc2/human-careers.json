@@ -800,7 +800,7 @@
       },
       "5": {
         "title": "Duel",
-        "description": "Someone challenges you over a point of honor.",
+        "description": "You are challenged to a duel over a point of honor. You can accept or risk losing standing by refusing.",
         "effects": [
           {
             "op": "choice",
@@ -1360,7 +1360,7 @@
       },
       "8": {
         "title": "Scholarly Pursuit",
-        "description": "You study the working of your ship, including navigation, shipboard craft, and seamanship. Navigation uses Watercraft.",
+        "description": "You take an interest in ship operations, including navigation, shipboard craft, and seamanship.",
         "effects": [
           {
             "op": "choice",
@@ -1394,7 +1394,7 @@
       },
       "10": {
         "title": "Smuggling",
-        "description": "Your ship takes on a smuggling job.",
+        "description": "Your crew takes a break from piracy to try a semi-legal smuggling run.",
         "effects": [
           {
             "op": "choice",
@@ -1701,7 +1701,7 @@
       },
       "8": {
         "title": "Jail",
-        "description": "You spend time in jail and lose social standing.",
+        "description": "You spend time in jail and lose standing. A Streetwise check determines what you learn and whether you gain an enemy.",
         "effects": [
           {
             "op": "check",
@@ -1910,7 +1910,7 @@
       },
       "6": {
         "title": "Thief",
-        "description": "You discover a fellow sailor stealing.",
+        "description": "You catch a fellow sailor stealing. You can turn them in or agree to take a share.",
         "effects": [
           {
             "op": "choice",

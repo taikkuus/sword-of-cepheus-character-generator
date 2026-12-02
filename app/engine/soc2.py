@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 from typing import Annotated, Literal
 
+from app.engine import soc2_reference as reference
+
 from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, model_validator
 
 STATS = ("STR", "DEX", "END", "INT", "EDU", "SOC")
@@ -14,8 +16,8 @@ PICKS = (2, 2, 2, 1, 1, 1, 1)
 TRAITS = (1, 1, 2, 2, 3, 3, 4)
 MAX_TERMS = len(PICKS)
 Die = Callable[[int], int]
-DataVersion = Literal["barbarian-1", "human-2", "human-3"]
-LATEST_HUMAN_VERSION = "human-3"
+DataVersion = Literal["barbarian-1", "human-2", "human-3", "human-4"]
+LATEST_HUMAN_VERSION = "human-4"
 JACK = "Jack o’ Trades"
 
 
@@ -216,7 +218,7 @@ class Pending(Model):
 
 
 class Scene(Model):
-    kind: Literal["event", "aging", "benefit"]
+    kind: Literal["event", "aging", "benefit", "trait"]
     first_entry: int
     before_stats: dict[str, int] = Field(default_factory=dict)
 
@@ -238,7 +240,7 @@ class State(Model):
     terms: list[Term] = Field(default_factory=list)
     picks: int = 0
     stat_bought: bool = False
-    event_stage: Literal["event", "aging", "benefit"] | None = None
+    event_stage: Literal["event", "aging", "benefit", "trait"] | None = None
     queue: list[Effect] = Field(default_factory=list)
     pending: Pending | None = None
     scene: Scene | None = None
@@ -251,11 +253,19 @@ class State(Model):
     injury_candidates: list[int] = Field(default_factory=list)
     spell_rewards: int = 0
     known_spells: list[str] = Field(default_factory=list)
+    spell_draft: list[str] = Field(default_factory=list)
     thematic_spells: int = 0
     gold: int = 0
     assets: list[Asset] = Field(default_factory=list)
     traits: list[str] = Field(default_factory=list)
+    trait_details: dict[str, list[str]] = Field(default_factory=dict)
+    signature_weapons: list[int] = Field(default_factory=list)
+    deferred_traits: int = 0
     log: list[Entry] = Field(default_factory=list)
+
+    @property
+    def full_traits(self) -> bool:
+        return self.data_version == "human-4"
 
     @property
     def standard(self) -> bool:
@@ -304,9 +314,11 @@ class Action(Model):
         "raise_stat", "event", "resolve", "continue", "retire", "gold",
         "material", "exchange", "package", "reduce", "trait", "finalize",
         "roll_step", "acknowledge", "rename", "annotate", "back_to_stats", "spell",
+        "spells_batch", "spell_draft", "defer_traits",
     ]
     value: str | None = Field(default=None, max_length=200)
     scores: list[int] | None = Field(default=None, max_length=6)
+    spells: list[str] | None = Field(default=None, max_length=128)
     choice_id: int | None = None
     asset_id: int | None = Field(default=None, ge=1)
     slot: int | None = Field(default=None, ge=1)
@@ -330,6 +342,75 @@ def cap(state: State, skill=None):
     if state.term_number == 1 and state.phase in {"service", "train", "event", "resolve"} and state.event_stage != "benefit":
         return 2
     return 3 if state.options.cap_three or (state.standard and skill == JACK) else float("inf")
+
+
+# Core p. 68 requires a particular owned weapon. A generic spending
+# allowance does not identify an item and therefore cannot qualify.
+WEAPONS = frozenset({
+    "battle axe", "short bow", "dagger", "knuckle duster", "sling", "saber",
+    "lance", "cutlass", "crossbow", "staff", "short sword", "spear", "cudgel",
+})
+
+
+def signature_choices(state: State):
+    return {item.id: item.label for item in state.assets
+            if item.id not in state.signature_weapons and item.label.casefold() in WEAPONS}
+
+
+def trait_catalog(state: State):
+    if state.full_traits:
+        return reference.TRAITS
+    return {name: reference.TRAITS[name] for name in RULES.traits}
+
+
+def trait_requirements(state: State, name: str):
+    ref = reference.TRAITS[name]
+    return [
+        (key, minimum, (state.characteristics if key in STATS else state.skills).get(key, 0))
+        for key, minimum in ref.prerequisites.items()
+    ]
+
+
+def trait_unavailable(state: State, name: str):
+    if name not in trait_catalog(state):
+        return "This save uses the original trait catalog."
+    if name in state.traits and name != "Signature Weapon":
+        return "Already selected."
+    req = trait_requirements(state, name)
+    if req and not any(current >= minimum for _, minimum, current in req):
+        return "Requires " + " or ".join(f"{key} {need}+ (current {current})" for key, need, current in req) + "."
+    if name == "Familiar" and any(item.label.startswith("Familiar") for item in state.assets):
+        return "You already have a familiar."
+    if name == "Signature Weapon" and not signature_choices(state):
+        return "Requires a specific owned weapon you have not already chosen. An allowance alone does not count."
+    return ""
+
+
+def acquire_trait(state: State, action: Action):
+    name = action.value
+    acquisition = reference.TRAITS[name].acquisition if state.full_traits else ""
+    if acquisition == "weapon":
+        options = signature_choices(state)
+        if action.asset_id not in options or action.description is not None:
+            raise ValueError("Choose a specific owned weapon.")
+        state.signature_weapons.append(action.asset_id)
+        state.trait_details.setdefault(name, []).append(options[action.asset_id])
+    elif acquisition in {"profession", "field of knowledge", "trade"}:
+        choice = (action.description or "").strip()
+        if not choice or len(choice) > 100 or action.asset_id is not None:
+            raise ValueError(f"Enter the {acquisition} (1 to 100 characters).")
+        state.trait_details[name] = [choice]
+    elif action.asset_id is not None or action.description is not None:
+        raise ValueError("This trait does not take an acquisition choice.")
+    state.traits.append(name)
+    details = state.trait_details.get(name, [])
+    entry(state, f"Selected {name} ({details[-1]})." if details else f"Selected {name}.")
+    if acquisition in {"allies", "familiar"}:
+        open_scene(state, "trait")
+        enqueue(state, effect(acquisition))
+    elif acquisition == "spells":
+        state.spell_rewards += 2
+        entry(state, "Gained two additional known spells from the Spells trait.")
 
 
 def selections(state: State) -> dict[str, list[str]]:
@@ -392,13 +473,13 @@ def selections(state: State) -> dict[str, list[str]]:
         return {"reduce": [key for key, level in state.skills.items() if level > 0]}
     actions = {}
     allowance = TRAITS[len(state.terms) - 1]
-    if len(state.traits) < allowance:
-        choices = [trait for trait, (key, score) in RULES.traits.items()
-                   if trait not in state.traits
-                   and (state.characteristics if key in STATS else state.skills).get(key, 0) >= score]
+    if len(state.traits) + state.deferred_traits < allowance:
+        choices = [name for name in trait_catalog(state) if not trait_unavailable(state, name)]
         if choices:
             actions["trait"] = choices
-    if len(state.traits) == allowance or not actions:
+        if state.full_traits:
+            actions["defer_traits"] = []
+    if len(state.traits) + state.deferred_traits == allowance or not actions:
         if state.standard and len(state.known_spells) < state.spell_allowance:
             actions["spell"] = [spell for spell in state.rules.spells if spell not in state.known_spells]
         else:
@@ -569,6 +650,8 @@ def resolve_effects(state: State, die: Die, *, trigger_roll=False):
             state.spell_rewards += 1
             if op == "spirit_spell":
                 state.thematic_spells += 1
+                if state.full_traits:
+                    asset(state, "Referee review: Spirit-animal spell choice")
                 entry(state, "Gained one spell related to your spirit animal; confirm its theme with the referee when selecting spells.")
             else:
                 entry(state, "Gained one additional known spell; select it when finalizing.")
@@ -654,7 +737,7 @@ def injury_detail(state: State, die: Die, result: int):
     asset(state, labels[(face - 1) // 2])
 
 
-def open_scene(state: State, kind: Literal["event", "aging", "benefit"]):
+def open_scene(state: State, kind: Literal["event", "aging", "benefit", "trait"]):
     state.event_stage = kind
     state.scene = Scene(kind=kind, first_entry=len(state.log) + 1,
                         before_stats=state.characteristics.copy())
@@ -682,6 +765,8 @@ def acknowledge(state: State):
         return
     if kind == "benefit":
         state.phase = "benefits" if state.balance else "traits"
+    elif kind == "trait":
+        state.phase = "traits"
     else:
         state.phase = "continue"
 
@@ -873,11 +958,28 @@ def asset_category(item: Asset) -> str:
         return "Injuries"
     if label.startswith("Referee review") or label == "Memory gap":
         return "Referee notes"
-    return "Equipment and entitlements"
+    if label.startswith(("Magic Item", "Potion: ")):
+        return "Magical items and potions"
+    if label.endswith(" budget (GP)"):
+        return "Material allowances"
+    if label.startswith(("Familiar: ", "Retainer")):
+        return "Familiars and retainers"
+    if label.startswith(("Holding", "Freehold", "Ship:")):
+        return "Material allowances"
+    return "Equipment"
+
+
+def annotatable(item: Asset):
+    return (asset_category(item) in {"Relationships", "Languages", "Referee notes", "Material allowances"}
+            or item.label.startswith(("Magic Item", "Familiar:", "Retainer")))
+
+
+def annotation_slots(item: Asset) -> int:
+    return 1 if item.label.endswith(" budget (GP)") else item.count
 
 
 def update_details(state: State, action: Action):
-    if action.choice_id is not None or action.scores is not None:
+    if action.choice_id is not None or action.scores is not None or action.spells is not None:
         raise ValueError("Unexpected choice or scores.")
     name = (action.value or "").strip()
     if len(name) > 100:
@@ -888,9 +990,9 @@ def update_details(state: State, action: Action):
         state.name = name
         return
     item = next((item for item in state.assets if item.id == action.asset_id), None)
-    if (item is None or asset_category(item) not in {"Relationships", "Languages", "Referee notes"}
-            or action.slot is None or action.slot > item.count):
-        raise ValueError("Choose an existing relationship or language.")
+    if (item is None or not annotatable(item)
+            or action.slot is None or action.slot > annotation_slots(item)):
+        raise ValueError("Choose a reward that can be named or annotated.")
     item.notes[str(action.slot)] = AssetNote(name=name, description=(action.description or "").strip())
 
 
@@ -902,12 +1004,16 @@ def advance(state: State, action: Action, die: Die, *, interactive=False):
     if interactive and kind in {"rename", "annotate"}:
         update_details(state, action)
         return state
-    if action.asset_id is not None or action.slot is not None or action.description is not None:
-        raise ValueError("Asset details are only accepted when editing an asset.")
+    if action.slot is not None or (kind != "trait" and (action.asset_id is not None or action.description is not None)):
+        raise ValueError("Unexpected asset details.")
+    if kind not in {"spells_batch", "spell_draft"} and action.spells is not None:
+        raise ValueError("Spell lists are only accepted for batch selection.")
     allowed = selections(state)
-    if kind not in allowed:
+    batch = kind in {"spells_batch", "spell_draft"}
+    action_key = "spell" if batch else kind
+    if action_key not in allowed:
         raise ValueError("This action is unavailable in the current phase.")
-    values = allowed[kind]
+    values = [] if batch else allowed[kind]
     if (values and value not in values) or (not values and value is not None):
         raise ValueError("Select one of the available options.")
     if kind != "assign" and action.scores is not None:
@@ -980,13 +1086,28 @@ def advance(state: State, action: Action, die: Die, *, interactive=False):
         state.skills[value] -= 1
         entry(state, f"Reduced {value} to {state.skills[value]} for the final skill limit.")
     elif kind == "trait":
-        state.traits.append(value)
-        entry(state, f"Selected {value}.")
-    elif kind == "spell":
-        state.known_spells.append(value)
-        entry(state, f"Learned {value}.")
+        acquire_trait(state, action)
+    elif kind == "defer_traits":
+        count = TRAITS[len(state.terms) - 1] - len(state.traits)
+        state.deferred_traits = count
+        reason = "deferred by player" if "trait" in allowed else "no currently eligible trait"
+        asset(state, f"Referee review: remaining trait selection ({reason})", count)
+    elif kind in {"spell", "spells_batch", "spell_draft"}:
+        spells = [value] if kind == "spell" else action.spells
+        if (spells is None or (not spells and kind != "spell_draft")
+                or len(spells) != len(set(spells)) or set(spells) - set(allowed["spell"])
+                or len(state.known_spells) + len(spells) > state.spell_allowance):
+            raise ValueError("Choose unique, available spells within your remaining allowance.")
+        if kind == "spell_draft":
+            state.spell_draft = spells
+            entry(state, f"Saved a spell draft with {len(spells)} selections.")
+        else:
+            state.known_spells.extend(spells)
+            state.spell_draft = [spell for spell in state.spell_draft if spell not in spells]
+            for spell in spells:
+                entry(state, f"Learned {spell}.")
     elif kind == "finalize":
-        missing = TRAITS[len(state.terms) - 1] - len(state.traits)
+        missing = TRAITS[len(state.terms) - 1] - len(state.traits) - state.deferred_traits
         if missing:
             asset(state, "Referee review: remaining trait selection", missing)
         if state.standard:

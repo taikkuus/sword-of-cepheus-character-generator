@@ -81,7 +81,7 @@
 }
 .soc2 .stat-card { text-align: left; cursor: pointer; }
 .soc2 .stat-card span, .soc2 .stat-card strong { display: block; }
-.soc2 .stat-card[aria-pressed="true"], .soc2 .option-card:has(:checked) {
+.soc2 .stat-card[aria-pressed="true"], .soc2 .option-card:has(> .selection-label > input:checked:not(:disabled)) {
   border-color: var(--accent, #7ef2cb);
   background: color-mix(in srgb, var(--accent, #7ef2cb) 13%, var(--bg, #111b1b));
 }
@@ -125,6 +125,172 @@
 }
 .soc2 .career-preview th, .soc2 .career-preview td { white-space: normal; overflow-wrap: anywhere; }
 .soc2 .option-card input[type="radio"] { accent-color: var(--accent, #7ef2cb); margin-inline-end: .35rem; }
-.soc2 .career-card:focus-visible, .soc2 .stat-card:focus-visible, .soc2 .option-card:focus-within {
-  outline: 2px solid var(--accent, #7ef2cb); outline-offset: 2px;
+.soc2 .career-card:focus-visible, .soc2 .stat-card:focus-visible, .soc2 .option-card:has(:focus-visible) {
+  outline: 2px dashed var(--text); outline-offset: 2px;
 }
+
+.soc2 .terminal-header, .soc2 .save-controls, .soc2 #notice { flex: none; }
+.soc2 .layout { min-height: 0; }
+.soc2 .fantasy-panel { min-height: 0; }
+.soc2 .reference-picker, .soc2 .benefit-details, .soc2 .spell-results { display: grid; gap: .55rem; }
+.soc2 .reference-filters { display: flex; flex-wrap: wrap; gap: .45rem .8rem; }
+.soc2 .reference-filters input { min-width: min(12rem, 100%); }
+.soc2 .reference-detail { margin-block: .3rem; }
+
+.soc2 label:has(> input:is([type="radio"], [type="checkbox"])) { cursor: pointer; }
+.soc2 input[type="checkbox"] { accent-color: var(--accent, #7ef2cb); }
+.soc2 .career-card:disabled { opacity: .6; cursor: not-allowed; }
+.soc2 .completed-sheet { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .5rem; align-items: start; }
+.soc2 .completed-sheet > section { border: 1px solid var(--border); border-radius: 4px; padding: .65rem; }
+.soc2 .completed-sheet > section > h3 { margin-top: 0; }
+.soc2 .career-preview h3 { margin-top: 1.2rem; }
+.soc2 .event-card h4 { margin: .6rem 0 .3rem; }
+.soc2 .benefit-details h3 { margin-top: .2rem; }
+
+@media (min-width: 841px) {
+  .soc2 { display: flex; flex-direction: column; height: 100dvh; overflow: hidden; }
+  .soc2 .layout {
+    flex: 1;
+    align-items: stretch;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    overflow: hidden;
+  }
+  .soc2 .fantasy-panel { height: auto; max-height: none; top: auto; position: relative; overflow: auto; overscroll-behavior: contain; }
+}
+@media (max-width: 840px) {
+  .soc2 .fantasy-panel { height: auto; overflow: visible; overscroll-behavior: auto; }
+  .soc2 .layout { gap: .6rem; padding-bottom: .8rem; }
+}
+
+.soc2 .character-dialog {
+  margin: auto;
+  padding: clamp(.75rem, 3vw, 1.4rem);
+  width: min(45rem, calc(100% - 1.2rem));
+  max-height: calc(100dvh - 1.2rem);
+  color: var(--text);
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+.soc2 .character-dialog::backdrop { background: rgb(0 0 0 / .65); }
+.soc2 .manager-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+.soc2 .manager-toolbar h2 { flex: 1; margin: 0; }
+.soc2 .manager-toolbar + .manager-toolbar { margin-top: .65rem; }
+.soc2 .character-list { display: grid; gap: .5rem; list-style: none; padding: 0; }
+.soc2 .character-list li { margin: 0; }
+.soc2 .character-list details { margin-top: .5rem; }
+.soc2 .character-dialog .delete-save { color: var(--danger, #ff9c9c); border-color: currentColor; }
+
+.soc2 .stage { container: stage / inline-size; }
+.soc2 .career-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+.soc2 .career-grid .career-card { display: flex; flex-direction: column; align-items: start; }
+.soc2 .career-grid .career-card .eligibility { margin-top: auto; padding-top: .5rem; }
+.soc2 .career-grid [data-eligible="false"] .eligibility { color: var(--amber, #e2bd86); }
+.soc2 .career-grid [data-eligible="true"] .eligibility { color: var(--accent, #7ef2cb); }
+@container stage (min-width: 590px) {
+  .soc2 .completed-sheet { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+@container stage (min-width: 760px) {
+  .soc2 .career-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+.soc2 .completed-sheet > section { min-width: 0; padding: .5rem; }
+.soc2 .completed-sheet .inventory-item { margin-block: .25rem; }
+.soc2 .selection-label {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: .45rem;
+}
+.soc2 .selection-label input { margin: .16em 0 0; }
+.soc2 :is(.spell-grid, .trait-grid, .choice-exchange .decision-grid) {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr));
+}
+.soc2 .choice-resolve .decision-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.soc2 .option-card :is(p, ul) { margin-block: .35rem; }
+.soc2 :is(.trait-grid, .spell-grid) .option-card { display: flex; flex-direction: column; align-items: stretch; }
+.soc2 :is(.trait-grid, .spell-grid) .reference-trigger { margin-top: auto; }
+.soc2 :is(.trait-grid, .spell-grid) [data-available="false"] {
+  opacity: 1;
+  border-style: dashed;
+}
+.soc2 .option-card[data-learned="true"] .choice-status { color: var(--accent, #7ef2cb); }
+
+.soc2 .selection-toolbar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  padding: .45rem .65rem;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.soc2 .selection-toolbar p { margin-block: .2rem .45rem; }
+.soc2 .selection-toolbar details { margin-top: .35rem; }
+.soc2 .selection-toolbar details ul { max-height: 8rem; overflow-y: auto; }
+.soc2 .reference-trigger {
+  display: block;
+  appearance: none;
+  padding: .18rem 0;
+  background: none;
+  border: 0;
+  color: var(--accent, #7ef2cb);
+  cursor: pointer;
+  font: inherit;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+  overflow-wrap: anywhere;
+}
+.soc2 .reference-trigger:focus-visible { outline: 2px dashed var(--text); outline-offset: 2px; }
+.soc2 #mechanical-detail {
+  --detail-muted: color-mix(in srgb, var(--text, var(--cream)) 72%, var(--bg-panel));
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  max-width: calc(100vw - 20px);
+  max-height: min(65dvh, calc(100dvh - 20px));
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: .7rem .9rem;
+  border: 1px solid var(--accent, #7ef2cb);
+  border-radius: 4px;
+  background: var(--bg-panel);
+  color: var(--text);
+  overflow-wrap: anywhere;
+  box-shadow: 0 .55rem 1.6rem #0009;
+}
+.soc2 .detail-heading { display: flex; align-items: start; justify-content: space-between; gap: .65rem; }
+.soc2 .detail-heading h3 { margin: .2rem 0 .45rem; }
+.soc2 .detail-heading button { flex: none; }
+.soc2 .spell-metadata { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: .2rem .6rem; }
+.soc2 .spell-metadata dt { font-weight: bold; }
+.soc2 .spell-metadata dd { margin: 0; }
+.soc2 #mechanical-detail .spell-metadata {
+  gap: .3rem .9rem;
+  margin: .4rem 0 .75rem;
+  padding-bottom: .7rem;
+  border-bottom: 1px solid var(--border);
+}
+.soc2 #mechanical-detail .spell-metadata dt {
+  color: var(--detail-muted);
+  font-size: .92em;
+  font-weight: 500;
+}
+.soc2 #mechanical-detail .spell-metadata dd { color: var(--text, var(--cream)); }
+.soc2 #mechanical-detail .detail-critical {
+  margin: .85rem 0 .25rem;
+  color: var(--amber-bright);
+}
+.soc2 #mechanical-detail .detail-source {
+  margin-top: .75rem;
+  color: var(--detail-muted);
+  font-size: .85em;
+}
+.soc2 .choice-exchange > button, .soc2 .benefit-details > button { width: 100%; }
+.soc2 .package-items { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: 0 .65rem; }
+.soc2 .character-list .decision-card { padding: .4rem .55rem; }
+.soc2 .character-list .decision-card p { margin-block: .16rem .35rem; }
+.soc2 .character-list .decision-card details { margin-top: .3rem; }

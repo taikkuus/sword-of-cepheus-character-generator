@@ -1,0 +1,74 @@
+{
+  "Arachnotrophia": {
+    "pages": "285",
+    "description": "For 1d6+1 turns climb sheer surfaces and ceilings at normal speed. Spit webs up to 20 m; targets avoid entanglement on DEX 10+. See Giant Spider, p. 275."
+  },
+  "Berserker!": {
+    "pages": "285",
+    "description": "For 1d6+6 combat rounds gain +2 melee hit and damage and 3d6 bonus Stamina; enemies gain +1 to hit you. If only friends remain, INT 8+ avoids attacking them."
+  },
+  "Bug Bomb": {
+    "pages": "285",
+    "description": "Throw the vial to release a Creeping Doom swarm that moves toward and attacks the nearest living target."
+  },
+  "Choking Vial": {
+    "pages": "285",
+    "description": "Throw to create a 5 m poison cloud, virulence 10+, 2d6 damage for five rounds. The thrower chooses lethal or knockout damage."
+  },
+  "Clay of Molding": {
+    "pages": "285",
+    "description": "Apply to soften and reshape an object during one turn. It then hardens permanently. A living subject may dismiss the change, as may Quell Enchantment."
+  },
+  "Draught of Invisibility": {
+    "pages": "285",
+    "description": "Drink to become invisible for a day or until attacking another creature."
+  },
+  "Ironwood Bark": {
+    "pages": "286",
+    "description": "For ten rounds, armor becomes 1d6+6 (use higher armor, no stacking), speed halves, DEX throws take −2 and END throws gain Advantage."
+  },
+  "Mutagen Potion": {
+    "pages": "286",
+    "description": "Drink and immediately apply a roll from the Mutation Table (p. 185)."
+  },
+  "Oil of Sharpness": {
+    "pages": "286",
+    "description": "Coats 1d6 mundane weapons for one battle; they count as magical against creatures vulnerable to silver or magic."
+  },
+  "Potion of Comprehension": {
+    "pages": "286",
+    "description": "Drink to speak and comprehend all languages for 1d6 hours."
+  },
+  "Potion of Love": {
+    "pages": "286",
+    "description": "Drink and become infatuated with the first person you see for 1d6+6 turns unless you pass INT 10+."
+  },
+  "Potion of the Rat": {
+    "pages": "286",
+    "description": "Inflicts a wasting disease: virulence 10+, damage 3d6, interval 2d6 days. See Pestilence for other particulars."
+  },
+  "Potion of Respite": {
+    "pages": "287",
+    "description": "Drink to heal as if fully rested for 5d6 days."
+  },
+  "Purification Potion": {
+    "pages": "287",
+    "description": "Removes poisons, disease, curses and other impurities. Can be taken up to one hour before exposure. Works only once per character."
+  },
+  "Song of the Sea": {
+    "pages": "287",
+    "description": "Swim 20 m/action, breathe water, see up to 1 km underwater and communicate with aquatic life. That communication neither ensures a friendly response nor supplies a printed duration."
+  },
+  "Star Dust": {
+    "pages": "287",
+    "description": "Mix in water and drink to make controllable sparks for 1d6+3 turns. They shed torchlight and move 20 m/round up to 100 m away, even underwater. Fire damage to the drinker adds 4d6."
+  },
+  "Truth Serum": {
+    "pages": "287",
+    "description": "The drinker and everyone within 20 m must tell the truth for 1d6 turns. An END 10+ roll permits a lie and breaks the effect for everyone."
+  },
+  "The Wolf Inside You": {
+    "pages": "287",
+    "description": "Become a dire wolf (p. 280), adopting its speed, characteristics and bite. Retain intellect and speech, but cannot use equipment. Can pass as a dire wolf among animals. No duration is printed."
+  }
+}

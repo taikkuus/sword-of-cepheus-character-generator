@@ -2,7 +2,7 @@
 
 Original application software is covered by the repository MIT notice in `LICENSE`. This does not change the license for third-party rules content.
 
-Open Game Content used here under OGL 1.0a consists of the character-generation game mechanics, their mechanical paraphrases, and factual mechanical tables in `app/data/soc2/` and their corresponding rules displays and procedures. The complete license and applicable Section 15 notice from the 2024 core rulebook appear in `OGL-1.0a.txt`. See the printed page citations in the milestone documentation. Open Game Content may only be used under the terms of that license.
+Open Game Content used here under OGL 1.0a consists of the character-generation game mechanics, their mechanical paraphrases, and factual mechanical tables in `app/data/soc2/` and their corresponding rules displays and procedures. The complete license and applicable Section 15 notice from the 2024 core rulebook appear in `OGL-1.0a.txt`. The trait, spell, and reward reference files contain original mechanical paraphrases and printed page citations. See the milestone documentation for the source map and adjudication notes. Open Game Content may only be used under the terms of that license.
 
 The PDF notices identify trademarks, proper names, setting and story material, illustrations, and trade dress as Product Identity. This project claims no right to those elements. Event descriptions are original mechanical paraphrases. Proprietary proper names in the spell list are shown by neutral descriptions. The game title in provenance identifies the source work. The interface uses a standalone application name. The game and its publishers do not endorse the application.
 

@@ -1,5 +1,8 @@
 """Player-facing paraphrases and previews for the fantasy lifepath."""
+import re
+
 from app.engine import soc2 as rules
+from app.engine import soc2_reference as reference
 
 STAT_NAMES = dict(zip(rules.STATS, (
     "Strength", "Dexterity", "Endurance", "Intelligence", "Education", "Social Standing",
@@ -44,16 +47,6 @@ SKILLS = {
     "Watercraft": "Handle boats and travel on water.",
 }
 
-TRAITS = {
-    "Awareness": "Gain Advantage (roll 3d6, keep the best two) on Scout throws to avoid surprise. The usual untrained penalty still applies if you lack Scout. Does not help when setting an ambush.",
-    "Armor Piercing": "Ignore the target’s armor on a melee hit with Effect +6 or higher.",
-    "Backstab": "Against an unaware target in melee, roll with Advantage and add 1d6 damage to the attack.",
-    "Blind Fighting": "Melee attacks have no dim-light penalty. In complete darkness, take only a −1 penalty to hit.",
-    "Beast Friendship": "Roll with Advantage on Animals or Natural Philosophy checks to identify flora and fauna. Animal retainers can serve with morale +2.",
-    "Berserker": "When injured in combat and still conscious, you can rage until the encounter ends. Your melee attacks gain +1 to hit and +2 damage, and enemies gain +1 to hit you. A later encounter requires a new injury to trigger it.",
-    "Combat Healer": "Spend a combat action and pass Healing/INT 8+ to revive an unconscious wounded character. They remain wounded and prone, and can act in the following round.",
-    "Battlemage": "Gain +1 initiative while attempting to channel in combat, and Advantage on opposed dispelling or magic-resistance throws.",
-}
 
 MATERIALS = {
     "Weapon": "Weapon allowance of 60 GP. Repeated weapon rewards combine.",
@@ -61,9 +54,9 @@ MATERIALS = {
     "Endurance": "Increase Endurance by 1.",
     "Retainer": "Retainer with relevant skill 1, morale +2, and normal wage.",
     "Hound": "Choose a war dog or hunting dog.",
-    "Mount": "Mount allowance of 60 GP. Results combine.",
-    "Steed": "Steed allowance of 150 GP. Results combine.",
-    "Ally": "Gain an important relationship.",
+    "Mount": "Up to 60 GP toward a mount. The referee determines available species and breeds. Repeated rewards can buy several mounts or a more expensive one.",
+    "Steed": "Up to 150 GP toward a mount suited to a noble. The referee sets available species, breeds, and special qualities. Repeated rewards combine.",
+    "Ally": "Gain an ally who can provide meaningful favors. Agree their identity, role, and ties to your career with the referee.",
     "Holy Symbol": "Gain a fine symbol of your faith.",
     "Instrument": "Choose scientific or healing instruments.",
     "Ship": "Gain a small galley or sailing ship. Reroll duplicates.",
@@ -94,9 +87,9 @@ def describe(effects):
             case "stat":
                 lines.append(f"{item.key} {item.amount:+d}.")
             case "benefit":
-                lines.append(f"{item.amount:+d} retirement benefit.")
+                lines.append(f"{item.amount:+d} retirement " + ("benefit." if abs(item.amount) == 1 else "benefits."))
             case "asset":
-                lines.append(f"Gain {item.amount} × {item.key}.")
+                lines.append(f"Gain {item.key}." if item.amount == 1 else f"Gain {item.amount} × {item.key}.")
             case "gold":
                 lines.append(f"Gain 1d6 × {item.amount} GP.")
             case "allies":
@@ -104,7 +97,8 @@ def describe(effects):
             case "skill_minimum":
                 lines.append(f"Gain {item.key} 1 if your current level is lower.")
             case "benefit_bonus":
-                lines.append(f"Gain +1 on {item.amount} separate future benefit roll(s).")
+                lines.append("Gain +1 on one future benefit roll." if item.amount == 1
+                             else f"Gain +1 on {item.amount} separate future benefit rolls.")
             case "material":
                 lines.append(MATERIALS.get(item.key, "Gain " + item.key + "."))
             case "spell_item" | "spirit_spell":
@@ -134,10 +128,124 @@ def describe(effects):
     return lines
 
 
+def consequences(effects, state=None):
+    """A tree retains choice and check branches without flattening them into prose."""
+    nodes = []
+    for item in effects:
+        if item.op == "choice":
+            nodes.append(dict(text=item.prompt, children=[
+                dict(text="Language" if name == "language" else name,
+                     children=consequences(branch, state) or [dict(text="No additional effect.")])
+                for name, branch in item.options.items()
+            ]))
+        elif item.op == "check":
+            avoided = avoided_consequences(item)
+            nodes.append(dict(text=check_description(item, state) if state else f"{item.key} check ({item.target}+)", children=[
+                dict(text=label, children=consequences(branch, state) or [dict(text=(
+                    f"Avoid {avoided}." if label == "Success" and avoided else "No additional effect."
+                ))])
+                for label, branch in (("Success", item.passed), ("Failure", item.failed))
+            ]))
+        elif item.op == "wager_roll" and state:
+            nodes.append(dict(text=wager_description(item, state), children=[
+                dict(text=f"Success · Keep the stake and gain {max(1, item.amount // 2)} more."),
+                dict(text="Failure · Lose the stake."),
+            ]))
+        else:
+            nodes.extend(dict(text=text) for text in describe([item]))
+    return nodes
+
+
+def reward_reference(label):
+    if label.startswith("Potion: "):
+        return reference.REWARDS.get(label.removeprefix("Potion: "))
+    if label.startswith("Familiar: "):
+        return dict(pages="52–53, 62", description=(
+            "A magically bonded animal, at least as intelligent as a young child, that can speak with its owner. "
+            "The referee adjudicates species-specific abilities. One familiar is permitted. "
+            "A further Familiar benefit becomes a single-use magic item."
+        ))
+    for prefix, pages, description in (
+        ("Referee review: Spirit-animal spell choice", "45, 177", "Choose one additional known spell that fits your spirit animal. Agree its theme and the selected spell with the referee."),
+        ("Ally", "52", MATERIALS["Ally"]),
+        ("Enemy", "52", "A significant rival who sometimes interferes with your character's life. Work with the referee to establish their motive and connection to your career."),
+        ("Magic Item", "54", "The referee chooses a campaign-appropriate single-use magic item, such as a potion. Record its name, effects, and limitations when agreed."),
+        ("Retainer", "54", "A loyal companion with highest relevant skill 1 and +2 Morale. Their normal monthly salary is still owed."),
+        ("Holding", "54", "A minor estate that generates 150 GP per season (600 GP per year). It grants no title. The referee determines the estate and its ties to nearby adventures."),
+        ("Freehold", "54", "A minor property that may serve as a secure base or be rented for 10 GP/month. The referee determines its details."),
+        ("Ship:", "54", "A small galley or sailing ship. The owner pays crew and upkeep or may sell it. Duplicate rewards are rerolled."),
+        ("Weapon budget", "55", MATERIALS["Weapon"]),
+        ("Armor budget", "52", MATERIALS["Armor"]),
+        ("Mount budget", "54", MATERIALS["Mount"]),
+        ("Steed budget", "55", MATERIALS["Steed"]),
+    ):
+        if label.startswith(prefix):
+            return dict(pages=pages, description=description)
+    return None
+
+
 def success_chance(dm, target, *, natural=True):
     def success(raw):
         return (raw == 12) if natural and raw in (2, 12) else raw + dm >= target
     return sum(success(a + b) for a in range(1, 7) for b in range(1, 7)) / 36
+
+
+def check_description(item, state):
+    characteristic = item.key in rules.STATS
+    dm = (rules.modifier(state.characteristics[item.key]) if characteristic
+          else state.skills.get(item.key, 0))
+    basis = f"{STAT_NAMES[item.key]} DM" if characteristic else "skill level only"
+    formula = "2d6" if not dm else f"2d6 {'+' if dm > 0 else '−'} {abs(dm)}"
+    return (f"{item.key} check ({item.target}+) · {formula} ({basis}) · "
+            f"Success chance {success_chance(dm, item.target):.1%}.")
+
+
+def wager_description(item, state):
+    dm = state.skills.get("Carousing", 0)
+    benefits = "benefit" if item.amount == 1 else "benefits"
+    formula = f"2d6 + {dm}" if dm else "2d6"
+    return (f"Carousing check (8+) · {formula} · Success chance {success_chance(dm, 8):.1%}. "
+            f"You are wagering {item.amount} {benefits}.")
+
+
+def avoided_consequences(item):
+    if item.passed:
+        return ""
+    consequences = {
+        "injury": "injury", "worst_injury": "injury", "retire": "forced retirement",
+        "lose_benefits": "the loss of your accrued benefits", "lose_ally": "the loss of an ally",
+    }
+    avoided = [
+        "the loss of retirement benefits" if effect.op == "benefit" and effect.amount < 0
+        else f"a drop in {effect.key}" if effect.op == "stat" and effect.amount < 0
+        else consequences.get(effect.op, "")
+        for effect in item.failed
+    ]
+    return " and ".join(dict.fromkeys(filter(None, avoided)))
+
+
+STAT_OUTCOME = re.compile(
+    r"(?:(?:(?:Training raised|Injury reduced|Aging reduced) )?([A-Z]{3}) (?:to|is now) (\d+)"
+    r"|([A-Z]{3}) increased by (\d+))\."
+)
+
+
+def record_history(history, previous_stats, entries, check):
+    """Attach proven transitions to display entries during deterministic replay."""
+    for entry in entries:
+        match = STAT_OUTCOME.fullmatch(entry.text)
+        if match:
+            absolute_key, score, relative_key, amount = match.groups()
+            key = absolute_key or relative_key
+            if key in previous_stats:
+                before = previous_stats[key]
+                after = int(score) if absolute_key else before + int(amount)
+                history[entry.id] = change(key, before, after)
+                previous_stats[key] = after
+        if check and entry.text == f"{check.key} check" and entry.success:
+            avoided = avoided_consequences(check)
+            if avoided:
+                history[entry.id] = {"avoidance": avoided}
 
 
 def roll_step(state):
@@ -145,15 +253,7 @@ def roll_step(state):
         return None
     item = state.queue[0]
     if item.op == "check":
-        lines = describe([item])
-        if item.key in rules.STATS:
-            dm = rules.modifier(state.characteristics[item.key])
-            basis = f"{STAT_NAMES[item.key]} DM"
-        else:
-            dm = state.skills.get(item.key, 0)
-            basis = "skill level only"
-        chance = success_chance(dm, item.target)
-        return f"Roll {item.key} check", f"Roll 2d6 with {dm:+d} ({basis}). Success chance {chance:.1%}. {lines[0]}"
+        return f"Roll {item.key} check", check_description(item, state)
     if item.op == "table":
         return f"Roll {item.key} event", f"Roll 2d6 on the {item.key} event table to see what happens."
     if item.op == "aging_roll":
@@ -176,9 +276,7 @@ def roll_step(state):
         return "Roll aging crisis", (f"{depleted} reached zero. Roll unmodified 2d6 against 6. Survival chance {chance:.1%}. "
                                      "Survival restores every depleted characteristic to 1 and forces retirement. Failure is fatal.")
     if item.op == "wager_roll":
-        dm = state.skills.get("Carousing", 0)
-        chance = success_chance(dm, 8)
-        return "Roll Carousing wager", f"Roll 2d6 with {dm:+d} Carousing. Success chance {chance:.1%}. Your stake is {item.amount} benefit(s)."
+        return "Roll Carousing wager", wager_description(item, state)
     if item.op == "familiar":
         return "Roll familiar", "Roll two dice on the familiar table to identify the creature."
     if item.op == "random_item":
@@ -218,7 +316,7 @@ def narrative(entry, state=None):
     row = tables[table][entry.total]
     description = row.description or rules.HUMAN_RULES.tables[table][entry.total].description
     return dict(table=table, title=row.title, description=description,
-                effects=describe(row.effects))
+                effects=describe(row.effects), consequences=consequences(row.effects))
 
 
 def scene_view(state):
@@ -228,13 +326,23 @@ def scene_view(state):
     entries = state.log[scene.first_entry - 1:]
     scenes = [dict(entry_id=entry.id, **details) for entry in entries
               if (details := narrative(entry, state))]
+    step = roll_step(state)
+    check = state.queue[0] if step and state.queue[0].op == "check" else None
     return dict(
         kind=scene.kind, first_entry=scene.first_entry, events=scenes,
-        step=roll_step(state), choices={
+        step=step, step_outcomes=consequences([check], state)[0]["children"] if check else [],
+        choices={
             label: stat_preview(state.characteristics, effects)
             for label, effects in state.pending.options.items()
         } if state.pending else {},
         choice_text={label: describe(effects) for label, effects in state.pending.options.items()} if state.pending else {},
+        choice_details={label: consequences(effects, state)
+                        for label, effects in state.pending.options.items()} if state.pending else {},
+        choice_extras={label: consequences(
+            [item for index, item in enumerate(effects)
+             if item.op not in {"stat", "aging_reduce", "injury_reduce"} and not (index == 0 and item.op == "skill")],
+            state,
+        ) for label, effects in state.pending.options.items()} if state.pending else {},
         changes=[
             change(key, before, state.characteristics[key])
             for key, before in scene.before_stats.items() if state.characteristics[key] != before
@@ -245,6 +353,8 @@ def scene_view(state):
 def catalog():
     return dict(
         stats=STAT_NAMES, backgrounds=rules.RULES.backgrounds, background_text=BACKGROUNDS,
-        skills=SKILLS, traits=rules.RULES.traits, trait_text=TRAITS, materials=MATERIALS,
+        skills=SKILLS, traits=rules.RULES.traits, materials=MATERIALS,
+        trait_reference={key: item.model_dump() for key, item in reference.TRAITS.items()},
+        spell_reference={key: item.model_dump() for key, item in reference.SPELLS.items()},
         careers=[career.model_dump() for career in rules.HUMAN_RULES.careers],
     )

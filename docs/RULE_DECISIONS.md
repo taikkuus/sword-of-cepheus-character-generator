@@ -40,3 +40,9 @@ The core and condensed PDFs were directly checked for Milestone 2. See the [sour
 ### Final Milestone 2 verification
 
 Core p. 37 gives a Barbarian +1 END on material roll 3. The `human-2` definition inherited the Milestone 1 label `Endurance`, which its generic resolver treated as an item. New `human-3` characters receive the characteristic increase. Original saves, including in-progress `human-2` characters, continue under the version they were created with. The documented interpretations for Relic, the barrister, spirit-animal spells, skill overflow, aging crises, SOC relationships, zero-term traits, and the benefit formula remain applicable. See [Milestone 2 final verification](MILESTONE_2_VERIFICATION.md).
+
+## Milestone 2.1 reference and acquisition decisions
+
+Core pp. 58–69 and 177–231 govern the full trait and spell catalogs. New `human-4` characters can acquire the full set of traits. The previous rules profiles keep their original outcomes and trait choices. Spell category groups organize the reference and impose no additional character creation restriction. The referee adjudicates Shaman spirit-animal spell themes (p. 45). The generator records the entitlement and agreed notes.
+
+Prophecy refers to a spell called *Prophetic Trance* (p. 66) without a matching spell entry. The weekly use and exemption from a Sorcery roll or mishap are recorded. Its missing procedure stays with the referee. A Signature Weapon must be an identified item the character owns (p. 68). An unspent allowance is not a specific item. A player can defer their remaining selections if a referee-defined item is needed. See the [Milestone 2.1 report](MILESTONE_2_1.md) for citations, testing, and compatibility.
