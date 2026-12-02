@@ -295,33 +295,79 @@
 .soc2 .character-list .decision-card p { margin-block: .16rem .35rem; }
 .soc2 .character-list .decision-card details { margin-top: .3rem; }
 
-.soc2 .settings-page { width: min(68rem, 100%); margin-inline: auto; padding: 1rem; overflow: auto; }
+.soc2 .settings-page { width: 100%; padding: 1rem; overflow: auto; }
+.soc2 .settings-page > form { width: min(100%, 68rem); margin-inline: auto; }
 .soc2 .generation-settings { display: grid; gap: 1rem; justify-items: start; }
 .soc2 .generation-settings fieldset {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr));
   gap: .65rem;
   width: 100%;
   min-width: 0;
 }
-.soc2 .settings-field { border: 1px solid var(--border); padding: .7rem; border-radius: 4px; }
+.soc2 .settings-field { min-width: 0; border: 1px solid var(--border); padding: .7rem; border-radius: 4px; }
 .soc2 .settings-field label {
   display: grid;
+  grid-template-rows: minmax(2.35em, auto) minmax(2em, auto);
   grid-template-columns: minmax(0, 1fr);
-  gap: .45rem;
+  gap: .2rem;
   margin-bottom: .25rem;
   font-weight: bold;
 }
+.soc2 .settings-field label.settings-toggle { grid-template-columns: auto 1fr; }
+.soc2 .settings-toggle > span:first-child { grid-column: 1 / -1; }
+.soc2 .settings-toggle > input { margin: 0; }
 .soc2 .settings-field select { width: 100%; min-width: 0; }
-.soc2 .settings-field small, .soc2 .settings-review small { display: block; color: var(--amber-bright); }
+.soc2 .settings-field select:disabled { opacity: .62; }
+.soc2 .settings-field p { margin-bottom: 0; }
+.soc2 .settings-field small, .soc2 .settings-review small {
+  display: block;
+  color: color-mix(in srgb, var(--text, var(--cream)) 72%, var(--bg-panel));
+}
 .soc2 .settings-review {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: .45rem .75rem;
+  gap: .45rem clamp(.85rem, 3vw, 2rem);
   margin-top: .6rem;
 }
 .soc2 .settings-review dd { margin: 0; overflow-wrap: anywhere; }
 .soc2 .settings-start-form { display: grid; justify-items: start; }
-.soc2 .points-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: .5rem; }
-.soc2 .points-grid label { display: grid; width: 100%; }
 .soc2 a.btn { display: inline-block; text-decoration: none; }
+
+.soc2 .points-grid { display: grid; gap: .5rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 7.2rem), 1fr)); }
+.soc2 .point-card {
+  display: grid;
+  gap: .27rem;
+  min-width: 0;
+  padding: .45rem;
+  grid-template-rows: auto minmax(2.7em, auto) auto auto;
+}
+.soc2 .point-adjustment {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(1.8rem, 1fr) 1.5rem;
+  gap: .12rem;
+}
+.soc2 .point-adjustment :is(button, input) { min-width: 0; width: 100%; padding: .27rem 0; text-align: center; }
+.soc2 .point-adjustment input { appearance: textfield; }
+.soc2 .point-adjustment input::-webkit-inner-spin-button { appearance: none; }
+.soc2 .point-adjustment input[aria-invalid="true"] { border-color: var(--danger, #eb7777); }
+.soc2 .allocation-derived { color: var(--accent, #7ef2cb); }
+.soc2 .allocation-eligibility { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.soc2 .allocation-buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
+@container stage (min-width: 45rem) {
+  .soc2 .points-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+.soc2 .choice-roll_training .decision-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+}
+.soc2 .training-rows { margin-block: .55rem 0; padding-inline-start: 1.65rem; }
+.soc2 .training-rows li { border-bottom: 1px solid var(--border); padding: .23rem 0; }
+.soc2 .training-rows li::marker { color: var(--amber-bright); }
+.soc2 .training-rows li > span { display: block; }
+.soc2 .training-result, .soc2 .training-reroll { font-size: .9em; }
+.soc2 .training-result { color: var(--accent, #7ef2cb); }
+.soc2 .training-reroll { color: var(--amber-bright); }
+.soc2 .career-sheet h4 { margin-block: .25rem; }
+.soc2 .acquisition-fields { display: grid; gap: .4rem; }
+.soc2 .trait-acquisition { display: grid; justify-items: start; gap: .3rem; }
+.soc2 .trait-acquisition + .trait-acquisition { border-top: 1px solid var(--border); padding-top: .4rem; }

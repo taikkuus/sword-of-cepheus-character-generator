@@ -1,4 +1,5 @@
 """Player-facing paraphrases and previews for the fantasy lifepath."""
+import json
 import re
 
 from app.engine import soc2 as rules
@@ -17,35 +18,8 @@ BACKGROUNDS = {
     "Barbaric Wastes": "You learned to read the land and make do far from settled places.",
 }
 
-SKILLS = {
-    "Alchemy": "Prepare and understand alchemical substances.",
-    "Animals": "Handle, care for, and work with animals.",
-    "Archery": "Use bows and other ranged weapons covered by the skill.",
-    "Artifice": "Work with enchanted objects and magical craft.",
-    "Athletics": "Climb, swim, run, and throw weapons. Each level adds 1 Stamina and 2 Lifeblood.",
-    "Artillery": "Operate siege weapons such as ballistae and catapults.",
-    "Insight": "Notice evidence, interpret behavior, and draw conclusions.",
-    "Jack o’ Trades": "Reduce the untrained penalty by one per level, to a maximum of 3. This skill cannot improve after generation.",
-    "Natural Philosophy": "Study nature and investigate scientific principles.",
-    "Steward": "Look after guests and passengers, cook, and observe formal etiquette.",
-    "Battle": "Understand battlefield tactics and military operations.",
-    "Carousing": "Make connections and pick up information through social gatherings.",
-    "Craft": "Make or repair things with the tools of a trade.",
-    "Deception": "Mislead others, hide your intentions, or sustain a false story.",
-    "Govern": "Administer communities, organizations, and their affairs.",
-    "Healing": "Treat the sick and tend wounds.",
-    "Leadership": "Organize and direct others under pressure.",
-    "Liaison": "Negotiate and navigate social or institutional customs.",
-    "Melee": "Fight at close quarters with melee weapons.",
-    "Religion": "Understand faiths, rites, and religious customs.",
-    "Riding": "Handle a mount while traveling or under pressure.",
-    "Scout": "Reconnoiter terrain and look for threats or routes.",
-    "Sneak": "Move or hide without attracting attention.",
-    "Sorcery": "Understand and practice spellcasting.",
-    "Streetwise": "Find information and contacts in an urban setting.",
-    "Survival": "Find shelter, food, and a route through hostile terrain.",
-    "Watercraft": "Handle boats and travel on water.",
-}
+SKILL_REFERENCE = json.loads((rules.DATA / "skill-reference.json").read_bytes())
+SKILLS = {name: ref["short"] for name, ref in SKILL_REFERENCE.items()}
 
 
 MATERIALS = {
@@ -353,8 +327,46 @@ def scene_view(state):
 def catalog():
     return dict(
         stats=STAT_NAMES, backgrounds=rules.RULES.backgrounds, background_text=BACKGROUNDS,
-        skills=SKILLS, traits=rules.RULES.traits, materials=MATERIALS,
+        skills=SKILLS, skill_reference=SKILL_REFERENCE, traits=rules.RULES.traits, materials=MATERIALS,
         trait_reference={key: item.model_dump() for key, item in reference.TRAITS.items()},
         spell_reference={key: item.model_dump() for key, item in reference.SPELLS.items()},
         careers=[career.model_dump() for career in rules.HUMAN_RULES.careers],
     )
+
+
+def training_rows(state: rules.State):
+    phase = state.phase
+    if phase not in {"service", "switch_service", "train"}:
+        return {}
+    tables = rules.training_tables(state) if phase == "train" else {"Service": state.career_rules.service}
+    output = {}
+    for table, skills in tables.items():
+        rows = []
+        for skill in skills:
+            current = state.skills.get(skill)
+            if phase == "switch_service":
+                reason = f"Already known at level {current} · reroll" if current is not None else ""
+                resulting = 0
+            elif phase == "service":
+                reason = f"Already known at level {current} · reroll" if (current or 0) >= 1 else ""
+                resulting = 1
+            else:
+                reason = "At the skill cap · reroll" if (current or 0) >= rules.cap(state, skill) else ""
+                resulting = (current or 0) + 1
+            rows.append(dict(skill=skill, current=current, resulting=current if reason else resulting, reason=reason))
+        output[table] = rows
+    return output
+
+
+def rank_details(state: rules.State):
+    rolls = {row.text: row for row in state.log if row.dice and row.text.endswith("rank modifier")}
+    details = {}
+    for career in state.rules.careers:
+        if career.id not in state.ranks:
+            continue
+        rank = state.ranks[career.id]
+        titles = rules.RANK_TABLES["titles"][career.id]
+        index = titles.index(rank.base) + rank.modifier + rank.promotions
+        row = rolls[f"{career.name} rank modifier"]
+        details[career.id] = dict(dice=row.dice, total=row.total, bounded=index < 0 or index >= len(titles))
+    return details

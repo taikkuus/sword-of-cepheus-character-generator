@@ -6,7 +6,7 @@ const generationSettingsGroups = [
     ["generation", "Generation method", [
       ["fixed", "Fixed Array", "Core Rulebook · default", "Assign 5, 6, 7, 8, 9, and 10 in any order."],
       ["rolled", "Random", "Core Rulebook · optional rule", "Roll 2d6 six times and assign the results."],
-      ["points", "42-Point Allocation", "Core Rulebook · optional rule", "Distribute exactly 42 points among the six characteristics."],
+      ["points", "42-Point Allocation", "Core Rulebook · optional rule + project bounds", "Distribute exactly 42 points with each starting characteristic between 2 and 12."],
     ]],
   ]],
   ["Training and terms", [
@@ -20,7 +20,7 @@ const generationSettingsGroups = [
     ]],
     ["term_length", "Term length", [
       ["fixed", "Fixed 4 years", "Core Rulebook · default", "Every term lasts four years."],
-      ["d6", "1d6 years", "Condensed Guide variant", "Roll the length of each term. The core checklist also offers this option."],
+      ["d6", "1d6 years", "Core Rulebook · optional rule", "Roll one six-sided die for the length of each term."],
       ["2d3", "2d3 years", "Project-specific option", "Roll two three-sided dice for the length of each term."],
     ]],
   ]],
@@ -61,14 +61,18 @@ function settingsNode(tag, text, className) {
   return node;
 }
 
-function settingsReview(settings) {
+function settingsReview(settings, {legacy = false, unrestrictedPoints = false} = {}) {
   const review = settingsNode("dl", "", "settings-review");
   for (const [, group] of generationSettingsGroups) {
     for (const [key, name, options] of group) {
       if (key === "switch_penalty" && !settings.switching) continue;
       const [, value, source] = options.find(([value]) => value === settings[key]);
       const detail = settingsNode("dd", value);
-      detail.append(settingsNode("small", source));
+      detail.append(settingsNode("small", key === "generation" && settings.generation === "points" && unrestrictedPoints
+        ? "Core Rulebook · original point allocation bounds" : source));
+      if (legacy && !["generation", "cap_three"].includes(key)) {
+        detail.append(settingsNode("small", "Legacy default inferred"));
+      }
       review.append(settingsNode("dt", name), detail);
     }
   }
@@ -80,27 +84,46 @@ function generationSettingsForm(onSave) {
   const form = settingsNode("form", "", "generation-settings");
   const status = settingsNode("p");
   status.setAttribute("role", "status");
+  const inputs = {};
+  const updateDependencies = () => {
+    if (inputs.switch_penalty) inputs.switch_penalty.disabled = !values.switching;
+  };
   for (const [title, group] of generationSettingsGroups) {
     const section = settingsNode("fieldset");
     section.append(settingsNode("legend", title));
     for (const [key, label, options] of group) {
       const row = settingsNode("div", "", "settings-field");
-      const select = settingsNode("select");
-      select.setAttribute("aria-label", label);
-      const field = settingsNode("label", label);
-      field.append(select);
-      for (const [value, title] of options) select.add(new Option(title, String(value)));
-      select.value = String(values[key]);
+      const toggle = typeof options[0][0] === "boolean";
+      const control = settingsNode(toggle ? "input" : "select");
+      inputs[key] = control;
+      control.setAttribute("aria-label", label);
+      const field = settingsNode("label", "", toggle ? "settings-toggle" : "settings-select");
+      const name = settingsNode("span", label);
+      const value = settingsNode("span", "", "setting-toggle-value");
+      if (toggle) {
+        control.type = "checkbox";
+        control.checked = values[key];
+        field.append(name, control, value);
+      } else {
+        for (const [value, title] of options) control.add(new Option(title, String(value)));
+        control.value = String(values[key]);
+        field.append(name, control);
+      }
       const source = settingsNode("small");
       const description = settingsNode("p");
+      description.id = `generation-setting-${key}`;
+      control.setAttribute("aria-describedby", description.id);
       const update = () => {
-        const [value, , citation, text] = options.find(([value]) => String(value) === select.value);
-        values[key] = value;
+        const [selected, title, citation, text] = options.find(([choice]) =>
+          toggle ? choice === control.checked : choice === control.value);
+        values[key] = selected;
+        if (toggle) value.textContent = title;
         source.textContent = citation;
         description.textContent = text;
+        updateDependencies();
       };
       update();
-      select.addEventListener("change", update);
+      control.addEventListener("change", update);
       row.append(field, source, description);
       section.append(row);
     }

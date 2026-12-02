@@ -50,3 +50,14 @@ Prophecy refers to a spell called *Prophetic Trance* (p. 66) without a matching 
 ## Milestone 3 generation options
 
 Core pp. 24–35 and p. 70 govern the optional lifepath. The Condensed Guide supplies Roll training as an opt-in. The engine uses core printed career rows for dice. See the [Milestone 3 report](MILESTONE_3.md) for the rolled skill retry, empty career benefit pool, point allocation and rank boundary rulings, with fixtures for those cases.
+
+### Milestone 3 final acceptance
+
+| Mechanic | Source and decision |
+|---|---|
+| Starting point allocation | Core p. 26 supplies the 42-point option. The approved project bounds for `human-6` are 2–12 per starting characteristic and a total of 42. Post-assignment changes use the rules governing their effects. `human-5` retains its original allocation rules. |
+| Equipment packages | Core pp. 31, 52 and 37–48 supply the retirement procedure and career packages. The approved project ruling allows one package per distinct career, paid from that career's benefits. Returning to a career keeps its purchase history. Existing skill exchange limits and ordering still apply. `human-5` retains the original character-wide package limit. |
+| Campaign packages | Core p. 32 includes Battle in the Military package. The other four printed packages match the existing data. `human-5` keeps its original selections and availability for replay. Party-wide availability is coordinated by the players and referee. |
+| Variable terms | The core checklist and workflow on p. 29 identify 1d6 years as an official option. 2d3 years remains a project option. |
+| Trait batches | Core pp. 58–69 governs trait requirements and rewards. Batch confirmation preserves selection order and uses the existing per-trait scenes. The engine checks eligibility again after each scene, keeps an invalidated entitlement available, and records the reason when a replacement is needed. |
+| Versioning and references | Save schema 2 remains compatible with old journals, including in-progress `human-5` saves. New characters use `human-6`. Core skill references were audited against pp. 17–23, with related pages cited alongside each skill. See [Milestone 3 verification](MILESTONE_3.md#verification-results). |

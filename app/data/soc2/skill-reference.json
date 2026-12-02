@@ -1,0 +1,137 @@
+{
+  "Alchemy": {
+    "short": "Mix alchemical substances, prepare herbs and make poisons.",
+    "description": "Covers chemistry as well as alchemy. An EDU check can be used to prepare a toxin from natural ingredients or brew a contact poison for a blade.",
+    "page": "17"
+  },
+  "Animals": {
+    "short": "Care for and train animals, and raise crops.",
+    "description": "Use it to calm a frightened animal, saddle an untamed horse or cultivate enough food for a group. Growing food takes time.",
+    "page": "17–18"
+  },
+  "Archery": {
+    "short": "Use bows and crossbows, plus early firearms in settings that have them.",
+    "description": "Applies to preparing a bow as well as shooting it. The rulebook illustrates a straightforward STR check to string a bow and a difficult DEX check to shoot through a hanging rope.",
+    "page": "18"
+  },
+  "Artifice": {
+    "short": "Identify, appraise and make magical artifacts.",
+    "description": "Use EDU to identify potions and magic items. Creating an item calls for INT. A complex effect that does not follow an Arcane spell is harder to create.",
+    "page": "18"
+  },
+  "Artillery": {
+    "short": "Set up and use siege engines, including ballistae and catapults.",
+    "description": "In higher-technology settings the skill also covers early cannon. Setting up an engine can use INT, while counter-battery fire can use EDU.",
+    "page": "18"
+  },
+  "Athletics": {
+    "short": "Climb, run, balance and throw weapons. Each level adds 1 Stamina and 2 Lifeblood.",
+    "description": "Add Athletics to appropriate physical characteristic checks. It never takes the untrained penalty. Use DEX when aiming a thrown weapon. Examples of other uses include climbing without tools, running a marathon and keeping your footing on a tightrope.",
+    "page": "18, 55, 119"
+  },
+  "Battle": {
+    "short": "Plan and assess tactics on land or at sea.",
+    "description": "Use it for siege and battle plans or to recognize a diversion. Reading an opponent's plan can be an opposed Battle/INT check.",
+    "page": "18"
+  },
+  "Carousing": {
+    "short": "Mingle socially, gather information, perform and gamble.",
+    "description": "Useful for impressing people, drinking contests, singing or dancing. Card play uses the check's Effect multiplied by the stake. Cheating requires a separate harder check before rolling for winnings.",
+    "page": "18–19"
+  },
+  "Craft": {
+    "short": "Build and repair devices, make art, pick locks and disarm traps.",
+    "description": "Applies to jobs such as fixing a wheel, building a crossbow or bridge, and painting a mosaic. A trap can be disarmed with INT or DEX. Sneak is another way to pick a lock.",
+    "page": "19, 21"
+  },
+  "Deception": {
+    "short": "Bluff, lie, forge documents and detect lies.",
+    "description": "Covers making or checking a forgery and convincing someone of a false story. Detecting a lie can use an opposed INT check.",
+    "page": "19"
+  },
+  "Govern": {
+    "short": "Work with administrations, laws and public affairs.",
+    "description": "Use it to interpret local laws, assess commercial ledgers, or find the official who can help or take a bribe.",
+    "page": "19"
+  },
+  "Healing": {
+    "short": "Diagnose and treat disease, poison and injuries, including surgery.",
+    "description": "Follow Environmental Hazards for treatment of disease and poison, and the Damage rules for tending the wounded.",
+    "page": "19, 109, 122"
+  },
+  "Insight": {
+    "short": "Observe, research and analyze evidence.",
+    "description": "Use it to locate clues in a library or crime scene, detect a lie in an opposed INT check, and find a hidden door or message. Basic mystery clues can be given without a check.",
+    "page": "19–20, 23"
+  },
+  "Jack o’ Trades": {
+    "short": "Offset one point of the −3 untrained penalty per level.",
+    "description": "Level 3 removes the ordinary untrained penalty. The skill cannot exceed level 3 or be improved after character generation.",
+    "page": "20"
+  },
+  "Leadership": {
+    "short": "Direct and rally groups in a crisis.",
+    "description": "Applies to rallied soldiers, an exhausted crew, and morale checks under the personal combat rules.",
+    "page": "20, 123"
+  },
+  "Liaison": {
+    "short": "Negotiate, haggle and defuse confrontations.",
+    "description": "Use it for diplomacy, surrender terms and business contracts. The terms of a surrender can be harder to negotiate from a losing position.",
+    "page": "20"
+  },
+  "Melee": {
+    "short": "Fight hand to hand, armed or unarmed.",
+    "description": "Called Melee Combat in the rulebook. It also covers recognizing a combatant's training or dueling style, which can use EDU.",
+    "page": "20"
+  },
+  "Natural Philosophy": {
+    "short": "Study nature and technology, from ecology to practical designs.",
+    "description": "Use EDU to reason about observations, predict weather or an eclipse, identify ecological relationships, or apply scientific principles to a design such as a glider.",
+    "page": "20–21"
+  },
+  "Religion": {
+    "short": "Understand deities, demons, worship and theology.",
+    "description": "Use it to interpret an unfamiliar faith or identify a demon from written clues. Supernatural uses depend on the setting. The referee may allow it to intimidate intelligent undead.",
+    "page": "21"
+  },
+  "Riding": {
+    "short": "Ride mounts and control animal-drawn vehicles.",
+    "description": "Applies to jumping a mount over an obstacle or getting safely clear of a moving chariot. Settings may offer mounts other than horses.",
+    "page": "21"
+  },
+  "Scout": {
+    "short": "Spot danger or an ambush, and track prey.",
+    "description": "Use INT to spot an assassin or follow tracks. Detecting a threat can be opposed. Use the skill that fits the situation when looking for something.",
+    "page": "21, 23"
+  },
+  "Sneak": {
+    "short": "Hide, move quietly, break in, pick pockets and conceal objects.",
+    "description": "Covers sleight of hand and simple locks. Avoiding detection is harder in daylight. The personal combat rules describe how to use Sneak when setting an ambush.",
+    "page": "21–22"
+  },
+  "Sorcery": {
+    "short": "Work with spells, magical texts and ritual practice.",
+    "description": "EDU can identify a written spell. INT can identify which parts of a ritual must be interrupted to disrupt it. During creation, each level gives two known spells before extra entitlements.",
+    "page": "21, 177"
+  },
+  "Steward": {
+    "short": "Serve guests and passengers, cook and observe etiquette.",
+    "description": "Use it to prepare meals, greet a noble properly or perform a formal service such as an elaborate tea ceremony.",
+    "page": "22"
+  },
+  "Streetwise": {
+    "short": "Find and deal with underworld contacts.",
+    "description": "Use it to locate a fence, recognize a gang from its gear or clothing, and understand how to behave with organized criminals.",
+    "page": "22"
+  },
+  "Survival": {
+    "short": "Stay alive outdoors through tracking, foraging and fishing.",
+    "description": "Use it to endure harsh weather, identify edible plants, follow trails or predict a coming change in the weather.",
+    "page": "22"
+  },
+  "Watercraft": {
+    "short": "Operate, maintain and navigate boats and ships.",
+    "description": "Covers keeping a vessel seaworthy, anticipating storms, or navigating rapids and shoals. A successful faster-route check can save Effect + 1d6 days on a long voyage.",
+    "page": "22"
+  }
+}

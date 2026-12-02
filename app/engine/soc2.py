@@ -16,8 +16,9 @@ PICKS = (2, 2, 2, 1, 1, 1, 1)
 TRAITS = (1, 1, 2, 2, 3, 3, 4)
 MAX_TERMS = len(PICKS)
 Die = Callable[[int], int]
-DataVersion = Literal["barbarian-1", "human-2", "human-3", "human-4", "human-5"]
-LATEST_HUMAN_VERSION = "human-5"
+DataVersion = Literal["barbarian-1", "human-2", "human-3", "human-4", "human-5", "human-6"]
+LATEST_HUMAN_VERSION = "human-6"
+POINT_MIN, POINT_MAX, POINT_TOTAL = 2, 12, 42
 JACK = "Jack o’ Trades"
 
 
@@ -170,6 +171,10 @@ MAGIC = {"Alchemy", "Artifice", "Sorcery"}
 
 GENERATION_TABLES = json.loads((DATA / "generation-options.json").read_bytes())
 CAMPAIGN_PACKAGES = GENERATION_TABLES["packages"]
+LEGACY_CAMPAIGN_PACKAGES = {
+    **CAMPAIGN_PACKAGES,
+    "Military": [skill for skill in CAMPAIGN_PACKAGES["Military"] if skill != "Battle"],
+}
 RANK_TABLES = GENERATION_TABLES["rank"]
 
 
@@ -243,6 +248,12 @@ class Scene(Model):
     before_stats: dict[str, int] = Field(default_factory=dict)
 
 
+class TraitPick(Model):
+    name: str = Field(min_length=1, max_length=200)
+    asset_id: int | None = Field(default=None, ge=1)
+    description: str | None = Field(default=None, max_length=500)
+
+
 class State(Model):
     name: str = Field(min_length=1, max_length=100)
     options: Options
@@ -268,6 +279,7 @@ class State(Model):
     ledger: list[Ledger] = Field(default_factory=list)
     exchanged: list[str] = Field(default_factory=list)
     package: bool = False
+    packaged_careers: list[str] = Field(default_factory=list)
     retirement_rolling: bool = False
     benefit_bonuses: int = 0
     career_bonuses: dict[str, int] = Field(default_factory=dict)
@@ -286,15 +298,29 @@ class State(Model):
     trait_details: dict[str, list[str]] = Field(default_factory=dict)
     signature_weapons: list[int] = Field(default_factory=list)
     deferred_traits: int = 0
+    trait_draft: list[TraitPick] = Field(default_factory=list)
+    trait_batch: list[TraitPick] = Field(default_factory=list)
+    trait_issues: list[str] = Field(default_factory=list)
     log: list[Entry] = Field(default_factory=list)
 
     @property
     def full_traits(self) -> bool:
-        return self.data_version in {"human-4", "human-5"}
+        return self.data_version in {"human-4", "human-5", "human-6"}
 
     @property
     def expanded(self) -> bool:
-        return self.data_version == "human-5"
+        return self.data_version in {"human-5", "human-6"}
+
+    @property
+    def refined(self) -> bool:
+        return self.data_version == "human-6"
+
+    @property
+    def campaign_packages(self):
+        return CAMPAIGN_PACKAGES if self.refined else LEGACY_CAMPAIGN_PACKAGES
+
+    def has_equipment_package(self, career: str) -> bool:
+        return career in self.packaged_careers if self.refined else self.package
 
     @property
     def standard(self) -> bool:
@@ -364,11 +390,13 @@ class Action(Model):
         "roll_step", "acknowledge", "rename", "annotate", "back_to_stats", "spell",
         "spells_batch", "spell_draft", "defer_traits", "roll_service", "roll_training",
         "switch", "switch_service", "roll_switch_service", "benefit_career",
-        "campaign_package", "campaign_skill", "skip_campaign",
+        "campaign_package", "campaign_skill", "skip_campaign", "change_campaign",
+        "trait_draft", "traits_batch",
     ]
     value: str | None = Field(default=None, max_length=200)
     scores: list[int] | None = Field(default=None, max_length=6)
     spells: list[str] | None = Field(default=None, max_length=128)
+    trait_choices: list[TraitPick] | None = Field(default=None, max_length=max(TRAITS))
     choice_id: int | None = None
     asset_id: int | None = Field(default=None, ge=1)
     slot: int | None = Field(default=None, ge=1)
@@ -438,22 +466,30 @@ def trait_unavailable(state: State, name: str):
     return ""
 
 
-def acquire_trait(state: State, action: Action):
-    name = action.value
-    acquisition = reference.TRAITS[name].acquisition if state.full_traits else ""
+def validate_trait_pick(state: State, pick: TraitPick):
+    reason = trait_unavailable(state, pick.name)
+    if reason:
+        raise ValueError(reason)
+    acquisition = reference.TRAITS[pick.name].acquisition if state.full_traits else ""
     if acquisition == "weapon":
-        options = signature_choices(state)
-        if action.asset_id not in options or action.description is not None:
+        if pick.asset_id not in signature_choices(state) or pick.description is not None:
             raise ValueError("Choose a specific owned weapon.")
-        state.signature_weapons.append(action.asset_id)
-        state.trait_details.setdefault(name, []).append(options[action.asset_id])
     elif acquisition in {"profession", "field of knowledge", "trade"}:
-        choice = (action.description or "").strip()
-        if not choice or len(choice) > 100 or action.asset_id is not None:
+        if not 1 <= len((pick.description or "").strip()) <= 100 or pick.asset_id is not None:
             raise ValueError(f"Enter the {acquisition} (1 to 100 characters).")
-        state.trait_details[name] = [choice]
-    elif action.asset_id is not None or action.description is not None:
+    elif pick.asset_id is not None or pick.description is not None:
         raise ValueError("This trait does not take an acquisition choice.")
+    return acquisition
+
+
+def acquire_trait(state: State, pick: TraitPick):
+    name = pick.name
+    acquisition = validate_trait_pick(state, pick)
+    if acquisition == "weapon":
+        state.trait_details.setdefault(name, []).append(signature_choices(state)[pick.asset_id])
+        state.signature_weapons.append(pick.asset_id)
+    elif acquisition in {"profession", "field of knowledge", "trade"}:
+        state.trait_details[name] = [pick.description.strip()]
     state.traits.append(name)
     details = state.trait_details.get(name, [])
     entry(state, f"Selected {name} ({details[-1]})." if details else f"Selected {name}.")
@@ -464,6 +500,39 @@ def acquire_trait(state: State, action: Action):
         state.spell_rewards += 2
         entry(state, "Gained two additional known spells from the Spells trait.")
 
+
+
+def advance_trait_batch(state: State):
+    # A scene can change eligibility before the next queued trait is awarded.
+    while state.trait_batch and not state.scene:
+        pick = state.trait_batch.pop(0)
+        try:
+            acquire_trait(state, pick)
+        except ValueError as error:
+            state.trait_issues.append(f"{pick.name} could not be selected. {error} Choose a replacement.")
+
+
+def select_trait_batch(state: State, choices: list[TraitPick] | None, *, draft: bool):
+    allowance = TRAITS[len(state.terms) - 1] - len(state.traits) - state.deferred_traits
+    if choices is None or (not draft and not choices) or len(choices) > allowance:
+        raise ValueError("Select traits within your remaining allowance.")
+    keys = [(pick.name, pick.asset_id if pick.name == "Signature Weapon" else None) for pick in choices]
+    if len(set(keys)) != len(keys):
+        raise ValueError("Choose each trait once, or a distinct owned weapon for each Signature Weapon.")
+    for pick in choices:
+        if draft:
+            reason = trait_unavailable(state, pick.name)
+            if reason:
+                raise ValueError(reason)
+        else:
+            validate_trait_pick(state, pick)
+    if draft:
+        state.trait_draft = choices
+        return
+    state.trait_draft = []
+    state.trait_issues = []
+    state.trait_batch = choices.copy()
+    advance_trait_batch(state)
 
 def eligible_careers(state: State):
     return [career for career in state.rules.careers
@@ -556,14 +625,16 @@ def selections(state: State) -> dict[str, list[str]]:
             sources = [career.name for career in state.rules.careers if balances.get(career.id, 0)]
             if len(sources) > 1:
                 actions["benefit_career"] = sources
-        if not state.package:
+        if not state.has_equipment_package(state.benefit_rules.id):
             actions["package"] = []
         return actions
     if phase == "campaign":
         if not state.campaign_package:
-            return {"campaign_package": list(CAMPAIGN_PACKAGES), "skip_campaign": []}
-        skills = [skill for skill in CAMPAIGN_PACKAGES[state.campaign_package] if state.skills.get(skill, 0) < 1]
-        return {"campaign_skill": skills, "skip_campaign": []} if skills else {"skip_campaign": []}
+            return {"campaign_package": list(state.campaign_packages), "skip_campaign": []}
+        skills = [skill for skill in state.campaign_packages[state.campaign_package] if state.skills.get(skill, 0) < 1]
+        actions = {"campaign_skill": skills, "skip_campaign": []} if skills else {"skip_campaign": []}
+        actions["change_campaign"] = []
+        return actions
     if state.skill_total > state.skill_budget:
         return {"reduce": [key for key, level in state.skills.items() if level > 0]}
     actions = {}
@@ -883,6 +954,7 @@ def acknowledge(state: State, die: Die):
         next_retirement_step(state)
     elif kind == "trait":
         state.phase = "traits"
+        advance_trait_batch(state)
     else:
         state.phase = "continue"
 
@@ -1109,6 +1181,8 @@ def spend(state: State, kind: str, value: str | None, die: Die, *, use_bonus=Fal
         skill_gain(state, value)
     else:
         state.package = True
+        if state.refined:
+            state.packaged_careers.append(career.id)
         for label in career.package_items:
             asset(state, label)
         state.gold += career.package_gold
@@ -1152,7 +1226,7 @@ def annotation_slots(item: Asset) -> int:
 
 
 def update_details(state: State, action: Action):
-    if action.choice_id is not None or action.scores is not None or action.spells is not None:
+    if any(value is not None for value in (action.choice_id, action.scores, action.spells, action.trait_choices)):
         raise ValueError("Unexpected choice or scores.")
     name = (action.value or "").strip()
     if len(name) > 100:
@@ -1182,11 +1256,13 @@ def advance(state: State, action: Action, die: Die, *, interactive=False):
     if kind not in {"spells_batch", "spell_draft"} and action.spells is not None:
         raise ValueError("Spell lists are only accepted for batch selection.")
     allowed = selections(state)
-    batch = kind in {"spells_batch", "spell_draft"}
-    action_key = "spell" if batch else kind
+    batch = {"spells_batch": "spell", "spell_draft": "spell", "traits_batch": "trait", "trait_draft": "trait"}
+    if kind not in {"traits_batch", "trait_draft"} and action.trait_choices is not None:
+        raise ValueError("Trait lists are only accepted for batch selection.")
+    action_key = batch.get(kind, kind)
     if action_key not in allowed:
         raise ValueError("This action is unavailable in the current phase.")
-    values = [] if batch else allowed[kind]
+    values = [] if kind in batch else allowed[kind]
     if (values and value not in values) or (not values and value is not None):
         raise ValueError("Select one of the available options.")
     if kind != "assign" and action.scores is not None:
@@ -1203,8 +1279,10 @@ def advance(state: State, action: Action, die: Die, *, interactive=False):
         entry(state, "Returned to characteristic assignment before career entry.")
     elif kind == "assign":
         if state.expanded and state.options.generation == "points":
-            if action.scores is None or len(action.scores) != len(STATS) or min(action.scores) < 0 or sum(action.scores) != 42:
+            if action.scores is None or len(action.scores) != len(STATS) or min(action.scores) < 0 or sum(action.scores) != POINT_TOTAL:
                 raise ValueError("Assign exactly 42 points across all six characteristics.")
+            if state.refined and any(not POINT_MIN <= score <= POINT_MAX for score in action.scores):
+                raise ValueError("Each starting characteristic must be between 2 and 12.")
         elif action.scores is None or sorted(action.scores) != sorted(state.scores):
             raise ValueError("Assign each generated score exactly once.")
         state.characteristics = dict(zip(STATS, action.scores))
@@ -1283,6 +1361,9 @@ def advance(state: State, action: Action, die: Die, *, interactive=False):
     elif kind == "campaign_package":
         state.campaign_package = value
         entry(state, f"Selected the {value} campaign package.")
+    elif kind == "change_campaign":
+        state.campaign_package = None
+        entry(state, "Returned to campaign package selection.")
     elif kind == "campaign_skill":
         state.campaign_skill = value
         skill_gain(state, value)
@@ -1298,8 +1379,13 @@ def advance(state: State, action: Action, die: Die, *, interactive=False):
         state.skills[value] -= 1
         entry(state, f"Reduced {value} to {state.skills[value]} for the final skill limit.")
     elif kind == "trait":
-        acquire_trait(state, action)
+        acquire_trait(state, TraitPick(name=value, asset_id=action.asset_id, description=action.description))
+        state.trait_draft = [pick for pick in state.trait_draft if pick.name != value]
+    elif kind in {"traits_batch", "trait_draft"}:
+        select_trait_batch(state, action.trait_choices, draft=kind == "trait_draft")
     elif kind == "defer_traits":
+        state.trait_draft = []
+        state.trait_issues = []
         count = TRAITS[len(state.terms) - 1] - len(state.traits)
         state.deferred_traits = count
         reason = "deferred by player" if "trait" in allowed else "no currently eligible trait"

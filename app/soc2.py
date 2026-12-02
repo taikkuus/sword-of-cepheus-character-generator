@@ -109,10 +109,13 @@ def replay(save: Save, revision: int, history=None) -> engine.State:
             else:
                 effects = state.queue
             check = effects[0] if effects and effects[0].op == "check" else None
+        previous_skill = state.skills.get(command.action.value) if command.action.kind == "campaign_skill" else None
         engine.advance(state, command.action, die,
                        interactive=save.schema_version == 2 and index >= save.legacy_revision)
         if history is not None:
             presentation.record_history(history, stats, state.log[offset:], check)
+            if command.action.kind == "campaign_skill":
+                history[state.log[-1].id] = {"prior_skill": previous_skill}
         if next(remaining, None) is not None:
             raise ValueError("Save contains unused dice.")
     if save.schema_version == 2 and revision <= save.legacy_revision:
@@ -219,7 +222,7 @@ def character_lock(root: Path, key: UUID):
 def view(save: Save):
     state = save.state
     history = {}
-    if any(entry.success or presentation.STAT_OUTCOME.fullmatch(entry.text) for entry in state.log):
+    if state.campaign_skill or any(entry.success or presentation.STAT_OUTCOME.fullmatch(entry.text) for entry in state.log):
         replay(save, save.revision, history)
     return {
         **save.model_dump(exclude={"journal"}),
@@ -227,7 +230,12 @@ def view(save: Save):
         "initial_assignment": next((receipt.command.action.scores for receipt in reversed(save.journal)
                                     if receipt.command.action.kind == "assign"), None),
         "scene": presentation.scene_view(state),
-        "campaign_packages": engine.CAMPAIGN_PACKAGES,
+        "campaign_packages": state.campaign_packages,
+        "point_limits": [engine.POINT_MIN, engine.POINT_MAX] if state.refined else [0, engine.POINT_TOTAL],
+        "training_rows": presentation.training_rows(state),
+        "rank_details": presentation.rank_details(state),
+        "equipment_packages": sorted({row.career or state.career for row in state.ledger
+                                      if row.reason == "Spent on package"}),
         "career_balances": state.career_balances if state.expanded else {},
         "benefit_career": state.benefit_rules.id if state.career else None,
         "history_details": history,
@@ -254,6 +262,7 @@ def view(save: Save):
             "benefit_bonuses": state.available_benefit_bonuses if state.career else 0,
             "trait_allowance": engine.TRAITS[len(state.terms) - 1] if state.terms else 0,
             "maximum_terms": engine.MAX_TERMS,
+            "next_training_picks": engine.PICKS[len(state.terms)] if len(state.terms) < engine.MAX_TERMS else 0,
             "spell_allowance": state.spell_allowance,
             "career_materials": {career.id: career.materials for career in state.rules.careers},
             "eligible_careers": {career.name: [
@@ -289,7 +298,7 @@ def import_save(document: dict, root: Annotated[Path, Depends(save_root)]):
     if document.get("ruleset") != "sword-of-cepheus-2e":
         raise HTTPException(422, "Choose a Sword of Cepheus 2e save. Traveller saves are incompatible.")
     version = document.get("schema_version")
-    if type(version) is not int or version not in (1, 2) or document.get("data_version") not in ("barbarian-1", "human-2", "human-3", "human-4", "human-5"):
+    if type(version) is not int or version not in (1, 2) or document.get("data_version") not in ("barbarian-1", "human-2", "human-3", "human-4", "human-5", "human-6"):
         raise HTTPException(422, "This save version is unsupported.")
     try:
         save = Save.model_validate(document)

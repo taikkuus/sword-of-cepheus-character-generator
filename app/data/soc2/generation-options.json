@@ -2,7 +2,7 @@
   "source": "Sword of Cepheus 2nd Edition, pp. 25, 29–35",
   "packages": {
     "Exploration": ["Scout", "Craft", "Riding", "Natural Philosophy", "Survival"],
-    "Military": ["Leadership", "Artillery", "Melee", "Archery"],
+    "Military": ["Battle", "Leadership", "Artillery", "Melee", "Archery"],
     "Seafaring": ["Watercraft", "Artillery", "Craft", "Scout", "Healing"],
     "Trading": ["Govern", "Liaison", "Carousing", "Streetwise", "Steward"],
     "Criminal": ["Streetwise", "Sneak", "Govern", "Scout", "Deception"]
