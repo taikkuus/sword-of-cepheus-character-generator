@@ -88,7 +88,7 @@ def replay_dice(faces: list[int]) -> tuple[engine.Die, Iterator[int]]:
     return die, remaining
 
 
-def replay(save: Save, revision: int) -> engine.State:
+def replay(save: Save, revision: int, history=None) -> engine.State:
     state = engine.begin(save.origin_name or save.state.name, save.state.options, save.data_version)
     seen = set()
     for index, receipt in enumerate(save.journal[:revision]):
@@ -99,8 +99,20 @@ def replay(save: Save, revision: int) -> engine.State:
         die, remaining = replay_dice(receipt.dice)
         if save.schema_version == 2 and index == save.legacy_revision:
             upgrade_state(state)
+        if history is not None:
+            stats, offset = state.characteristics.copy(), len(state.log)
+            if state.pending and command.action.kind == "resolve":
+                effects = state.pending.options.get(command.action.value, [])
+            elif command.action.kind == "event" and len(receipt.dice) >= 2:
+                table = state.rules.tables[state.career_rules.event_table]
+                effects = table[sum(receipt.dice[:2])].effects
+            else:
+                effects = state.queue
+            check = effects[0] if effects and effects[0].op == "check" else None
         engine.advance(state, command.action, die,
                        interactive=save.schema_version == 2 and index >= save.legacy_revision)
+        if history is not None:
+            presentation.record_history(history, stats, state.log[offset:], check)
         if next(remaining, None) is not None:
             raise ValueError("Save contains unused dice.")
     if save.schema_version == 2 and revision <= save.legacy_revision:
@@ -206,17 +218,23 @@ def character_lock(root: Path, key: UUID):
 
 def view(save: Save):
     state = save.state
+    history = {}
+    if any(entry.success or presentation.STAT_OUTCOME.fullmatch(entry.text) for entry in state.log):
+        replay(save, save.revision, history)
     return {
         **save.model_dump(exclude={"journal"}),
         "actions": engine.selections(state),
         "initial_assignment": next((receipt.command.action.scores for receipt in reversed(save.journal)
                                     if receipt.command.action.kind == "assign"), None),
         "scene": presentation.scene_view(state),
+        "history_details": history,
         "narrative": {entry.id: details for entry in state.log
                       if (details := presentation.narrative(entry, state))},
         "reward_references": {asset.id: ref for asset in state.assets
                               if (ref := presentation.reward_reference(asset.label))},
         "editable_assets": [asset.id for asset in state.assets if engine.annotatable(asset)],
+        "annotation_slots": {asset.id: engine.annotation_slots(asset)
+                             for asset in state.assets if engine.annotatable(asset)},
         "trait_choices": {
             "reasons": {name: engine.trait_unavailable(state, name) for name in engine.reference.TRAITS},
             "requirements": {name: engine.trait_requirements(state, name) for name in engine.reference.TRAITS},

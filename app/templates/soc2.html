@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Human Lifepath · Character Creator</title>
   <link rel="stylesheet" href="/static/css/style.css">
-  <link rel="stylesheet" href="/static/css/soc2.css?v=4">
+  <link rel="stylesheet" href="/static/css/soc2.css?v=5">
   <script id="soc2-catalog" type="application/json">{{ catalog | tojson }}</script>
-  <script src="/static/js/soc2.js?v=5" defer></script>
-  <script src="/static/js/soc2-library.js" defer></script>
+  <script src="/static/js/soc2-details.js" defer></script>
+  <script src="/static/js/soc2.js?v=6" defer></script>
+  <script src="/static/js/soc2-library.js?v=2" defer></script>
 </head>
 <body class="soc2">
   <header class="terminal-header">
@@ -41,6 +42,7 @@
       <div id="history"></div>
     </aside>
   </main>
+  <div id="mechanical-detail" popover="manual" role="dialog" aria-labelledby="mechanical-detail-title"></div>
   <dialog class="character-dialog" id="character-manager" aria-labelledby="character-manager-title">
     <div class="manager-toolbar">
       <h2 id="character-manager-title">Manage characters</h2>
@@ -54,10 +56,12 @@
       </label>
     </div>
     <div class="manager-toolbar">
+      <button class="btn" id="select-matching" type="button" disabled>Select all matching</button>
       <button class="btn" id="remove-selected" type="button" disabled>Remove selected from browser</button>
       <button class="btn delete-save" id="delete-selected" type="button" disabled>Permanently delete selected</button>
       <button class="btn" id="clear-selected" type="button" disabled>Clear selection</button>
     </div>
+    <p id="character-count" aria-live="polite"></p>
     <p id="character-selection" aria-live="polite"></p>
     <p id="character-manager-status" role="status"></p>
     <ul id="character-list" class="character-list" aria-label="Saved characters"></ul>

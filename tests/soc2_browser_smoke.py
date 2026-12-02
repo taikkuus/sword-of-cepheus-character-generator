@@ -68,6 +68,10 @@ def exercise(browser, base, viewport, directory, edge_saves):
     pick("Confirm background", "Athletics", "Peasantry")
     expect(page.locator(".career-card[data-career]")).to_have_count(12)
     if viewport["width"] > 840:
+        page.set_viewport_size({"width": 1700, "height": viewport["height"]})
+        assert page.locator(".career-grid").evaluate("el => getComputedStyle(el).gridTemplateColumns.split(' ').length") == 6
+        page.set_viewport_size(viewport)
+    if viewport["width"] > 840:
         stage = page.locator(".stage")
         stage.evaluate("el => el.scrollTop = el.scrollHeight")
         assert stage.evaluate("el => el.scrollTop > 0")
@@ -142,6 +146,13 @@ def exercise(browser, base, viewport, directory, edge_saves):
     page.locator('[data-benefit-mode="exchange"]').click()
     pick("Exchange benefit for a skill", "Archery")
     button("Acknowledge reward").click()
+    page.locator('[data-benefit-mode="exchange"]').click()
+    archery = page.locator(".choice-exchange article").filter(has=page.get_by_role("radio", name="Archery", exact=True))
+    expect(archery).to_contain_text("Already exchanged")
+    expect(archery.get_by_role("radio")).to_be_disabled()
+    width = button("Exchange benefit for a skill").bounding_box()["width"]
+    assert width == button("Cancel benefit choice").bounding_box()["width"]
+    button("Cancel benefit choice").click()
     for option, confirmation in [
         ("Purchase the equipment package", "Confirm: Buy equipment package"),
         ("Roll for gold", "Confirm: Roll gold"),
@@ -161,12 +172,27 @@ def exercise(browser, base, viewport, directory, edge_saves):
     expect(page.locator(".trait-grid")).to_contain_text("Sorcery 1+ (current 0)")
     page.get_by_label("Search traits").fill("")
     page.get_by_label("Filter traits").select_option("Eligible")
-    pick("Select trait", "Beast Friendship")
+    expect(page.locator(".trait-grid")).to_contain_text("No prerequisites.")
+    selected_trait = page.get_by_role("radio", name="Beast Friendship", exact=True)
+    selected_trait.check()
+    selected_card = selected_trait.locator("xpath=ancestor::article")
+    inspected_card = page.get_by_role("button", name="Details for Thrower").locator("xpath=ancestor::article")
+    assert selected_card.evaluate("el => getComputedStyle(el).backgroundColor") != inspected_card.evaluate(
+        "el => getComputedStyle(el).backgroundColor")
+    inspect_details(page, "Details for Thrower", "Thrower", layout=".trait-grid")
+    expect(selected_trait).to_be_checked()
+    expect(inspected_card.get_by_role("radio")).not_to_be_checked()
+    button("Select trait").click()
     pick("Select trait", "Armor Piercing")
     button("Finish character").click()
     heading("Character complete")
     expect(page.locator("#summary")).to_contain_text("25 GP")
     expect(page.locator("#summary")).to_contain_text("Beast Friendship")
+    if viewport["width"] > 840:
+        page.set_viewport_size({"width": 1580, "height": viewport["height"]})
+        assert page.locator(".completed-sheet").evaluate(
+            "el => getComputedStyle(el).gridTemplateColumns.split(' ').length") == 5
+        page.set_viewport_size(viewport)
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
 
     def rename_to(name):
@@ -234,7 +260,8 @@ def exercise(browser, base, viewport, directory, edge_saves):
     heading("Roll a career event")
     button("Roll career event").click()
     expect(page.locator("#event-context")).to_contain_text("Hunting")
-    expect(page.locator("#event-context ul ul ul")).to_have_count(3)
+    expect(page.locator("#event-context")).not_to_contain_text("Possible consequences")
+    expect(page.locator("#controls").get_by_role("radio", name="Animals", exact=True)).to_be_visible()
     pick("Confirm choice", "Animals")
     button("Acknowledge event").click()
     expect(page.locator("#history")).to_contain_text("Gained Animals 1")
@@ -285,6 +312,17 @@ def exercise(browser, base, viewport, directory, edge_saves):
     button("Finish character").click()
     heading("Character complete")
     expect(page.locator("#controls")).to_contain_text("Profession · Bailiff")
+    inspect_details(page, "Profession · Bailiff", "Profession · Bailiff", layout=".completed-sheet")
+    allowance = page.locator("#controls").get_by_role("button", name="Steed budget: 150 GP", exact=True)
+    allowance.click()
+    popover = page.locator("#mechanical-detail")
+    popover.get_by_label("Name", exact=True).fill("Stardust")
+    page.keyboard.press("Escape")
+    allowance.click()
+    expect(popover.get_by_label("Name", exact=True)).to_have_value("Stardust")
+    popover.get_by_label("Description", exact=True).fill("Named at the table")
+    popover.get_by_role("button", name="Save details", exact=True).click()
+    expect(page.locator("#controls")).to_contain_text("Stardust · Steed budget: 150 GP")
     expect(page.locator("#controls")).to_contain_text("Material allowances")
     expect(page.locator("#history")).to_contain_text("Purchased Noble equipment package, including 81 GP")
     # A package can use the final benefit. A later entitlement must still
@@ -328,8 +366,27 @@ def exercise(browser, base, viewport, directory, edge_saves):
     expect(page.get_by_role("checkbox", name="Select Banishment", exact=True)).to_have_count(0)
     page.get_by_label("Search spells").fill("Battle Zeal")
     page.get_by_role("checkbox", name="Select Battle Zeal", exact=True).check()
-    button("Save spell draft").click()
-    expect(page.locator("#notice")).to_have_text("Progress saved.")
+    expect(button("Save spell draft")).to_have_count(0)
+    expect(page.locator(".spell-toolbar")).to_contain_text("2 pending")
+    page.get_by_text("Review pending spells", exact=True).click()
+    expect(button("Remove Banishment")).to_be_visible()
+    inspect_details(page, "Details for Battle Zeal", "Battle Zeal", layout=".spell-results")
+    expect(page.get_by_role("checkbox", name="Select Battle Zeal", exact=True)).to_be_checked()
+    irias_id = page.locator("#saved-character").input_value()
+    page.get_by_label("Resume", exact=True).select_option(exported["id"])
+    heading("Character complete")
+    page.get_by_label("Resume", exact=True).select_option(irias_id)
+    expect(page.locator(".spell-toolbar")).to_contain_text("2 pending")
+    page.reload()
+    expect(page.get_by_role("checkbox", name="Select Banishment", exact=True)).to_be_checked()
+    draft_action_path = f"**/api/soc2/characters/{irias_id}/actions"
+    def fail_draft_export(route):
+        assert route.request.post_data_json["action"]["kind"] == "spell_draft"
+        route.abort()
+    page.route(draft_action_path, fail_draft_export, times=1)
+    button("Export JSON").click()
+    expect(page.locator("#notice")).to_contain_text("The spell draft could not be included")
+    expect(page.locator(".spell-toolbar")).to_contain_text("2 pending")
     draft = download_to("Iria-soc2-character.json", "iria-draft.json")
     data = json.loads(draft.read_text())
     assert data["state"]["spell_draft"] == ["Banishment", "Battle Zeal"]
@@ -349,8 +406,15 @@ def exercise(browser, base, viewport, directory, edge_saves):
     button("Finish character").click()
     heading("Character complete")
     expect(page.locator("#controls")).to_contain_text("Known spells")
-    page.locator("#controls").get_by_text("Battle Zeal", exact=True).click()
-    expect(page.locator("#controls details[open]")).to_contain_text("Core rulebook")
+    page.locator("#controls").get_by_role("button", name="Battle Zeal", exact=True).click()
+    expect(page.locator("#mechanical-detail")).to_contain_text("Core rulebook · p.")
+    expect(page.locator("#mechanical-detail")).to_contain_text("Casting time")
+    second = page.locator("#controls").get_by_role("button", name="Banishment", exact=True)
+    second.focus()
+    page.keyboard.press("Enter")
+    expect(page.locator("[popover]:popover-open")).to_have_count(1)
+    expect(page.locator("#mechanical-detail h3")).to_have_text("Banishment")
+    page.keyboard.press("Escape")
     assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     page.get_by_label("Import JSON").set_input_files(edge_saves["potion"])
     heading("Career event")
@@ -364,15 +428,64 @@ def exercise(browser, base, viewport, directory, edge_saves):
 
     page.get_by_label("Import JSON").set_input_files(edge_saves["dead"])
     heading("The lifepath has ended")
+    expect(page.locator(".completed-sheet section").filter(has_text="Life events").locator("ul")).to_be_visible()
+    expect(page.locator("#history")).to_contain_text("Aging reductions · STR 2 → 1, DEX 2 → 1, END 2 → 1")
     expect(page.locator("#controls")).to_contain_text("Deceased · Age at death 34")
     expect(page.locator("#controls")).to_contain_text("6 unclaimed benefits")
     expect(page.locator("#saved-character").locator("option:checked")).to_contain_text("(deceased)")
     expect(button("Export lifepath history")).to_be_enabled()
     expect(button("Finish character")).to_have_count(0)
+    page.get_by_label("Import JSON").set_input_files(edge_saves["shaman_pending"])
+    heading("Career event")
+    expect(page.locator("#event-context")).to_contain_text("Demons")
+    expect(page.locator(".choice-resolve")).to_contain_text("Success chance 41.7%")
+    expect(page.locator(".choice-resolve")).to_contain_text("Success chance 83.3%")
+    expect(page.locator("#event-context")).not_to_contain_text("Possible consequences")
+    pick("Confirm choice", "Sorcery")
+    expect(page.locator("#last-roll")).to_contain_text("83.3%")
+    page.get_by_label("Import JSON").set_input_files(edge_saves["shaman_success"])
+    expect(page.locator("#last-roll")).to_contain_text("The successful check avoided injury.")
+    expect(page.locator("#last-roll")).not_to_contain_text("Make an injury check.")
+    expect(page.locator("#history")).not_to_contain_text("Chose Sorcery.")
+    page.get_by_label("Import JSON").set_input_files(edge_saves["shaman_package"])
+    heading("Benefit reward")
+    expect(page.locator("#last-roll")).to_contain_text("Purchased Shaman equipment package.")
+    expect(page.locator("#last-roll")).not_to_contain_text("0 GP")
+    page.get_by_label("Import JSON").set_input_files(edge_saves["duel"])
+    heading("Career event")
+    expect(page.locator("#last-roll")).to_contain_text("Refused the duel · SOC 10 → 9.")
+    expect(page.locator("#history")).not_to_contain_text("Chose Refuse.")
+    page.get_by_label("Resume", exact=True).select_option(label="Audit character (deceased)")
+    heading("The lifepath has ended")
     manage_saved_characters(page, base)
     assert not errors, errors
     context.close()
 
+
+
+def inspect_details(page, label, title, *, layout):
+    trigger = page.get_by_role("button", name=label, exact=True)
+    popover = page.locator("#mechanical-detail")
+    heights = page.locator(layout).evaluate("el => el.getBoundingClientRect().height")
+    trigger.focus()
+    page.keyboard.press("Enter")
+    expect(popover).to_be_visible()
+    expect(popover.locator("h3")).to_have_text(title)
+    expect(popover.get_by_role("button", name="Close details")).to_be_focused()
+    assert popover.evaluate("""el => {
+      const r = el.getBoundingClientRect();
+      return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight;
+    }""")
+    assert page.locator(layout).evaluate("el => el.getBoundingClientRect().height") == heights
+    page.keyboard.press("Escape")
+    expect(popover).to_be_hidden()
+    expect(trigger).to_be_focused()
+    trigger.click()
+    trigger.press("Enter")
+    expect(popover).to_be_hidden()
+    trigger.click()
+    page.mouse.click(1, 1)
+    expect(popover).to_be_hidden()
 
 
 def manage_saved_characters(page, base):
@@ -442,7 +555,9 @@ def manage_saved_characters(page, base):
     doomed_ids = [create(name) for name in ("Bea Delete", "Rune Delete", "Tara Delete")]
     open_manager()
     search.fill("alba")
-    manager.get_by_role("checkbox", name="Select Alba Local").check()
+    expect(page.locator("#character-count")).to_contain_text("1 matching")
+    button("Select all matching", manager).click()
+    expect(manager.get_by_role("checkbox", name="Select Alba Local")).to_be_checked()
     search.fill("mira")
     manager.get_by_role("checkbox", name="Select Mira Local").check()
     expect(page.locator("#character-selection")).to_have_text("2 selected")
@@ -552,7 +667,31 @@ def edge_characters(base, faces, directory):
         dead.act("resolve", value=next(label for label in dead.view["actions"]["resolve"] if "END −2" in label))
         dead.act("roll_step", faces=(1, 1))
         dead.act("acknowledge")
-        return {"potion": export(potion, "potion.json"), "dead": export(dead, "dead.json")}
+        shaman = JournalGame(client, faces)
+        shaman.act("rename", value="Vision Seeker")
+        shaman.setup("Shaman", "Sorcery", scores=(5, 6, 9, 8, 7, 10))
+        shaman.train("Sorcery", "Healing")
+        shaman.act("event", faces=(6, 6))
+        shaman.act("acknowledge")
+        shaman.act("continue")
+        shaman.train("Sorcery", "Animals")
+        shaman.act("event", faces=(2, 3))
+        pending = export(shaman, "shaman-pending.json")
+        shaman.act("resolve", value="Sorcery")
+        shaman.act("roll_step", faces=(2, 3))
+        success = export(shaman, "shaman-success.json")
+        shaman.act("acknowledge")
+        shaman.act("retire")
+        shaman.act("package")
+        duel = JournalGame(client, faces)
+        duel.act("rename", value="Courtier")
+        duel.setup("Noble", "Melee")
+        duel.train("Govern", "Riding")
+        duel.act("event", faces=(2, 3))
+        duel.act("resolve", value="Refuse")
+        return {"potion": export(potion, "potion.json"), "dead": export(dead, "dead.json"),
+                "duel": export(duel, "duel.json"), "shaman_pending": pending, "shaman_success": success,
+                "shaman_package": export(shaman, "shaman-package.json")}
 
 
 def main():
@@ -585,7 +724,7 @@ def main():
                 faces[:] = [3, 4, 3, 4, 2, 2, 4, 4, 4, 4, 3, 3, 3, 3, 2, 1, 3, 3, 6, 6, 3, 2, 6, 6, 2, 1]
                 exercise(browser, base, {"width": width, "height": height}, directory, edge_saves)
                 assert not faces
-                print(f"{width}×{height}: Barbarian, Noble and Sorcerer flows, layout, JSON round-trips and saved-character management passed")
+                print(f"{width}×{height}: Barbarian, Noble, Sorcerer and Shaman flows, details, JSON and saved-character management passed")
             browser.close()
         finally:
             server.should_exit = True

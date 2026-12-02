@@ -970,8 +970,12 @@ def asset_category(item: Asset) -> str:
 
 
 def annotatable(item: Asset):
-    return (asset_category(item) in {"Relationships", "Languages", "Referee notes"}
-            or item.label.startswith(("Magic Item", "Familiar:", "Retainer", "Holding", "Freehold", "Ship:")))
+    return (asset_category(item) in {"Relationships", "Languages", "Referee notes", "Material allowances"}
+            or item.label.startswith(("Magic Item", "Familiar:", "Retainer")))
+
+
+def annotation_slots(item: Asset) -> int:
+    return 1 if item.label.endswith(" budget (GP)") else item.count
 
 
 def update_details(state: State, action: Action):
@@ -987,7 +991,7 @@ def update_details(state: State, action: Action):
         return
     item = next((item for item in state.assets if item.id == action.asset_id), None)
     if (item is None or not annotatable(item)
-            or action.slot is None or action.slot > item.count):
+            or action.slot is None or action.slot > annotation_slots(item)):
         raise ValueError("Choose a reward that can be named or annotated.")
     item.notes[str(action.slot)] = AssetNote(name=name, description=(action.description or "").strip())
 

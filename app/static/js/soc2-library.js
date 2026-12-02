@@ -41,8 +41,14 @@ function selectedRows() {
   return savedRows().filter(row => selectedCharacters.has(row.id));
 }
 
+function matchingRows(rows) {
+  const query = managerSearch.value.toLocaleLowerCase().trim();
+  return rows.filter(row => `${row.name} ${savedDetails(row)}`.toLocaleLowerCase().includes(query));
+}
+
 function updateSelection() {
   const selected = selectedRows();
+  byId("select-matching").disabled = !matchingRows(savedRows()).some(row => !selectedCharacters.has(row.id));
   const unavailable = selected.some(row => row.revision === undefined);
   byId("character-selection").textContent = `${selected.length} selected` +
     (unavailable ? " · Unavailable saves can only be removed from this browser." : "");
@@ -57,9 +63,9 @@ async function manage(operation) {
 
 function renderCharacterList() {
   const rows = savedRows();
-  const query = managerSearch.value.toLocaleLowerCase().trim();
   const direction = managerSort.value === "asc" ? 1 : -1;
-  const matches = rows.filter(row => `${row.name} ${savedDetails(row)}`.toLocaleLowerCase().includes(query));
+  const matches = matchingRows(rows);
+  byId("character-count").textContent = `${matches.length} matching · ${rows.length} saved in this browser`;
   matches.sort((a, b) => direction * a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
   managerList.replaceChildren();
   for (const row of matches) {
@@ -90,7 +96,8 @@ function renderCharacterList() {
         }), "btn"),
         decisionButton("Export JSON", () => manage(async () => {
           try {
-            await downloadCharacter(row.id);
+            const saved = await downloadCharacter(row.id);
+            saveMetadata.set(row.id, {...row, revision: saved.revision});
           } finally {
             renderCharacterList();
           }
@@ -211,6 +218,10 @@ byId("manage-characters").addEventListener("click", () => {
   manage(refreshCharacterList);
 });
 
+byId("select-matching").addEventListener("click", () => {
+  for (const row of matchingRows(savedRows())) selectedCharacters.add(row.id);
+  renderCharacterList();
+});
 byId("remove-selected").addEventListener("click", () => removeLocal(selectedRows().map(row => row.id)));
 byId("delete-selected").addEventListener("click", () => confirmDeletion(selectedRows()));
 byId("clear-selected").addEventListener("click", () => {

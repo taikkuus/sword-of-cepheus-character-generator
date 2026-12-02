@@ -1,4 +1,6 @@
 """Player-facing paraphrases and previews for the fantasy lifepath."""
+import re
+
 from app.engine import soc2 as rules
 from app.engine import soc2_reference as reference
 
@@ -126,20 +128,28 @@ def describe(effects):
     return lines
 
 
-def consequences(effects):
+def consequences(effects, state=None):
     """A tree retains choice and check branches without flattening them into prose."""
     nodes = []
     for item in effects:
         if item.op == "choice":
             nodes.append(dict(text=item.prompt, children=[
                 dict(text="Language" if name == "language" else name,
-                     children=consequences(branch) or [dict(text="No additional effect.")])
+                     children=consequences(branch, state) or [dict(text="No additional effect.")])
                 for name, branch in item.options.items()
             ]))
         elif item.op == "check":
-            nodes.append(dict(text=f"{item.key} check ({item.target}+)", children=[
-                dict(text=label, children=consequences(branch) or [dict(text="No additional effect.")])
+            avoided = avoided_consequences(item)
+            nodes.append(dict(text=check_description(item, state) if state else f"{item.key} check ({item.target}+)", children=[
+                dict(text=label, children=consequences(branch, state) or [dict(text=(
+                    f"Avoid {avoided}." if label == "Success" and avoided else "No additional effect."
+                ))])
                 for label, branch in (("Success", item.passed), ("Failure", item.failed))
+            ]))
+        elif item.op == "wager_roll" and state:
+            nodes.append(dict(text=wager_description(item, state), children=[
+                dict(text=f"Success · Keep the stake and gain {max(1, item.amount // 2)} more."),
+                dict(text="Failure · Lose the stake."),
             ]))
         else:
             nodes.extend(dict(text=text) for text in describe([item]))
@@ -180,19 +190,70 @@ def success_chance(dm, target, *, natural=True):
     return sum(success(a + b) for a in range(1, 7) for b in range(1, 7)) / 36
 
 
+def check_description(item, state):
+    characteristic = item.key in rules.STATS
+    dm = (rules.modifier(state.characteristics[item.key]) if characteristic
+          else state.skills.get(item.key, 0))
+    basis = f"{STAT_NAMES[item.key]} DM" if characteristic else "skill level only"
+    formula = "2d6" if not dm else f"2d6 {'+' if dm > 0 else '−'} {abs(dm)}"
+    return (f"{item.key} check ({item.target}+) · {formula} ({basis}) · "
+            f"Success chance {success_chance(dm, item.target):.1%}.")
+
+
+def wager_description(item, state):
+    dm = state.skills.get("Carousing", 0)
+    benefits = "benefit" if item.amount == 1 else "benefits"
+    formula = f"2d6 + {dm}" if dm else "2d6"
+    return (f"Carousing check (8+) · {formula} · Success chance {success_chance(dm, 8):.1%}. "
+            f"You are wagering {item.amount} {benefits}.")
+
+
+def avoided_consequences(item):
+    if item.passed:
+        return ""
+    consequences = {
+        "injury": "injury", "worst_injury": "injury", "retire": "forced retirement",
+        "lose_benefits": "the loss of your accrued benefits", "lose_ally": "the loss of an ally",
+    }
+    avoided = [
+        "the loss of retirement benefits" if effect.op == "benefit" and effect.amount < 0
+        else f"a drop in {effect.key}" if effect.op == "stat" and effect.amount < 0
+        else consequences.get(effect.op, "")
+        for effect in item.failed
+    ]
+    return " and ".join(dict.fromkeys(filter(None, avoided)))
+
+
+STAT_OUTCOME = re.compile(
+    r"(?:(?:(?:Training raised|Injury reduced|Aging reduced) )?([A-Z]{3}) (?:to|is now) (\d+)"
+    r"|([A-Z]{3}) increased by (\d+))\."
+)
+
+
+def record_history(history, previous_stats, entries, check):
+    """Attach proven transitions to display entries during deterministic replay."""
+    for entry in entries:
+        match = STAT_OUTCOME.fullmatch(entry.text)
+        if match:
+            absolute_key, score, relative_key, amount = match.groups()
+            key = absolute_key or relative_key
+            if key in previous_stats:
+                before = previous_stats[key]
+                after = int(score) if absolute_key else before + int(amount)
+                history[entry.id] = change(key, before, after)
+                previous_stats[key] = after
+        if check and entry.text == f"{check.key} check" and entry.success:
+            avoided = avoided_consequences(check)
+            if avoided:
+                history[entry.id] = {"avoidance": avoided}
+
+
 def roll_step(state):
     if not state.queue or state.pending:
         return None
     item = state.queue[0]
     if item.op == "check":
-        if item.key in rules.STATS:
-            dm = rules.modifier(state.characteristics[item.key])
-            basis = f"{STAT_NAMES[item.key]} DM"
-        else:
-            dm = state.skills.get(item.key, 0)
-            basis = "skill level only"
-        chance = success_chance(dm, item.target)
-        return f"Roll {item.key} check", f"{item.key} check ({item.target}+) · 2d6 {dm:+d} ({basis}) · Success chance {chance:.1%}."
+        return f"Roll {item.key} check", check_description(item, state)
     if item.op == "table":
         return f"Roll {item.key} event", f"Roll 2d6 on the {item.key} event table to see what happens."
     if item.op == "aging_roll":
@@ -215,11 +276,7 @@ def roll_step(state):
         return "Roll aging crisis", (f"{depleted} reached zero. Roll unmodified 2d6 against 6. Survival chance {chance:.1%}. "
                                      "Survival restores every depleted characteristic to 1 and forces retirement. Failure is fatal.")
     if item.op == "wager_roll":
-        dm = state.skills.get("Carousing", 0)
-        chance = success_chance(dm, 8)
-        benefits = "benefit" if item.amount == 1 else "benefits"
-        return "Roll Carousing wager", (f"Carousing check (8+) · 2d6 {dm:+d} · Success chance {chance:.1%}. "
-                                      f"You are wagering {item.amount} {benefits}.")
+        return "Roll Carousing wager", wager_description(item, state)
     if item.op == "familiar":
         return "Roll familiar", "Roll two dice on the familiar table to identify the creature."
     if item.op == "random_item":
@@ -269,13 +326,23 @@ def scene_view(state):
     entries = state.log[scene.first_entry - 1:]
     scenes = [dict(entry_id=entry.id, **details) for entry in entries
               if (details := narrative(entry, state))]
+    step = roll_step(state)
+    check = state.queue[0] if step and state.queue[0].op == "check" else None
     return dict(
         kind=scene.kind, first_entry=scene.first_entry, events=scenes,
-        step=roll_step(state), choices={
+        step=step, step_outcomes=consequences([check], state)[0]["children"] if check else [],
+        choices={
             label: stat_preview(state.characteristics, effects)
             for label, effects in state.pending.options.items()
         } if state.pending else {},
         choice_text={label: describe(effects) for label, effects in state.pending.options.items()} if state.pending else {},
+        choice_details={label: consequences(effects, state)
+                        for label, effects in state.pending.options.items()} if state.pending else {},
+        choice_extras={label: consequences(
+            [item for index, item in enumerate(effects)
+             if item.op not in {"stat", "aging_reduce", "injury_reduce"} and not (index == 0 and item.op == "skill")],
+            state,
+        ) for label, effects in state.pending.options.items()} if state.pending else {},
         changes=[
             change(key, before, state.characteristics[key])
             for key, before in scene.before_stats.items() if state.characteristics[key] != before

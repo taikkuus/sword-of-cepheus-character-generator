@@ -90,7 +90,10 @@ function forgetCharacters(ids, {deleted = false} = {}) {
   const saves = library();
   for (const id of ids) {
     delete saves[id];
-    if (deleted) localStorage.removeItem(`soc2-spell-draft-${id}`);
+    if (deleted) {
+      localStorage.removeItem(draftStorageKey(id));
+      volatileSpellDrafts.delete(id);
+    }
   }
   localStorage.setItem(LIBRARY, JSON.stringify(saves));
   if (ids.includes(localStorage.getItem(ACTIVE))) localStorage.removeItem(ACTIVE);
@@ -149,7 +152,7 @@ async function api(path, payload, method = "POST") {
 async function perform(operation, status = notice) {
   if (busy) return;
   busy = true;
-  const buttons = [...document.querySelectorAll("button:not(:disabled), #saved-character, #import-character")];
+  const buttons = [...document.querySelectorAll("button:not(:disabled), .spell-card input:not(:disabled), #saved-character, #import-character")];
   buttons.forEach(button => button.disabled = true);
   try { await operation(); }
   catch (error) { status.textContent = error.message; }
@@ -241,42 +244,70 @@ const inventorySections = [
   "Relationships", "Languages", "Injuries", "Referee notes",
 ];
 
-function renderAssets(panel, state, editable = false) {
+function assetEditor(asset, slot, container) {
+  const note = asset.notes[slot];
+  const key = `edit:asset:${asset.id}:${slot}`;
+  if (note?.description) container.append(element("p", note.description));
+  container.append(detailForm(key, note?.name || "", (value, text) =>
+    submit({kind: "annotate", asset_id: asset.id, slot, value, description: text}),
+  {description: note?.description, extended: true}));
+}
+
+function renderAssets(panel, state, popover = false) {
   for (const category of inventorySections) {
     const assets = state.assets.filter(asset => character.asset_categories[asset.id] === category);
     if (!assets.length) continue;
-    const section = element("section", undefined, "sheet-section");
-    const list = element("ul");
+    const items = [];
+    const deferred = [];
     for (const asset of assets) {
-      const canEdit = character.editable_assets.includes(asset.id);
+      const slots = character.annotation_slots[asset.id];
       const reward = character.reward_references[asset.id];
       const label = asset.label.replace(/^Potion: /, "");
+      if (label.startsWith("Referee review: remaining trait selection")) {
+        deferred.push(asset);
+        continue;
+      }
       const budget = label.endsWith(" budget (GP)");
-      const slots = canEdit ? asset.count : 1;
-      for (let slot = 1; slot <= slots; slot++) {
-        const item = element("li");
+      for (let slot = 1; slot <= (slots || 1); slot++) {
         const note = asset.notes[slot];
-        const text = note?.name ? `${note.name} · ${label}`
-          : budget ? `${label.replace(" (GP)", "")}: ${asset.count} GP`
-          : canEdit && slots > 1 ? `${label} ${slot}`
+        const title = budget ? `${label.replace(" (GP)", "")}: ${asset.count} GP`
+          : slots && slots > 1 ? `${label} ${slot}`
           : asset.count > 1 ? `${label} × ${asset.count}` : label;
-        if ((editable && canEdit) || reward || note?.description) {
+        const text = note?.name ? `${note.name} · ${title}` : title;
+        if (slots || reward || note?.description) {
           const key = `edit:asset:${asset.id}:${slot}`;
-          const details = referenceDetails(text, reward?.description, reward?.pages,
-            note?.description ? [note.description] : []);
-          details.open = editable && (drafts.has(key) || drafts.has(key + ":notes"));
-          if (editable && canEdit) details.append(detailForm(key, note?.name || "", (value, description) =>
-            submit({kind: "annotate", asset_id: asset.id, slot, value, description}),
-          {description: note?.description, extended: true}));
-          item.append(details);
+          const details = referenceDetails(text, reward?.description, reward?.pages, [], {
+            popover, extraContent: slots ? container => assetEditor(asset, slot, container) : null,
+          });
+          if (!popover) details.open = drafts.has(key) || drafts.has(key + ":notes");
+          items.push(details);
         } else {
-          item.textContent = text;
+          items.push(element("p", text, "inventory-item"));
         }
-        list.append(item);
       }
     }
-    section.append(element("h3", category), list);
-    panel.append(section);
+    if (deferred.length) {
+      const total = deferred.reduce((sum, asset) => sum + asset.count, 0);
+      const title = `${counted(total, "remaining trait selection")} — referee review required`;
+      items.push(referenceDetails(title, "", "", [], {
+        popover, extraContent: container => {
+          let index = 0;
+          for (const asset of deferred) {
+            for (let slot = 1; slot <= asset.count; slot++) {
+              const note = asset.notes[slot];
+              const details = element("details");
+              details.append(element("summary", note?.name || `Selection ${++index}`));
+              if (note?.name) index++;
+              const reason = asset.label.match(/\((.*)\)$/)?.[1];
+              assetEditor(asset, slot, details);
+              if (reason) details.append(element("p", reason));
+              container.append(details);
+            }
+          }
+        },
+      }));
+    }
+    renderReferences(panel, category, items);
   }
 }
 
@@ -303,21 +334,21 @@ function overview(panel, state, derived) {
   panel.append(element("p", `${state.gold} GP`));
 }
 
-function renderAbilities(panel, state, derived) {
+function renderAbilities(panel, state, derived, popover = false) {
   renderReferences(panel, "Skills", alphabetical(Object.keys(state.skills)).map(skill =>
-    referenceDetails(`${skill} ${state.skills[skill]}`, catalog.skills[skill])));
+    referenceDetails(`${skill} ${state.skills[skill]}`, catalog.skills[skill], undefined, [], {popover})));
   const traitCount = new Map();
   renderReferences(panel, "Traits", alphabetical(state.traits).map(trait => {
     const ref = catalog.trait_reference[trait];
     const index = traitCount.get(trait) || 0;
     traitCount.set(trait, index + 1);
     const detail = state.trait_details[trait]?.[index];
-    return referenceDetails(detail ? `${trait} · ${detail}` : trait, ref.description, ref.page);
+    return referenceDetails(detail ? `${trait} · ${detail}` : trait, ref.description, ref.page, [], {popover});
   }));
   const spells = alphabetical(state.known_spells);
   if (derived.spell_allowance || state.spell_rewards) {
     const spellStatus = element("p", `Known ${spells.length}/${derived.spell_allowance} · ${counted(state.spell_rewards, "additional spell")}`);
-    renderReferences(panel, "Known spells", [spellStatus, ...spells.map(name => spellDetails(name))]);
+    renderReferences(panel, "Known spells", [spellStatus, ...spells.map(name => spellDetails(name, {popover}))]);
   }
 }
 
@@ -336,7 +367,7 @@ function renderSummary() {
     : `${counted(derived.benefits, "benefit")} available`));
   addList(panel, "Career history", state.terms.map(term => `Term ${term.number} · ages ${term.start_age}–${term.end_age}`));
   renderAbilities(panel, state, derived);
-  renderAssets(panel, state, true);
+  renderAssets(panel, state);
 }
 
 function rollText(entry) {
@@ -374,10 +405,16 @@ function displayOutcome(line) {
       `Gained ${amount} GP ${kind[0].toUpperCase()}${kind.slice(1)} allowance.`);
 }
 
+function transition(entry) {
+  const change = character.history_details?.[entry.id];
+  return change?.key ? `${change.key} ${change.before} → ${change.after}` : null;
+}
+
 function logHighlights(entries, {scene = false} = {}) {
   const results = [];
   const lastReset = entries.findLastIndex(entry => entry.text.startsWith("Returned to characteristic assignment"));
   const lastBackground = entries.findLastIndex(entry => entry.text.startsWith("Background:"));
+  let eventTitle;
   for (let i = 0; i < entries.length; i++) {
     const entry = entries[i];
     const line = entry.text;
@@ -395,6 +432,7 @@ function logHighlights(entries, {scene = false} = {}) {
         (line.endsWith("?") || /^Choose |^Roll .*to /.test(line)))) {
       continue;
     } else if (event) {
+      eventTitle = event.title;
       if (next?.text === event.title) i++;
       if (scene) continue;
       text = `${event.table} event · ${rollText(entry)} · ${event.title}`;
@@ -403,11 +441,14 @@ function logHighlights(entries, {scene = false} = {}) {
       i++;
     } else if (line.startsWith("Spent on package")) {
       const coins = [];
+      let packageEnded = false;
       while (entries[i + 1]) {
         const item = entries[i + 1].text;
         if (item.startsWith("Equipment package includes ")) {
-          coins.push(item.slice("Equipment package includes ".length, -1));
-        } else if (coins.length || !item.startsWith("Gained ")) {
+          packageEnded = true;
+          const coin = item.slice("Equipment package includes ".length, -1);
+          if (!/^0 /.test(coin)) coins.push(coin);
+        } else if (packageEnded || !item.startsWith("Gained ")) {
           break;
         }
         i++;
@@ -431,6 +472,29 @@ function logHighlights(entries, {scene = false} = {}) {
       i++;
     } else if (entry.dice.length) {
       text = `${line} · ${rollText(entry)}`;
+      const avoided = character.history_details?.[entry.id]?.avoidance;
+      if (!scene && avoided) text += ` · Avoided ${avoided}.`;
+    } else if (next?.dice.length && next.target !== null &&
+        line === `Chose ${next.text.replace(/ check$/, "")}.` && next.text.endsWith(" check")) {
+      continue;
+    } else if (line === "Chose Refuse." && eventTitle === "Duel" && next?.text.startsWith("SOC is now ") && transition(next)) {
+      text = `Refused the duel · ${transition(next)}.`;
+      i++;
+    } else if (/^Chose (STR|DEX|END|INT|EDU|SOC)\./.test(line) &&
+        next?.text.startsWith(`Injury reduced ${line.slice(6, 9)} to `)) {
+      continue;
+    } else if (line.startsWith("Aging reduced ") && transition(entry)) {
+      const changes = [transition(entry)];
+      while (entries[i + 1]?.term === entry.term && entries[i + 1].text.startsWith("Aging reduced ") &&
+             transition(entries[i + 1])) changes.push(transition(entries[++i]));
+      text = `Aging reductions · ${changes.join(", ")}.`;
+    } else if (transition(entry)) {
+      const prefix = line.startsWith("Training raised ") ? "Training increased "
+        : line.startsWith("Injury reduced ") ? "Injury reduced " : "";
+      text = `${prefix}${transition(entry)}.`;
+    } else if (line === "Selected Spells." && next?.text === "Gained two additional known spells from the Spells trait.") {
+      text = "Selected Spells · Gained two additional known spells.";
+      i++;
     } else if (line === `Chose ${skillOutcome(next?.text)?.key}.`) {
       text = `Gained ${skillOutcome(next.text).text}.`;
       i++;
@@ -513,7 +577,7 @@ function renderScene() {
   for (const event of scene?.events || []) {
     const panel = element("article", undefined, "decision-card event-card");
     panel.append(element("h3", event.title), element("p", event.description));
-    panel.append(element("h4", "Possible consequences"), consequenceList(event.consequences));
+
     context.append(panel);
   }
   if (!scene && entries.length) {
@@ -534,6 +598,8 @@ function renderScene() {
       const type = entry.text === "Injury check" ? " injury-result"
         : entry.success === true ? " check-pass" : entry.success === false ? " check-fail" : "";
       rollPanel.append(element("p", text, "roll-readout" + type));
+      const avoided = character.history_details?.[entry.id]?.avoidance;
+      if (avoided) effects.push(`The successful check avoided ${avoided}.`);
     } else {
       effects.push(text);
     }
@@ -554,7 +620,10 @@ function renderScene() {
     const endurance = scene.changes.find(change => change.key === "END");
     if (endurance) rollPanel.append(element("p", healthChange(endurance.after - endurance.before, true)));
   }
-  if (scene?.step) rollPanel.append(element("p", scene.step[1], "next-step"));
+  if (scene?.step) {
+    rollPanel.append(element("p", scene.step[1], "next-step"));
+    if (scene.step_outcomes.length) rollPanel.append(consequenceList(scene.step_outcomes));
+  }
 }
 
 function field(form, title, input) {
@@ -623,7 +692,7 @@ function skillDetail(skill) {
 }
 
 function choiceCards(kind, values, groups, container = controls) {
-  const form = element("form", undefined, "choice-form");
+  const form = element("form", undefined, `choice-form choice-${kind}`);
   const button = element("button", labels[kind], "btn primary");
   const enabled = new Set(values);
   let selected = enabled.has(drafts.get(kind)) ? drafts.get(kind) : null;
@@ -635,7 +704,7 @@ function choiceCards(kind, values, groups, container = controls) {
     const grid = element("div", undefined, "decision-grid");
     for (const card of group.cards) {
       const available = enabled.has(card.value) && !card.disabled;
-      const label = element("label", undefined, "decision-card option-card");
+      const tile = element("article", undefined, "decision-card option-card");
       const radio = element("input");
       radio.type = "radio";
       radio.name = `${kind}-${groupIndex}`;
@@ -643,17 +712,20 @@ function choiceCards(kind, values, groups, container = controls) {
       radio.checked = available && card.value === selected;
       radios.push(radio);
       radio.disabled = !available;
-      radio.setAttribute("aria-label", card.label || card.value);
-      label.dataset.available = String(available);
-      label.append(radio, element("strong", card.label || card.value));
-      if (card.detail) label.append(element("span", card.detail));
+      tile.dataset.available = String(available);
+      tile.append(selectionLabel(radio, card.label || card.value));
+      if (card.detail) tile.append(element("p", card.detail));
+      if (card.branches?.length) tile.append(consequenceList(card.branches));
+      tile.addEventListener("click", event => {
+        if (!event.target.closest("label")) radio.click();
+      });
       radio.addEventListener("change", () => {
         drafts.set(kind, card.value);
         selected = card.value;
         for (const option of radios) option.checked = !option.disabled && option.value === selected;
         button.disabled = false;
       });
-      grid.append(label);
+      grid.append(tile);
     }
     fieldset.append(grid);
     form.append(fieldset);
@@ -705,8 +777,9 @@ function careerPicker() {
       controls.querySelector(`[data-career="${career.id}"]`).focus({preventScroll: true});
     }, "decision-card career-card");
     card.dataset.career = career.id;
+    card.dataset.eligible = String(Boolean(eligible));
     card.setAttribute("aria-pressed", String(career === selected));
-    card.append(element("span", career.description || "Live and travel in the wilderness."), element("strong", status));
+    card.append(element("span", career.description || "Live and travel in the wilderness."), element("strong", status, "eligibility"));
     grid.append(card);
   }
   controls.append(grid);
@@ -794,10 +867,16 @@ function benefitTable(career, mode = "preview") {
 }
 
 function packagePreview(career, panel) {
-  const money = [`${career.package_gold} GP`, ...(career.package_silver ? [`${career.package_silver} SP`] : []),
-    ...(career.package_copper ? [`${career.package_copper} CP`] : [])];
-  panel.append(element("h3", "Equipment package · 1 benefit"),
-    element("p", `Includes ${money.join(", ")}.`), element("p", career.package_items.join(" · ")));
+  const money = [
+    ...(career.package_gold ? [`${career.package_gold} GP`] : []),
+    ...(career.package_silver ? [`${career.package_silver} SP`] : []),
+    ...(career.package_copper ? [`${career.package_copper} CP`] : []),
+  ];
+  panel.append(element("h3", "Equipment package"));
+  if (money.length) panel.append(element("p", `Includes ${money.join(", ")}.`));
+  const items = element("ul", undefined, "package-items");
+  for (const item of career.package_items) items.append(element("li", item));
+  panel.append(items);
 }
 
 function groupsFor(kind, values) {
@@ -828,29 +907,72 @@ function groupsFor(kind, values) {
       }),
     }));
   }
-  return [{cards: (["exchange", "reduce"].includes(kind) ? alphabetical(values) : values).map(value => ({
+  if (kind === "exchange") {
+    return [{cards: alphabetical(new Set([...values, ...state.exchanged, ...Object.keys(state.skills)])).map(value => ({
+      value, detail: state.exchanged.includes(value) ? "Already exchanged."
+        : values.includes(value) ? skillDetail(value) : "Cannot improve this skill further.",
+    }))}];
+  }
+  return [{cards: (kind === "reduce" ? alphabetical(values) : values).map(value => ({
     value, label: value === "language" ? "Language" : pluralizeBenefits(value), detail: kind === "raise_stat" ? statDetail(value)
-      : kind === "exchange" ? skillDetail(value)
       : kind === "reduce" ? `Level ${state.skills[value]} → ${state.skills[value] - 1}. ${catalog.skills[value] || ""}${value === "Athletics" ? " " + healthChange(-1) : ""}`
-      : kind === "resolve" ? outcomeDetail(value) : "",
+      : kind === "resolve" && (scene?.choices[value]?.length || state.pending?.options[value]?.[0]?.op === "skill")
+        ? outcomeDetail(value) : "",
+    branches: kind === "resolve" ? (scene?.choices[value]?.length || state.pending?.options[value]?.[0]?.op === "skill"
+      ? scene?.choice_extras[value] : scene?.choice_details[value]) : null,
   }))}];
 }
 
-function referenceDetails(summary, description, pages, extra = []) {
+function sourceExcerpt(pages) {
+  if (pages) return element("p", `Core rulebook · ${/^\d+$/.test(String(pages)) ? "p." : "pp."} ${pages}`);
+}
+
+function referenceDetails(title, description, pages, extra = [], {popover = false, label = title, extraContent} = {}) {
+  const draw = container => {
+    for (const line of [...extra, description]) {
+      if (line) container.append(element("p", line));
+    }
+    if (pages) container.append(sourceExcerpt(pages));
+    extraContent?.(container);
+  };
+  if (popover) return detailPopover(title, draw, label);
   const details = element("details", undefined, "reference-detail");
-  details.append(element("summary", summary));
-  for (const line of [...extra, description, pages ? `Core rulebook · pp. ${pages}` : ""]) {
-    if (line) details.append(element("p", line));
-  }
+  details.append(element("summary", title));
+  draw(details);
   return details;
 }
 
-function spellDetails(name, label = name) {
+function spellDetails(name, {popover = false, label = name} = {}) {
   const ref = catalog.spell_reference[name];
-  return referenceDetails(label, ref.description, ref.pages, [
-    `${ref.category} · Range ${ref.range} · Duration ${ref.duration} · ${ref.casting}`,
-    ref.critical && `Critical success: ${ref.critical}`,
-  ]);
+  const draw = container => {
+    const [time, channeling] = ref.casting.split("; ");
+    const metadata = element("dl", undefined, "spell-metadata");
+    for (const [key, value] of [
+      ["Category", ref.category], ["Range", ref.range], ["Duration", ref.duration],
+      ["Casting time", time], ["Channeling", channeling ? "Not permitted" : "See general casting rules"],
+    ]) metadata.append(element("dt", key), element("dd", value));
+    container.append(metadata, element("p", ref.description));
+    if (ref.critical) container.append(element("h4", "Critical success"), element("p", ref.critical));
+    if (ref.pages) container.append(sourceExcerpt(ref.pages));
+  };
+  if (popover) return detailPopover(name, draw, label);
+  const details = element("details", undefined, "reference-detail");
+  details.append(element("summary", name));
+  draw(details);
+  return details;
+}
+
+function selectionLabel(input, title) {
+  const label = element("label", undefined, "selection-label");
+  input.setAttribute("aria-label", title);
+  label.append(input, element("strong", title));
+  return label;
+}
+
+function mechanicSummary(description) {
+  const first = description.match(/^.*?[.!?](?=\s|$)/)?.[0] || description;
+  if (first.length <= 130) return first;
+  return first.slice(0, 128).replace(/\s+\S*$/, "") + "…";
 }
 
 function referenceFilters(container, noun, options, initial, onChange) {
@@ -922,6 +1044,7 @@ function traitPicker(values) {
   };
   const update = referenceFilters(panel, "traits", ["Eligible", "Unavailable", "All Traits"], values.length ? "Eligible" : "All Traits",
     (query, filter) => {
+      closeMechanicalDetail();
       grid.replaceChildren();
       for (const name of alphabetical(Object.keys(modern ? catalog.trait_reference : catalog.traits))) {
         const ref = catalog.trait_reference[name];
@@ -941,19 +1064,24 @@ function traitPicker(values) {
         });
         const requirement = choices.requirements[name].map(([key, need, current]) =>
           `${key} ${need}+ (current ${current})`).join(" or ");
-        field(card, name, select);
+        card.append(selectionLabel(select, name));
         if (state.traits.includes(name)) card.append(element("p", "Acquired"));
         if (requirement && (available || !choices.reasons[name]?.startsWith("Requires"))) {
           card.append(element("p", `Requires ${requirement}.`));
         }
+        if (!requirement) card.append(element("p", "No prerequisites."));
         if (!available && choices.reasons[name]) card.append(element("p", choices.reasons[name]));
-        card.append(referenceDetails("Trait mechanics", ref.description, ref.page));
+        card.append(element("p", mechanicSummary(ref.description), "mechanic-summary"),
+          referenceDetails(name, ref.description, ref.page, [], {popover: true, label: "Details"}));
         grid.append(card);
       }
       if (!grid.children.length) grid.append(element("p", "No traits match these filters."));
     });
-  panel.append(grid, fields);
-  if (values.length) panel.append(button);
+  const toolbar = element("div", undefined, "selection-toolbar trait-toolbar");
+  toolbar.append(element("p", `${state.traits.length} of ${character.derived.trait_allowance} selected · ${character.derived.trait_allowance - state.traits.length - state.deferred_traits} remaining`), fields);
+  if (values.length) toolbar.append(button);
+  panel.prepend(toolbar);
+  panel.append(grid);
   updateAcquisition();
   update();
   if (actions.defer_traits || (actions.finalize && !modern)) {
@@ -968,17 +1096,39 @@ function traitPicker(values) {
   controls.append(panel);
 }
 
-function pendingSpells() {
-  const {id, state, actions} = character;
-  const available = new Set(actions.spell || []);
-  const key = `soc2-spell-draft-${id}`;
-  const local = localStorage.getItem(key);
-  let selection = state.spell_draft;
+const volatileSpellDrafts = new Map();
+
+function draftStorageKey(id) {
+  return `soc2-spell-draft-${id}`;
+}
+
+function localSpellDraft(id) {
   try {
-    if (local !== null) selection = JSON.parse(local);
-  } catch { /* Recover the last journaled draft. */ }
-  const remaining = character.derived.spell_allowance - state.known_spells.length;
-  return new Set((Array.isArray(selection) ? selection : []).filter(name => available.has(name)).slice(0, remaining));
+    return volatileSpellDrafts.get(id) ?? JSON.parse(localStorage.getItem(draftStorageKey(id)));
+  } catch {
+    return volatileSpellDrafts.get(id) ?? null;
+  }
+}
+
+function pendingSpells(game = character) {
+  const {id, state, actions, derived} = game;
+  const available = new Set(actions.spell || []);
+  const selection = localSpellDraft(id) ?? state.spell_draft;
+  const remaining = derived.spell_allowance - state.known_spells.length;
+  return new Set(Array.from(new Set(Array.isArray(selection) ? selection : []))
+    .filter(name => available.has(name)).slice(0, Math.max(0, remaining)));
+}
+
+function rememberPendingSpells(id, pending) {
+  const spells = [...pending];
+  try {
+    localStorage.setItem(draftStorageKey(id), JSON.stringify(spells));
+    volatileSpellDrafts.delete(id);
+    return "Spell draft saved on this browser.";
+  } catch {
+    volatileSpellDrafts.set(id, spells);
+    return "The browser could not save the spell draft. Export it before refreshing.";
+  }
 }
 
 function spellPicker() {
@@ -988,27 +1138,47 @@ function spellPicker() {
   const pending = pendingSpells();
   const panel = element("section", undefined, "reference-picker");
   panel.append(element("h3", "Starting spells"),
-    element("p", `Sorcery ${state.skills.Sorcery || 0} · Base spells ${base} · Additional spells ${state.spell_rewards} · Total allowance ${derived.spell_allowance}`),
+    element("p", `Sorcery ${state.skills.Sorcery || 0} · Base spells ${base} · Additional spells ${state.spell_rewards}`),
     referenceDetails("Casting and learning rules",
       "At character creation, select starting spells from either category. Roll Sorcery/INT 8+ to cast a known spell. Untrained casters take −3. A natural 12 or Effect +4 or better is a critical success and adds 1 Corruption. A natural 2 or Effect −4 or worse causes a Mishap. Default casting time is 10 minutes. Where an entry permits channeling, cast in one round at −2 (−6 for 2d6-turn rituals) and gain 1 Corruption total. Learning from a scroll or codex takes one week per attempt and a Sorcery/EDU 8+ check. A natural 2 destroys that formula and a natural 12 succeeds.", "177–180, 193"));
   if (state.thematic_spells) {
     panel.append(element("p", `${counted(state.thematic_spells, "spell")} must fit your spirit animal. Agree the choice with your referee and record it in its entitlement notes.`));
   }
+  const toolbar = element("div", undefined, "selection-toolbar spell-toolbar");
   const status = element("p");
   status.setAttribute("role", "status");
-  const save = decisionButton("Save spell draft", () => submit({kind: "spell_draft", spells: [...pending]}), "btn");
+  const review = element("details");
+  const reviewList = element("ul");
+  review.append(element("summary", "Review pending spells"), reviewList);
   const learn = decisionButton("Learn selected spells", () => submit({kind: "spells_batch", spells: [...pending]}));
+  toolbar.append(status, learn, review);
   const results = element("div", undefined, "spell-results");
   function updateSelection() {
-    status.textContent = `Learned ${state.known_spells.length}/${derived.spell_allowance} · ${pending.size} pending · ${remaining - pending.size} still unselected`;
+    status.textContent = `Allowance ${derived.spell_allowance} · ${state.known_spells.length} learned · ${pending.size} pending · ${remaining - pending.size} remaining`;
     learn.disabled = !pending.size;
-    save.disabled = pending.size === state.spell_draft.length && state.spell_draft.every(name => pending.has(name));
+    reviewList.replaceChildren(...alphabetical(pending).map(name => {
+      const item = element("li");
+      const remove = decisionButton(`Remove ${name}`, () => updateSpell(name, false), "reference-trigger");
+      item.append(remove);
+      return item;
+    }));
+    review.hidden = !pending.size;
     for (const input of results.querySelectorAll("input")) {
+      input.checked = pending.has(input.value) || state.known_spells.includes(input.value);
       input.disabled = !actions.spell.includes(input.value) || (!input.checked && pending.size >= remaining);
+      input.closest("article").dataset.available = String(!input.disabled);
     }
   }
-  panel.append(status);
+  function updateSpell(name, checked) {
+    if (busy || (checked && pending.size >= remaining)) return updateSelection();
+    if (checked) pending.add(name);
+    else pending.delete(name);
+    notice.textContent = rememberPendingSpells(id, pending);
+    updateSelection();
+  }
+  panel.append(toolbar);
   const update = referenceFilters(panel, "spells", ["All", "Arcane", "Eldritch"], "All", (query, filter) => {
+    closeMechanicalDetail();
     results.replaceChildren();
     for (const category of ["Arcane", "Eldritch"]) {
       if (filter !== "All" && category !== filter) continue;
@@ -1017,32 +1187,30 @@ function spellPicker() {
         return ref.category === category && `${name} ${ref.description}`.toLowerCase().includes(query);
       });
       if (!rows.length) continue;
-      results.append(element("h3", category));
+      const grid = element("div", undefined, "decision-grid spell-grid");
+      results.append(element("h3", category), grid);
       for (const name of rows) {
         const card = element("article", undefined, "decision-card option-card spell-card");
-        if (state.known_spells.includes(name)) {
-          card.append(spellDetails(name, `${name} · Learned`));
-        } else if (actions.spell.includes(name)) {
-          const check = element("input");
-          check.type = "checkbox";
-          check.value = name;
-          check.checked = pending.has(name);
-          check.addEventListener("change", () => {
-            if (check.checked) pending.add(name);
-            else pending.delete(name);
-            localStorage.setItem(`soc2-spell-draft-${id}`, JSON.stringify([...pending]));
-            updateSelection();
-          });
-          field(card, `Select ${name}`, check);
-          card.append(spellDetails(name));
-        } else continue;
-        results.append(card);
+        const check = element("input");
+        check.type = "checkbox";
+        check.value = name;
+        check.addEventListener("change", () => updateSpell(name, check.checked));
+        const label = selectionLabel(check, name);
+        const learned = state.known_spells.includes(name);
+        check.setAttribute("aria-label", `${learned ? "Learned" : "Select"} ${name}`);
+        card.append(label, element("p", mechanicSummary(catalog.spell_reference[name].description), "mechanic-summary"));
+        if (learned) {
+          card.dataset.learned = "true";
+          card.append(element("p", "Learned", "choice-status"));
+        }
+        card.append(spellDetails(name, {popover: true, label: "Details"}));
+        grid.append(card);
       }
     }
     if (!results.querySelector("article")) results.replaceChildren(element("p", "No spells match these filters."));
     updateSelection();
   });
-  panel.append(results, element("p", "Save the draft to include pending choices in a JSON export."), save, learn);
+  panel.append(results);
   update();
   controls.append(panel);
 }
@@ -1079,10 +1247,9 @@ function retirementControls() {
   panel.id = "benefit-details";
   panel.tabIndex = -1;
   panel.append(element("h3", options.find(([kind]) => kind === selected)[1]),
-    element("p", `Spend 1 benefit · ${counted(derived.benefits, "benefit")} available`));
+    element("p", `Spend 1 benefit · ${derived.benefits} → ${derived.benefits - 1} remaining`));
   if (selected === "exchange") {
     panel.append(element("p", "Each skill can be improved at most once this way. Purchased skills may come from outside your career tables."));
-    if (state.exchanged.length) panel.append(element("p", `Already exchanged: ${alphabetical(state.exchanged).join(", ")}.`));
     choiceCards("exchange", actions.exchange, groupsFor("exchange", actions.exchange), panel);
   } else {
     const bonus = element("input");
@@ -1093,7 +1260,7 @@ function retirementControls() {
     } else {
       panel.append(benefitTable(career, selected),
         element("p", selected === "gold"
-          ? "Roll 1d6 for the listed amount. Each gold roll costs one benefit."
+          ? "Roll 1d6 for the listed amount."
           : "Roll 1d6 for the listed reward. Rewards that grant choices or further rolls resolve before another benefit can be spent."));
       if (state.benefit_bonuses) {
         bonus.checked = drafts.get(`bonus-${selected}`) || false;
@@ -1132,15 +1299,18 @@ function finalSummary() {
     `${derived.career_name} · Term ${term.number} · Ages ${term.start_age}–${term.end_age}`));
   controls.append(bio);
   const sections = element("div", undefined, "completed-sheet");
-  renderAbilities(sections, state, derived);
-  renderAssets(sections, state);
+  renderAbilities(sections, state, derived, true);
+  renderAssets(sections, state, true);
   if (deceased) {
-    addList(sections, "Life events", Object.values(character.narrative).map(event => event.title));
+    const history = element("ul");
+    for (const event of Object.values(character.narrative)) history.append(element("li", event.title));
+    if (history.children.length) renderReferences(sections, "Life events", [history]);
   }
   controls.append(sections);
 }
 
 function renderControls() {
+  closeMechanicalDetail();
   controls.replaceChildren();
   const {state, actions, scene, derived} = character;
   if (state.phase === "career") return careerPicker();
@@ -1190,6 +1360,7 @@ function creationForm() {
 }
 
 function render(resetLog = false) {
+  closeMechanicalDetail();
   controls.replaceChildren();
   byId("export-character").disabled = !character;
   renderSummary();
@@ -1230,11 +1401,7 @@ function render(resetLog = false) {
     description = state.pending?.prompt || "Review your reward before spending another benefit or choosing traits.";
   } else if (state.phase === "continue") {
     title = "Term complete";
-    const earned = state.ledger.filter(row => row.term === state.terms.length)
-      .reduce((total, row) => total + row.delta, 0);
-    const change = earned === 0 ? "No net change to benefits this term."
-      : earned > 0 ? `Gained ${counted(earned, "benefit")} this term.` : `Lost ${counted(-earned, "benefit")} this term.`;
-    description = `Age ${state.age}. ${change} ${derived.benefits} benefits available. ` +
+    description = `Age ${state.age}. ${counted(derived.benefits, "benefit")} available. ` +
       (state.forced ? "Your character must retire." : actions.continue ? phases.continue[1] : "You have reached the term limit.");
     const highlights = logHighlights(state.log.filter(entry => entry.term === state.terms.length))
       .map(({text}) => text).filter(text => !/^Term \d+ completed|^Initial career benefit/.test(text));
@@ -1242,7 +1409,7 @@ function render(resetLog = false) {
   } else if (state.phase === "benefits") {
     description += ` ${derived.benefits} remaining. Exchange at most once per skill, within the skill cap. Gold rolls have no separate limit.`;
   } else if (state.phase === "traits") {
-    description += ` Skill levels ${derived.skill_total}/${derived.skill_budget}. ${derived.trait_allowance} allowed · ${state.traits.length} selected · ${state.deferred_traits} deferred · ${derived.trait_allowance - state.traits.length - state.deferred_traits} remaining.`;
+    description += ` Skill levels ${derived.skill_total}/${derived.skill_budget}.`;
   } else if (state.phase === "train") {
     description += ` ${state.picks} training picks remaining.`;
   }
@@ -1302,9 +1469,40 @@ byId("import-character").addEventListener("change", event => {
   });
 });
 
+async function syncSpellDraft(id) {
+  if (localSpellDraft(id) === null) return;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const latest = await api(`/characters/${id}`);
+    if (!latest.actions.spell) return;
+    const spells = [...pendingSpells(latest)];
+    if (spells.length === latest.state.spell_draft.length &&
+        spells.every((name, index) => name === latest.state.spell_draft[index])) {
+      if (character?.id === id && character.revision !== latest.revision) useCharacter(latest);
+      return;
+    }
+    try {
+      const updated = await api(`/characters/${id}/actions`, {
+        action_id: actionId(), revision: latest.revision, action: {kind: "spell_draft", spells},
+      });
+      if (character?.id === id) useCharacter(updated);
+      const current = [...pendingSpells(updated)];
+      if (current.length === spells.length && current.every((name, index) => name === spells[index])) return;
+    } catch (error) {
+      if (error.status !== 409) throw error;
+    }
+  }
+  throw new Error("The spell draft is changing. Try exporting again after your selections settle.");
+}
+
 async function downloadCharacter(id) {
   let data;
   try {
+    try {
+      await syncSpellDraft(id);
+    } catch (error) {
+      if (error.status === 404) throw error;
+      throw new Error("The spell draft could not be included in the export. Your selections are still in this browser. Try exporting again.");
+    }
     data = await api(`/characters/${id}/export`);
   } catch (error) {
     if (error.status === 404) forgetCharacters([id], {deleted: true});
@@ -1316,6 +1514,7 @@ async function downloadCharacter(id) {
   link.download = exportName(data.state.name);
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return data;
 }
 
 byId("export-character").addEventListener("click", () => {
