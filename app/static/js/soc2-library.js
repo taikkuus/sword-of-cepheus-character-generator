@@ -34,7 +34,7 @@ function savedRows() {
 
 function savedDetails(row) {
   return row.revision === undefined ? saveStatuses[row.status] || "Details unavailable"
-    : `${row.career || "No career yet"} · Age ${row.age} · ${saveStatuses[row.status]}`;
+    : [row.species, row.career || "No career yet", `Age ${row.age}`, saveStatuses[row.status]].filter(Boolean).join(" · ");
 }
 
 function selectedRows() {

@@ -1,6 +1,7 @@
 """Player-facing paraphrases and previews for the fantasy lifepath."""
 import json
 import re
+from itertools import product
 
 from app.engine import soc2 as rules
 from app.engine import soc2_reference as reference
@@ -27,6 +28,7 @@ MATERIALS = {
     "Armor": "Armor allowance of 60 GP. Repeated armor rewards combine.",
     "Endurance": "Increase Endurance by 1.",
     "Retainer": "Retainer with relevant skill 1, morale +2, and normal wage.",
+    "Barding": "Referee-fitted armor for a Centaur. The career table leaves material and value unspecified (core pp. 93, 147–148).",
     "Hound": "Choose a war dog or hunting dog.",
     "Mount": "Up to 60 GP toward a mount. The referee determines available species and breeds. Repeated rewards can buy several mounts or a more expensive one.",
     "Steed": "Up to 150 GP toward a mount suited to a noble. The referee sets available species, breeds, and special qualities. Repeated rewards combine.",
@@ -77,6 +79,14 @@ def describe(effects):
                 lines.append(MATERIALS.get(item.key, "Gain " + item.key + "."))
             case "spell_item" | "spirit_spell":
                 lines.append("Gain one additional spell" + (" related to your spirit animal." if item.op == "spirit_spell" else "."))
+            case "event_training":
+                lines.append("Roll Advanced Education regardless of EDU. A capped result uses the event skill substitution.")
+            case "mishap":
+                lines.append("Roll d66 on the Sorcery Mishap table (core pp. 181–184).")
+            case "shed_tail":
+                lines.append("Your tail regrows in 2d6 weeks.")
+            case "best_injury":
+                lines.append("Roll injury twice and apply only the higher Effect.")
             case "worst_injury":
                 lines.append("Roll twice for injury and apply only the lower Effect.")
             case "referee":
@@ -158,20 +168,24 @@ def reward_reference(label):
     return None
 
 
-def success_chance(dm, target, *, natural=True):
+def success_chance(dm, target, *, natural=True, advantage=False):
     def success(raw):
         return (raw == 12) if natural and raw in (2, 12) else raw + dm >= target
-    return sum(success(a + b) for a in range(1, 7) for b in range(1, 7)) / 36
+    count = 3 if advantage else 2
+    return sum(success(sum(sorted(faces)[-2:])) for faces in product(range(1, 7), repeat=count)) / 6 ** count
 
 
 def check_description(item, state):
     characteristic = item.key in rules.STATS
-    dm = (rules.modifier(state.characteristics[item.key]) if characteristic
-          else state.skills.get(item.key, 0))
-    basis = f"{STAT_NAMES[item.key]} DM" if characteristic else "skill level only"
-    formula = "2d6" if not dm else f"2d6 {'+' if dm > 0 else '−'} {abs(dm)}"
-    return (f"{item.key} check ({item.target}+) · {formula} ({basis}) · "
-            f"Success chance {success_chance(dm, item.target):.1%}.")
+    dm = rules.event_check_modifier(state, item)
+    advantage = rules.event_check_advantage(state, item)
+    basis = f"{STAT_NAMES[item.key]} DM" if characteristic else "unmodified" if item.key == "Unmodified" else "skill level only"
+    if state.species == "troll" and item.key in rules.SOCIAL_SKILLS:
+        basis = "skill level, −2 Troll social penalty"
+    dice = "3d6, keep two highest" if advantage else "2d6"
+    formula = dice if not dm else f"{dice} {'+' if dm > 0 else '−'} {abs(dm)}"
+    probability = success_chance(dm, item.target, natural=item.key != "Unmodified", advantage=advantage)
+    return (f"{item.key} check ({item.target}+) · {formula} ({basis}) · Success chance {probability:.1%}.")
 
 
 def wager_description(item, state):
@@ -231,17 +245,28 @@ def roll_step(state):
     if item.op == "table":
         return f"Roll {item.key} event", f"Roll 2d6 on the {item.key} event table to see what happens."
     if item.op == "aging_roll":
+        species_bonus = state.species_rules.aging
+        adjustment = f" + {species_bonus} from {state.species_rules.name}" if species_bonus else ""
         return "Roll aging", (
-            f"Roll 2d6 − {len(state.terms)} completed terms. A result of 1 or higher has no effect. "
+            f"Roll 2d6 − {len(state.terms)} completed terms{adjustment}. A result of 1 or higher has no effect. "
             "A result of 0 or lower reduces characteristics and may trigger an aging crisis."
         )
-    if item.op in {"injury", "worst_injury"}:
+    if item.op in {"injury", "worst_injury", "best_injury"}:
         dm = rules.modifier(state.characteristics["END"])
         martial = int(state.career_rules.martial)
         return ("Roll injury check" if item.op == "injury" else f"Roll injury check {len(state.injury_candidates) + 1} of 2"), (
             f"Roll 2d6 with {dm:+d} Endurance DM and {(-martial):+d} career DM against 8. "
             "Effect is the modified roll minus 8. It determines the severity. Injury reductions have a minimum score of 1."
         )
+    if item.op == "event_training":
+        return "Roll Academic training", "Roll 1d6 on the career’s Advanced Education table regardless of EDU."
+    if item.op == "shed_tail":
+        return "Roll tail regrowth", "Roll 2d6 weeks until your tail grows back."
+    if item.op in {"mishap", "mutation", "corruption_weakness"}:
+        from app.engine.soc2_mishaps import LABELS
+        return f"Roll {LABELS[item.op]}", "Roll d66 and any immediate consequence dice."
+    if item.op == "mishap_result":
+        return "Roll magical damage", "Roll the damage from the Mishap for the referee to resolve."
     if item.op == "injury_detail":
         return "Roll injury detail", "Roll 1d6 to identify the lasting injury."
     if item.op == "crisis":
@@ -330,7 +355,8 @@ def catalog():
         skills=SKILLS, skill_reference=SKILL_REFERENCE, traits=rules.RULES.traits, materials=MATERIALS,
         trait_reference={key: item.model_dump() for key, item in reference.TRAITS.items()},
         spell_reference={key: item.model_dump() for key, item in reference.SPELLS.items()},
-        careers=[career.model_dump() for career in rules.HUMAN_RULES.careers],
+        careers=[career.model_dump() for career in rules.SPECIES_RULES.careers],
+        species={key: definition.model_dump() for key, definition in rules.SPECIES.items()},
     )
 
 
@@ -353,6 +379,8 @@ def training_rows(state: rules.State):
             else:
                 reason = "At the skill cap · reroll" if (current or 0) >= rules.cap(state, skill) else ""
                 resulting = (current or 0) + 1
+            if skill in state.species_rules.prohibited_skills:
+                reason = f"{state.species_rules.name} cannot learn {skill} · reroll"
             rows.append(dict(skill=skill, current=current, resulting=current if reason else resulting, reason=reason))
         output[table] = rows
     return output

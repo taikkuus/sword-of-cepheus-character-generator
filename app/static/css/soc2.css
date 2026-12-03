@@ -376,3 +376,8 @@
 .soc2 .career-switch-buttons { display: flex; flex-wrap: wrap; gap: .5rem; }
 .soc2 .service-table :is(th, td) { padding: .25rem .45rem; white-space: normal; }
 .soc2 .service-table td:first-child { color: var(--amber-bright); }
+
+.soc2 .species-picker { width: 100%; }
+.soc2 .species-picker > summary { margin-block: .4rem; }
+.soc2 .species-picker > .decision-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); }
+.soc2 .species-picker > button { margin-top: .6rem; }

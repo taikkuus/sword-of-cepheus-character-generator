@@ -216,11 +216,11 @@ def test_retirement_allowances_combine_without_extra_cost(career, face, label, l
 
 
 class JournalGame:
-    def __init__(self, client, dice, *, rolled=False, cap=False, options=None, name="Audit character"):
+    def __init__(self, client, dice, *, rolled=False, cap=False, options=None, name="Audit character", species=None):
         self.client = client
         self.dice = dice
         response = client.post("/api/soc2/characters", json={
-            "name": name, "options": {
+            "name": name, **({"species": species} if species is not None else {}), "options": {
                 "generation": "rolled" if rolled else "fixed", "cap_three": cap, **(options or {}),
             },
         })

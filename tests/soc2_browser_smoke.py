@@ -243,7 +243,7 @@ def exercise(browser, base, viewport, directory, edge_saves, screenshots):
     expect(page.locator("#summary")).to_contain_text("Old Tongue · Additional language")
     path = download_to("Éowyn-測試-soc2-character.json", "asa.json")
     exported = json.loads(path.read_text())
-    assert exported["data_version"] == "human-6"
+    assert exported["data_version"] == "species-1" and exported["state"]["species"] == "human"
     assert sum(line["text"].startswith("Background: Peasantry") for line in exported["state"]["log"]) == 2
     assert exported["state"]["phase"] == "done"
     assert exported["state"]["terms"][-1]["end_age"] == 30
@@ -821,7 +821,18 @@ def edge_characters(base, faces, directory):
         duel.train("Govern", "Riding")
         duel.act("event", faces=(2, 3))
         duel.act("resolve", value="Refuse")
-        return {"legacy_options": legacy_path, "potion": export(potion, "potion.json"), "dead": export(dead, "dead.json"),
+        halfling = JournalGame(client, faces, name="Halfling aging fixture", species="halfling", options={"generation": "points"})
+        halfling.act("assign", scores=[7, 7, 3, 8, 9, 8])
+        halfling.act("enter", value="Halfling")
+        halfling.act("service", value="Sneak")
+        for index in range(4):
+            if index:
+                halfling.act("continue")
+            halfling.train(*(("Scout", "Animals") if index < 3 else ("Scout",)))
+            halfling.act("event", faces=(6, 6))
+            halfling.act("acknowledge")
+        aging_path = export(halfling, "halfling-aging.json")
+        return {"legacy_options": legacy_path, "halfling_aging": aging_path, "potion": export(potion, "potion.json"), "dead": export(dead, "dead.json"),
                 "duel": export(duel, "duel.json"), "shaman_pending": pending, "shaman_success": success,
                 "shaman_injury": injury, "shaman_package": package,
                 "shaman_complete": export(shaman, "shaman-complete.json")}
@@ -1183,6 +1194,131 @@ def exercise_settings(browser, base, viewport, screenshots, legacy_save):
     context.close()
 
 
+def exercise_species(browser, base, viewport, directory, aging_path, screenshots=None):
+    context = browser.new_context(viewport=viewport)
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base) else route.abort())
+
+    def button(label):
+        return page.get_by_role("button", name=label, exact=True)
+
+    def heading(text):
+        expect(page.locator("#phase-title")).to_have_text(text)
+
+    def choose(label, confirm):
+        page.locator("#controls").get_by_role("radio", name=label, exact=True).first.check()
+        button(confirm).click()
+
+    def capture(name):
+        if screenshots:
+            page.screenshot(path=screenshots / f"{name}-{viewport['width']}.png", animations="disabled")
+
+    assert page.goto(f"{base}/soc2").ok
+    species = page.locator(".species-picker")
+    species.locator("summary").click()
+    expect(species.get_by_role("radio", name="Human", exact=True)).to_be_checked()
+    expect(species.locator("[data-species]")).to_have_count(13)
+    dwarf = species.locator('[data-species="dwarf"]')
+    dwarf.get_by_role("button", name="Details for Dwarf").click()
+    expect(page.locator("#mechanical-detail")).to_contain_text("Core rulebook · p. 80")
+    expect(page.locator("#mechanical-detail")).to_contain_text("cannot learn Sorcery")
+    expect(dwarf.get_by_role("radio")).not_to_be_checked()
+    page.keyboard.press("Escape")
+    species.locator('[data-species="centaur"] > p').first.click()
+    expect(species.get_by_role("radio", name="Centaur", exact=True)).to_be_checked()
+    page.reload()
+    expect(species.get_by_role("radio", name="Centaur", exact=True)).to_be_checked()
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    capture("species-picker")
+
+    button("Adjust generation settings").click()
+    dialog = page.locator("#generation-settings-dialog")
+    permission = dialog.get_by_role("checkbox", name="Allow non-human characters to pursue human careers")
+    expect(permission).not_to_be_checked()
+    permission.check()
+    dialog.get_by_role("checkbox", name="Determine career ranks").check()
+    button("Save settings").click()
+    page.get_by_label("Name", exact=True).fill("Browser Centaur")
+    button("Begin lifepath").click()
+    heading("Roll species adjustments")
+    button("Roll Centaur adjustments").click()
+    heading("Assign characteristics")
+    expect(page.locator('[data-stat="STR"]')).to_contain_text("5 +2 → 7")
+    expect(page.locator('[data-stat="END"]')).to_contain_text("7 +5 → 12")
+    page.reload()
+    heading("Assign characteristics")
+    species.locator("summary").click()
+    species.get_by_role("radio", name="Elf", exact=True).check()
+    button("Confirm species change").click()
+    expect(page.locator('[data-stat="STR"]')).to_contain_text("5 −2 → 3")
+    species.locator("summary").click()
+    species.get_by_role("radio", name="Centaur", exact=True).check()
+    button("Confirm species change").click()
+    expect(page.locator('[data-stat="END"]')).to_contain_text("7 +5 → 12")
+    expect(page.locator("#controls")).to_contain_text("Stamina 12 · Lifeblood 24")
+    capture("centaur-assignment")
+    button("Confirm characteristics").click()
+    heading("Choose a career")
+    expect(page.locator("#controls [data-career]")).to_have_count(13)
+    page.locator('[data-career="noble"]').click()
+    expect(button("Confirm career")).to_be_enabled()
+    page.locator('[data-career="centaur"]').click()
+    expect(page.locator(".selected-career")).to_contain_text("Barding")
+    expect(page.locator(".selected-career")).to_contain_text("50 GP")
+    capture("centaur-preview")
+    button("Confirm career").click()
+    choose("Archery", "Train Service skill")
+    choose("STR", "Improve characteristic")
+    choose("Archery", "Improve skill")
+    button("Roll career event").click()
+    expect(page.locator("#event-context")).to_contain_text("Travel")
+    page.reload()
+    choose("Language", "Confirm choice")
+    button("Acknowledge event").click()
+    heading("Term complete")
+    button("Retire").click()
+    page.locator('[data-benefit-mode="package"]').click()
+    expect(page.locator("#benefit-details")).to_contain_text("50 GP")
+    button("Confirm: Buy equipment package").click()
+    button("Acknowledge reward").click()
+    page.locator('[data-benefit-mode="gold"]').click()
+    button("Confirm: Roll gold").click()
+    button("Acknowledge reward").click()
+    button("Finish character").click()
+    heading("Character complete")
+    expect(page.locator(".career-sheet")).to_contain_text("no printed rank table")
+    expect(page.locator("#controls")).to_contain_text("Species abilities")
+    expect(page.locator("#controls")).to_contain_text("Standard species language: Centaur")
+    capture("centaur-sheet")
+
+    with page.expect_download() as download:
+        button("Export JSON").click()
+    portable = directory / f"centaur-{viewport['width']}.json"
+    download.value.save_as(portable)
+    page.locator("#import-character").set_input_files(portable)
+    expect(page.locator("#notice")).to_contain_text("Progress saved")
+    heading("Character complete")
+    button("Manage characters").click()
+    expect(page.locator("#character-list")).to_contain_text("Browser Centaur")
+    expect(page.locator("#character-list")).to_contain_text("Centaur · Centaur")
+    page.keyboard.press("Escape")
+
+    page.locator("#import-character").set_input_files(aging_path)
+    heading("Aging")
+    expect(page.locator("#last-roll")).to_contain_text("4 completed terms")
+    button("Roll aging").click()
+    heading("Aging Crisis")
+    expect(page.locator("#last-roll")).to_contain_text("END reached zero")
+    button("Roll aging crisis").click()
+    button("Acknowledge aging").click()
+    heading("Term complete")
+    expect(page.locator("#explanation")).to_contain_text("must retire")
+    assert not errors, errors
+    context.close()
+
+
 def main():
     with tempfile.TemporaryDirectory() as temp, socket.socket() as listener, sync_playwright() as playwright:
         directory = Path(temp)
@@ -1222,6 +1358,10 @@ def main():
                 exercise_settings(browser, base, {"width": width, "height": height}, screenshots, edge_saves["legacy_options"])
                 assert not faces
                 print(f"{width}×{height}: persistent settings, point editing, Service tables, switch cancellation and log chronology, packages and ranks passed")
+                faces[:] = [2, 5, 3, 3, 1, 1, 1, 3, 3]
+                exercise_species(browser, base, {"width": width, "height": height}, directory, edge_saves["halfling_aging"], screenshots)
+                assert not faces
+                print(f"{width}×{height}: species selection, Centaur lifepath, portable saves, and Halfling aging passed")
             browser.close()
         finally:
             server.should_exit = True
