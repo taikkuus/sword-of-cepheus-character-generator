@@ -675,7 +675,7 @@ def selections(state: State) -> dict[str, list[str]]:
         return {}
     if phase in {"generate", "assign", "species_bonus"}:
         actions = {{"generate": "roll_stats", "assign": "assign", "species_bonus": "roll_species"}[phase]: []}
-        if state.data_version == SPECIES_VERSION and not state.characteristics:
+        if state.data_version == SPECIES_VERSION:
             actions["change_species"] = [key for key in SPECIES if key != state.species]
         return actions
     if phase == "background":
@@ -1434,6 +1434,7 @@ def advance(state: State, action: Action, die: Die, *, interactive=False):
         raise ValueError("Choice ID is only accepted when resolving a pending choice.")
     if kind == "change_species":
         state.species = value
+        state.characteristics.clear()
         prepare_species(state)
     elif kind == "roll_species":
         for key in state.species_rules.random_adjustments:

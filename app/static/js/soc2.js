@@ -104,6 +104,7 @@ function forgetCharacters(ids, {deleted = false} = {}) {
       localStorage.removeItem(draftStorageKey(id));
       volatileSpellDrafts.delete(id);
       forgetTraitDraft(id);
+      sessionStorage.removeItem(assignmentDraftKey(id));
     }
   }
   localStorage.setItem(LIBRARY, JSON.stringify(saves));
@@ -117,7 +118,7 @@ function stageKey(game) {
   const {state, scene} = game;
   const finalStep = state.phase === "traits"
     ? Object.keys(game.actions).join(",") : "";
-  return [game.id, state.phase, scene?.kind, scene?.first_entry, finalStep].join("/");
+  return [game.id, state.phase, state.species, scene?.kind, scene?.first_entry, finalStep].join("/");
 }
 
 function useCharacter(data) {
@@ -194,6 +195,13 @@ function submit(action) {
       const updated = await api(`/characters/${id}/actions`, retry.command);
       if (!Object.hasOwn(library(), id) || character?.id !== id) return;
       drafts.delete(action.kind);
+      if (action.kind === "change_species") {
+        drafts.delete("species-picker-open");
+        drafts.delete("career");
+        pickedStat = null;
+        swapFeedback = "";
+      }
+      if (action.kind === "assign") sessionStorage.removeItem(assignmentDraftKey(id));
       if (["gold", "material", "package", "exchange"].includes(action.kind)) {
         drafts.delete("benefit-menu");
         drafts.delete(`bonus-${action.kind}`);
@@ -289,6 +297,9 @@ function renderAssets(panel, state, popover = false) {
       const slots = character.annotation_slots[asset.id];
       const reward = character.reward_references[asset.id];
       const label = asset.label.replace(/^Potion: /, "");
+      const allowance = startingAllowanceTitle(asset);
+      const language = {Language: "Event-granted language", "Additional language": "EDU-based additional language"}[label];
+      const displayLabel = language || label;
       if (label.startsWith("Referee review: remaining trait selection")) {
         deferred.push(asset);
         continue;
@@ -296,9 +307,9 @@ function renderAssets(panel, state, popover = false) {
       const budget = label.endsWith(" budget (GP)");
       for (let slot = 1; slot <= (slots || 1); slot++) {
         const note = asset.notes[slot];
-        const title = budget ? `${label.replace(" (GP)", "")}: ${asset.count} GP`
-          : slots && slots > 1 ? `${label} ${slot}`
-          : asset.count > 1 ? `${label} × ${asset.count}` : label;
+        const title = allowance || (budget ? `${label.replace(" (GP)", "")}: ${asset.count} GP`
+          : slots && slots > 1 ? `${displayLabel} ${slot}`
+          : asset.count > 1 ? `${displayLabel} × ${asset.count}` : displayLabel);
         const text = note?.name ? `${note.name} · ${title}` : title;
         if (slots || reward || note?.description) {
           const key = `edit:asset:${asset.id}:${slot}`;
@@ -335,6 +346,11 @@ function renderAssets(panel, state, popover = false) {
     }
     renderReferences(panel, category, items);
   }
+}
+
+function startingAllowanceTitle(asset) {
+  const match = asset.label.match(/^(.+) equipment package budget \(GP\)$/);
+  return match ? `${match[1]} starting equipment allowance · ${asset.count} GP` : null;
 }
 
 function renderReferences(panel, title, entries) {
@@ -396,7 +412,8 @@ function rankReference(id, rank) {
 
 function overview(panel, state, derived) {
   panel.append(element("h3", state.name), element("p", [
-    catalog.species[state.species].name, `Age ${state.age}`, state.species === "human" ? state.background : "", [...careerHistory().values()].map(item => item.name).join(" / "),
+    state.species === "revenant" && !state.species_transformed ? "Revenant (pre-transformation)" : catalog.species[state.species].name,
+    `Age ${state.age}`, state.species === "human" ? state.background : "", [...careerHistory().values()].map(item => item.name).join(" / "),
   ].filter(Boolean).join(" · ")));
   const stats = element("div", undefined, "sheet-stats");
   for (const stat of STATS) {
@@ -410,6 +427,14 @@ function overview(panel, state, derived) {
   panel.append(element("p", `${state.gold} GP`));
 }
 
+function dwarvenSpellNotice(state) {
+  if (state.species !== "dwarf" || (!state.spell_rewards && !state.known_spells.length)) return null;
+  const note = element("p");
+  note.append(element("strong", "Dwarven spellcasting. "),
+    "This character can know spells and cannot acquire Sorcery. Ask the referee how these spells may be used in play.");
+  return note;
+}
+
 function renderAbilities(panel, state, derived, popover = false) {
   const species = catalog.species[state.species];
   if (species.abilities.length) {
@@ -419,6 +444,10 @@ function renderAbilities(panel, state, derived, popover = false) {
     if (Object.keys(derived.species_adjustments).length && character.initial_assignment) {
       entries.unshift(element("p", "Starting scores · " + STATS.filter(key => derived.species_adjustments[key]).map(key =>
         `${key} ${character.initial_assignment[STATS.indexOf(key)]} ${sign(derived.species_adjustments[key])} → ${effectiveScore(key, character.initial_assignment[STATS.indexOf(key)])}`).join(" · ")));
+    }
+    if (state.species_transformed) {
+      const changes = revenantChanges().map(transition).filter(Boolean);
+      if (changes.length) entries.unshift(element("p", `Transformation after mustering out · ${changes.join(" · ")}`));
     }
     if (state.corruption) entries.push(element("p", `Corruption ${state.corruption}`));
     renderReferences(panel, "Species abilities", entries);
@@ -436,7 +465,10 @@ function renderAbilities(panel, state, derived, popover = false) {
   const spells = alphabetical(state.known_spells);
   if (derived.spell_allowance || state.spell_rewards) {
     const spellStatus = element("p", `Known ${spells.length}/${derived.spell_allowance} · ${counted(state.spell_rewards, "additional spell")}`);
-    renderReferences(panel, "Known spells", [spellStatus, ...spells.map(name => spellDetails(name, {popover}))]);
+    const entries = [spellStatus, ...spells.map(name => spellDetails(name, {popover}))];
+    const notice = dwarvenSpellNotice(state);
+    if (notice) entries.unshift(notice);
+    renderReferences(panel, "Known spells", entries);
   }
 }
 
@@ -480,9 +512,9 @@ function rollText(entry) {
   const effect = entry.total - entry.target;
   const result = `${dice} vs. ${entry.target}`;
   if (entry.text === "Injury check") {
-    const severity = effect <= -6 ? "severe lasting injury"
-      : effect <= -2 ? "characteristic loss" : effect === -1 ? "selected characteristic loss"
-      : effect === 0 ? "lasting minor injury" : effect <= 5 ? "scarring" : "no permanent effects";
+    const severity = effect <= -6 ? "Severe lasting injury"
+      : effect <= -2 ? "Characteristic loss" : effect === -1 ? "Selected characteristic loss"
+      : effect === 0 ? "Lasting minor injury" : effect <= 5 ? "Scarring" : "No permanent effects";
     return `${result} · Effect ${sign(effect)} · ${severity}`;
   }
   return `${result} · ${entry.success ? "Success" : "Failure"} (Effect ${sign(effect)})`;
@@ -535,10 +567,11 @@ function trainingResult(entry, next) {
   const label = match[1] || match[2];
   const reward = skillOutcome(next.text);
   const gain = next.text.match(/^New career Service skill: (.+) 0\.$/);
-  const retry = next.text.match(/^You already know (.+)\. Roll again|^(.+) already has level 1\.|^(.+) is at the skill cap\./);
+  const retry = next.text.match(/^You already know (.+)\. Roll again|^(.+) already has level 1\.|^(.+) is at the skill cap\.|^(.+) is unavailable to this species\./);
   const outcome = reward ? `${reward.text.includes("→") ? "" : "Gained "}${reward.text}`
     : gain ? `Gained ${gain[1]} 0`
-    : retry ? `${retry[1] || retry[2] || retry[3]} ${retry[3] ? "at the skill cap" : "already known"} — reroll` : null;
+    : retry ? `${retry[1] || retry[2] || retry[3] || retry[4]} ${retry[4] ? "unavailable to this species"
+      : retry[3] ? "at the skill cap" : "already known"} — reroll` : null;
   return outcome ? `${label} roll ${entry.dice[0]} · ${outcome}` : null;
 }
 
@@ -551,10 +584,23 @@ function logTermNumber(entry) {
   return entry.term + Number(isCareerSwitch(entry));
 }
 
+const revenantReturn = "Returned as a Revenant after mustering out.";
+
+function revenantChanges(entries = character.state.log) {
+  const index = entries.findIndex(entry => entry.text === revenantReturn);
+  if (index < 2) return [];
+  return entries.slice(index - 2, index);
+}
+
 function logHighlights(entries, {scene = false} = {}) {
   const results = [];
   const lastReset = entries.findLastIndex(entry => entry.text.startsWith("Returned to characteristic assignment"));
   const lastBackground = entries.findLastIndex(entry => entry.text.startsWith("Background:"));
+  const lastSpecies = entries.findLastIndex(entry => entry.text.startsWith("Species selected:"));
+  const lastAssignment = entries.findLastIndex(entry => entry.text === "Assigned characteristics.");
+  const adjustments = STATS.filter(key => Object.hasOwn(character.derived.species_adjustments, key))
+    .map(key => `${key} ${sign(character.derived.species_adjustments[key])}`);
+  const transformation = revenantChanges(entries);
   let eventTitle;
   for (let i = 0; i < entries.length; i++) {
     const entry = entries[i];
@@ -565,7 +611,22 @@ function logHighlights(entries, {scene = false} = {}) {
     const spentRoll = ["Gold roll", "Material roll"].includes(line);
     const event = character.narrative[entry.id];
     let text = line;
+    if (line.startsWith("Species selected:")) {
+      if (i === lastSpecies) {
+        const species = character.state.species;
+        results.push({entry, text: `Species: ${catalog.species[species].name}.`});
+        if (species === "centaur" && lastAssignment <= Math.max(lastSpecies, lastReset)
+            && Object.hasOwn(character.derived.species_adjustments, "STR")) {
+          const {STR, END} = character.derived.species_adjustments;
+          results.push({entry, text: `Centaur adjustment rolls · STR ${sign(STR)} · END ${sign(END)}.`});
+        }
+      }
+      continue;
+    }
+    if (/^Centaur (STR|END) adjustment$/.test(line)) continue;
     if (i <= lastReset && !entry.dice.length) continue;
+    if (line.includes(" starting adjustments:") || transformation.includes(entry)) continue;
+    if (line === "Assigned characteristics." && i !== lastAssignment) continue;
     if (!entry.term && i === lastBackground && skillOutcome(next?.text)) {
       text = `${line} Gained ${skillOutcome(next.text).text}.`;
       i++;
@@ -593,7 +654,19 @@ function logHighlights(entries, {scene = false} = {}) {
       text = `${name} campaign package · ${skill} ${prior} → 1.`;
       i++;
     } else if (line === "Assigned characteristics." && character.initial_assignment) {
-      text = `Assigned characteristics · ${STATS.map((key, index) => `${key} ${character.initial_assignment[index]}`).join(" · ")}.`;
+      text = `Assigned base characteristics · ${STATS.map((key, index) => `${key} ${character.initial_assignment[index]}`).join(" · ")}.`;
+      if (adjustments.length) {
+        results.push({entry, text});
+        text = `${catalog.species[character.state.species].name} adjustments · ${adjustments.join(" · ")}.`;
+      }
+    } else if (line === revenantReturn) {
+      const changes = transformation.map(transition).filter(Boolean);
+      if (changes.length) text = `${line.slice(0, -1)} · ${changes.join(" · ")}.`;
+    } else if (/^Chose language\.$/i.test(line) && next?.text === "Gained Language.") {
+      text = `${eventTitle ? eventTitle + " · " : ""}Gained an additional language.`;
+      i++;
+    } else if (line === "Gained Language.") {
+      text = `${eventTitle ? eventTitle + " · " : ""}Gained an additional language.`;
     } else if (line.startsWith("Saved a spell draft") || (!entry.dice.length &&
         (line.endsWith("?") || /^Choose |^Roll .*to /.test(line)))) {
       continue;
@@ -608,12 +681,13 @@ function logHighlights(entries, {scene = false} = {}) {
       i++;
     } else if (line.startsWith("Spent on package")) {
       const coins = [];
+      let allowance = null;
       let packageEnded = false;
       while (entries[i + 1]) {
         const item = entries[i + 1].text;
         const budget = item.match(/^Gained (\d+) × .*equipment package budget/);
         if (budget) {
-          coins.push(`a ${budget[1]} GP referee package allowance`);
+          allowance = budget[1];
           packageEnded = true;
         } else if (item.startsWith("Equipment package includes ")) {
           packageEnded = true;
@@ -624,7 +698,9 @@ function logHighlights(entries, {scene = false} = {}) {
         }
         i++;
       }
-      text = `Purchased ${careerTitle(entry.career) || character.derived.career_name} equipment package${coins.length ? `, including ${coins.join(", ")}` : ""}.`;
+      const career = careerTitle(entry.career) || character.derived.career_name;
+      text = allowance ? `${career} starting equipment allowance · ${allowance} GP for referee-approved gear and remaining coins.`
+        : `Purchased ${career} equipment package${coins.length ? `, including ${coins.join(", ")}` : ""}.`;
     } else if (line.startsWith("Spent on ") && next?.dice.length) {
       continue;
     } else if ((line === "Potion tens" || line === "Familiar group") &&
@@ -644,6 +720,13 @@ function logHighlights(entries, {scene = false} = {}) {
         text += ` · ${transition(next) || displayOutcome(next.text)}`;
         i++;
       }
+    } else if (line === "Permanent injury detail" && injuryOutcomes.has(next?.text)) {
+      const outcome = next.text.slice("Gained ".length, -1);
+      text = `Permanent injury roll ${entry.total} · ${outcome}.`;
+      i++;
+    } else if (line === "Gained Physical injury." &&
+               (next?.text.startsWith("Injury reduced ") || entries[i + 2]?.text.startsWith("Injury reduced "))) {
+      continue;
     } else if (entry.dice.length) {
       text = `${line} · ${rollText(entry)}`;
       const avoided = character.history_details?.[entry.id]?.avoidance;
@@ -657,6 +740,11 @@ function logHighlights(entries, {scene = false} = {}) {
     } else if (/^Chose (STR|DEX|END|INT|EDU|SOC)\./.test(line) &&
         next?.text.startsWith(`Injury reduced ${line.slice(6, 9)} to `)) {
       continue;
+    } else if (line.startsWith("Injury reduced ") && transition(entry)) {
+      const changes = [transition(entry)];
+      while (entries[i + 1]?.term === entry.term && entries[i + 1].text.startsWith("Injury reduced ") &&
+             transition(entries[i + 1])) changes.push(transition(entries[++i]));
+      text = `Injury reduced ${changes.join(" · ")}.`;
     } else if (line.startsWith("Aging reduced ") && transition(entry)) {
       const changes = [transition(entry)];
       while (entries[i + 1]?.term === entry.term && entries[i + 1].text.startsWith("Aging reduced ") &&
@@ -801,7 +889,8 @@ function renderScene() {
   const newRewards = state.assets.filter(asset => scene && asset.id >= scene.first_entry && character.reward_references[asset.id]);
   for (const asset of newRewards) {
     const ref = character.reward_references[asset.id];
-    rollPanel.append(referenceDetails(asset.label.replace(/^Potion: /, ""), ref.description, ref.pages));
+    rollPanel.append(referenceDetails(startingAllowanceTitle(asset) || asset.label.replace(/^Potion: /, ""),
+      ref.description, ref.pages));
   }
   if (scene?.changes.length) {
     addList(rollPanel, "Characteristic and DM changes", scene.changes.map(changesText));
@@ -842,27 +931,52 @@ function scorePreview(stat, base) {
   const change = character.derived.species_adjustments[stat];
   const effective = effectiveScore(stat, base);
   const dm = sign(Math.floor(effective / 3) - 2);
-  return change ? `${base} ${sign(change)} → ${effective} · DM ${dm}` : `${effective} · DM ${dm}`;
+  return change ? `Base ${base} ${sign(change)} → ${effective} · DM ${dm}` : `${effective} · DM ${dm}`;
 }
 
 function candidateCareers() {
   const {state} = character;
   const humanCareers = state.species === "human" || state.species === "revenant" || state.options.nonhuman_human_careers;
-  return catalog.careers.filter(career => career.id === state.species || (humanCareers && !catalog.species[career.id]));
+  const dedicated = catalog.careers.find(career => career.id === state.species);
+  const humans = humanCareers ? catalog.careers.filter(career => !catalog.species[career.id]) : [];
+  return dedicated ? [dedicated, ...humans] : humans;
+}
+
+const assignmentDraftKey = id => `soc2-assignment-${id}`;
+
+function readAssignmentDraft() {
+  try {
+    const values = JSON.parse(sessionStorage.getItem(assignmentDraftKey(character.id)));
+    return Array.isArray(values) && values.length === STATS.length ? values : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveAssignmentDraft(values) {
+  sessionStorage.setItem(assignmentDraftKey(character.id), JSON.stringify(values));
 }
 
 function assignment() {
   const {state} = character;
-  if (!assigned.length) assigned = Object.keys(state.characteristics).length
-    ? [...(character.initial_assignment || STATS.map(stat => state.characteristics[stat]))] : [...state.scores];
+  if (!assigned.length) {
+    const saved = readAssignmentDraft();
+    const sortScores = scores => [...scores].sort((a, b) => a - b).join(",");
+    const validDraft = saved?.every(Number.isInteger) && sortScores(saved) === sortScores(state.scores);
+    assigned = validDraft ? saved : [...(character.initial_assignment || state.scores)];
+  }
   if (pickedStat !== null) byId("explanation").textContent = `Select a second characteristic to swap with ${catalog.stats[STATS[pickedStat]]}.`;
   else byId("explanation").textContent = "Select a characteristic, then select a second one to swap their scores.";
   const grid = element("div", undefined, "decision-grid");
+  if (Object.keys(character.derived.species_adjustments).length) {
+    controls.append(element("p", "Swap the base scores. Each species adjustment applies to its own characteristic. Reset restores the original base order and keeps any adjustment dice."));
+  }
   STATS.forEach((stat, index) => {
     const button = decisionButton(stat, () => {
       if (pickedStat !== null && pickedStat !== index) {
         swapFeedback = `Swapped ${catalog.stats[STATS[pickedStat]]} and ${catalog.stats[stat]}.`;
         [assigned[index], assigned[pickedStat]] = [assigned[pickedStat], assigned[index]];
+        saveAssignmentDraft(assigned);
         pickedStat = null;
       } else {
         pickedStat = pickedStat === index ? null : index;
@@ -886,8 +1000,9 @@ function assignment() {
     `Stamina ${end} · Lifeblood ${2 * end} · Total skill capacity ${capacity}`),
     decisionButton("Reset assignment", () => {
       assigned = [...state.scores];
+      saveAssignmentDraft(assigned);
       pickedStat = null;
-      swapFeedback = "Restored the original scores.";
+      swapFeedback = "Restored the original base score order. Species adjustments are unchanged.";
       renderControls();
     }, "btn"), decisionButton(labels.assign, () => submit({kind: "assign", scores: assigned})));
   if (state.species !== "human" && candidateCareers().some(career => Object.keys(career.prerequisites).length)) {
@@ -897,8 +1012,8 @@ function assignment() {
 
 function skillDetail(skill) {
   const level = character.state.skills[skill];
-  const health = skill === "Athletics" ? ` ${healthChange(1)}` : "";
-  return `${level === undefined ? "Untrained" : level} → ${(level || 0) + 1}. ${catalog.skills[skill] || ""}${health}`;
+  const detail = skill === "Athletics" ? healthChange(1) : catalog.skills[skill] || "";
+  return `${level === undefined ? "Untrained" : level} → ${(level || 0) + 1}. ${detail}`;
 }
 
 function choiceCards(kind, values, groups, container = controls) {
@@ -931,8 +1046,8 @@ function choiceCards(kind, values, groups, container = controls) {
       tile.append(selectionLabel(radio, card.label || card.value));
       if (card.detail) tile.append(element("p", card.detail));
       if (card.content) tile.append(card.content);
-      if (card.skill) tile.append(skillReference(card.skill, "Details", true));
       if (card.branches?.length) tile.append(consequenceList(card.branches));
+      if (card.skill) tile.append(skillReference(card.skill, "Details", true));
       enableCardSelection(tile, radio);
       radio.addEventListener("change", () => {
         drafts.set(kind, card.value);
@@ -959,7 +1074,8 @@ function careerPreview(career) {
   const preview = element("div", undefined, "career-preview");
   const prereqs = Object.entries(career.prerequisites).map(([key, score]) =>
     `${key} ${score}+ (current ${character.state.characteristics[key]})`);
-  preview.append(element("p", prereqs.length ? `Entry requirement: ${prereqs.join(", ")}.` : "Open to all applicants."));
+  preview.append(element("p", catalog.species[career.id] ? `Available to ${career.name} characters.`
+    : prereqs.length ? `Entry requirement: ${prereqs.join(", ")}.` : "Open to all applicants."));
   preview.append(element("p", career.martial ? "Martial career: −1 on injury checks." : "No career modifier on injury checks."));
   if (career.special) preview.append(element("p", career.special));
   const table = element("table");
@@ -993,7 +1109,10 @@ function careerPicker({switching = false} = {}) {
   const {actions, derived, state} = character;
   const key = switching ? "switch-career" : "career";
   const kind = switching ? "switch" : "enter";
-  const selected = catalog.careers.find(career => career.id === drafts.get(key));
+  const careers = candidateCareers();
+  const soleDedicated = !switching && careers.length === 1 && careers[0].id === state.species
+    && actions.enter?.includes(careers[0].name);
+  const selected = soleDedicated ? careers[0] : careers.find(career => career.id === drafts.get(key));
   const grid = element("div", undefined, "decision-grid career-grid");
   function cancelSwitch() {
     drafts.delete("switch-preview");
@@ -1005,7 +1124,7 @@ function careerPicker({switching = false} = {}) {
     controls.append(element("h3", "Explore a career switch"),
       decisionButton("Cancel career switch", cancelSwitch, "btn"));
   }
-  for (const career of candidateCareers()) {
+  for (const career of careers) {
     const eligible = actions[kind]?.includes(career.name);
     const reasons = derived.eligible_careers[career.name] || [];
     const status = switching && career.id === state.career ? "Current career"
@@ -1025,7 +1144,7 @@ function careerPicker({switching = false} = {}) {
   if (state.species !== "human" && state.species !== "revenant" && !state.options.nonhuman_human_careers) {
     controls.append(element("p", "This lifepath uses its species career. Other careers require the referee option in Generation settings before creation."));
   }
-  if (selected && candidateCareers().includes(selected)) {
+  if (selected) {
     const details = element("section", undefined, "decision-card selected-career");
     details.append(element("h3", selected.name), careerPreview(selected));
     if (switching && actions.switch.includes(selected.name)) {
@@ -1149,6 +1268,12 @@ function benefitTable(career, mode = "preview") {
 }
 
 function packagePreview(career, panel, {showTerms = false} = {}) {
+  if (career.package_budget) {
+    panel.append(element("h3", "Starting equipment allowance"),
+      element("p", `Spend one ${career.name} retirement benefit to receive a ${career.package_budget} GP allowance for referee-approved starting equipment and leftover coins.`),
+      element("p", "Agree on gear and any unspent coins with your referee. Record the result in the allowance note. Core rulebook p. 56."));
+    return;
+  }
   const money = [
     ...(career.package_gold ? [`${career.package_gold} GP`] : []),
     ...(career.package_silver ? [`${career.package_silver} SP`] : []),
@@ -1166,10 +1291,6 @@ function packagePreview(career, panel, {showTerms = false} = {}) {
         ? "At retirement, this package costs 1 benefit from this career. You can purchase one package per distinct career."
         : "At retirement, this package costs 1 benefit. This save allows one equipment package per character."));
     }
-  }
-  if (career.package_budget) {
-    panel.append(element("p", `Agree on suitable gear with your referee. The total allowance is ${career.package_budget} GP, including any leftover gold (core p. 56).`));
-    return;
   }
   if (money.length || showTerms) panel.append(element("p", `Includes ${money.join(", ") || "0 GP"}.`));
   const items = element("ul", undefined, "package-items");
@@ -1588,6 +1709,8 @@ function spellPicker() {
       (state.forgotten_spells ? ` · Forgotten spells ${state.forgotten_spells}` : "")),
     referenceDetails("Casting and learning rules",
       "At character creation, select starting spells from either category. Roll Sorcery/INT 8+ to cast a known spell. Untrained casters take −3. A natural 12 or Effect +4 or better is a critical success and adds 1 Corruption. A natural 2 or Effect −4 or worse causes a Mishap. Default casting time is 10 minutes. Where an entry permits channeling, cast in one round at −2 (−6 for 2d6-turn rituals) and gain 1 Corruption total. Learning from a scroll or codex takes one week per attempt and a Sorcery/EDU 8+ check. A natural 2 destroys that formula and a natural 12 succeeds.", "177–180, 193"));
+  const refereeNote = dwarvenSpellNotice(state);
+  if (refereeNote) panel.append(refereeNote);
   if (state.thematic_spells) {
     panel.append(element("p", `${counted(state.thematic_spells, "spell")} must fit your spirit animal. Agree the choice with your referee and record it in its entitlement notes.`));
   }
@@ -1682,8 +1805,11 @@ function retirementControls() {
       }, "decision-card career-card");
       pool.setAttribute("aria-pressed", String(current));
       pool.disabled = !remaining;
-      const packageStatus = character.equipment_packages.includes(id) ? "Equipment package purchased"
-        : state.package && character.data_version === "human-5" ? "Legacy package limit reached" : "Equipment package unclaimed";
+      const allowance = catalog.careers.find(item => item.id === id)?.package_budget;
+      const packageStatus = character.equipment_packages.includes(id)
+        ? allowance ? "Starting equipment allowance claimed" : "Equipment package purchased"
+        : state.package && character.data_version === "human-5" ? "Legacy package limit reached"
+          : allowance ? "Starting equipment allowance unclaimed" : "Equipment package unclaimed";
       pool.append(element("span", counted(remaining, "benefit")), element("span", packageStatus));
       pools.append(pool);
     }
@@ -1694,7 +1820,8 @@ function retirementControls() {
     ["gold", "Roll for gold", "Gain spendable gold."],
     ["material", "Roll for a material benefit", "Gain an allowance, item, ally, or other career reward."],
     ["exchange", "Exchange a benefit for a skill", "Raise one eligible skill by one level."],
-    ["package", "Purchase the equipment package", "Receive your career’s starting gear and coins."],
+    ["package", career.package_budget ? "Claim starting equipment allowance" : "Purchase the equipment package",
+      career.package_budget ? `${career.package_budget} GP for referee-approved gear and leftover coins.` : "Receive your career’s starting gear and coins."],
   ];
   const grid = element("div", undefined, "decision-grid");
   for (const [kind, title, detail] of options) {
@@ -1709,7 +1836,7 @@ function retirementControls() {
     button.append(element("span", `${detail} Costs 1 benefit.`));
     if (button.disabled) button.append(element("span", kind === "exchange"
       ? state.retirement_rolling ? "Unavailable after random benefit rolling begins." : "No eligible improvements remain."
-      : "Equipment package already purchased."));
+      : career.package_budget ? "Starting equipment allowance already claimed." : "Equipment package already purchased."));
     grid.append(button);
   }
   controls.append(grid);
@@ -1727,9 +1854,10 @@ function retirementControls() {
     bonus.type = "checkbox";
     if (selected === "package") {
       packagePreview(career, panel);
-      panel.append(element("p", ["human-6", "species-1"].includes(character.data_version)
-        ? "You can purchase one equipment package per distinct career."
-        : "This save allows one equipment package per character."));
+      panel.append(element("p", career.package_budget ? "You can claim this allowance once for this career."
+        : ["human-6", "species-1"].includes(character.data_version)
+          ? "You can purchase one equipment package per distinct career."
+          : "This save allows one equipment package per character."));
     } else {
       panel.append(benefitTable(career, selected),
         element("p", selected === "gold"
@@ -1744,7 +1872,8 @@ function retirementControls() {
         panel.append(element("p", "Confirming your first random roll permanently closes skill exchanges.", "next-step"));
       }
     }
-    panel.append(decisionButton(`Confirm: ${labels[selected]}`, () =>
+    const confirm = selected === "package" && career.package_budget ? "Claim starting equipment allowance" : labels[selected];
+    panel.append(decisionButton(`Confirm: ${confirm}`, () =>
       submit({kind: selected, ...(bonus.checked ? {use_bonus: true} : {})})));
   }
   panel.append(decisionButton("Cancel benefit choice", () => {
@@ -1854,13 +1983,11 @@ function renderControls() {
     }
   }
   if (actions.change_species) {
-    const choices = speciesPicker(character.state.species, selection => {
-      confirm.disabled = selection === character.state.species;
-    });
-    const confirm = decisionButton("Confirm species change", () => submit({kind: "change_species", value: choices.value()}));
-    confirm.disabled = true;
-    choices.panel.append(confirm);
-    controls.append(choices.panel);
+    controls.append(decisionButton("Change Species", () => {
+      drafts.set("species-picker-open", true);
+      render();
+      byId("phase-title").focus();
+    }, "btn"));
   }
 }
 
@@ -1885,14 +2012,15 @@ function pointAssignment() {
   status.setAttribute("role", "status");
   const derived = element("p", undefined, "allocation-derived");
   const eligibility = element("div");
-  const slots = STATS.map(stat => {
+  const saved = readAssignmentDraft();
+  const slots = STATS.map((stat, index) => {
     const card = element("div", undefined, "decision-card point-card");
     const input = element("input");
     input.type = "number";
     input.min = String(minimum);
     input.max = String(maximum);
     input.step = "1";
-    input.value = drafts.get(`points-${stat}`) ?? character.initial_assignment?.[STATS.indexOf(stat)] ?? 7;
+    input.value = saved?.[index] ?? character.initial_assignment?.[index] ?? 7;
     input.setAttribute("aria-label", stat);
     function step(delta) {
       const before = input.valueAsNumber;
@@ -1918,11 +2046,11 @@ function pointAssignment() {
   }, "btn");
   function update() {
     const values = scores();
+    saveAssignmentDraft(slots.map(({input}) => input.value));
     const total = values.reduce((sum, score) => sum + (Number.isFinite(score) ? score : 0), 0);
     const usable = score => Number.isInteger(score) && score >= minimum && score <= maximum;
     slots.forEach(({stat, input, minus, plus, modifier}, index) => {
       const score = values[index];
-      drafts.set(`points-${stat}`, input.value);
       input.setAttribute("aria-invalid", String(!usable(score)));
       modifier.textContent = usable(score) ? character.derived.species_adjustments[stat] ? scorePreview(stat, score) : `DM ${sign(Math.floor(score / 3) - 2)}` : "DM —";
       minus.disabled = !Number.isInteger(score) || score <= minimum;
@@ -1945,6 +2073,9 @@ function pointAssignment() {
   const buttons = element("div", undefined, "allocation-buttons");
   buttons.append(reset, save);
   controls.append(grid, status, derived);
+  if (Object.keys(character.derived.species_adjustments).length) {
+    controls.append(element("p", "The inputs are base scores. Reset restores the base allocation and preserves species adjustments."));
+  }
   if (candidateCareers().some(career => Object.keys(career.prerequisites).length)) {
     controls.append(element("h3", "Restricted career eligibility"), eligibility);
   }
@@ -1953,10 +2084,11 @@ function pointAssignment() {
 }
 
 function speciesPicker(initial, onChange) {
-  const panel = element("details", undefined, "species-picker");
-  const summary = element("summary", `Choose species · ${catalog.species[initial].name}`);
+  const panel = element("fieldset", undefined, "species-picker");
+  const legend = element("legend", "Species");
   const grid = element("div", undefined, "decision-grid");
   let selected = initial;
+  const cached = character?.state.log.filter(entry => /^Centaur (STR|END) adjustment$/.test(entry.text)) || [];
   for (const [key, spec] of Object.entries(catalog.species)) {
     const card = element("article", undefined, "decision-card option-card");
     const input = element("input");
@@ -1965,31 +2097,54 @@ function speciesPicker(initial, onChange) {
     input.checked = key === initial;
     input.addEventListener("change", () => {
       selected = key;
-      summary.textContent = `Choose species · ${spec.name}`;
       onChange(key);
     });
     const adjustments = [
       ...Object.entries(spec.adjustments).map(([stat, value]) => `${stat} ${sign(value)}`),
-      ...spec.random_adjustments.map(stat => `${stat} +1d6`),
+      ...spec.random_adjustments.map(stat => {
+        const prior = cached.find(entry => entry.text === `Centaur ${stat} adjustment`);
+        return prior ? `${stat} ${sign(prior.total)} (rolled)` : `${stat} +1d6`;
+      }),
     ];
-    const route = key === "human" ? "Human careers and background skill."
+    const route = key === "human" ? "Human careers and a background skill."
       : spec.after_retirement ? "Human career first. Abilities apply after mustering out."
-      : "Dedicated career. Human careers require referee permission.";
+      : "Dedicated career. Human careers with referee permission.";
     card.dataset.available = "true";
     card.dataset.species = key;
     card.append(selectionLabel(input, spec.name), element("p", spec.description),
       element("p", adjustments.join(" · ") || "Standard characteristics"),
       element("p", route));
-    if (spec.abilities.length) card.append(element("p", spec.abilities.slice(0, 3).map(ability => ability.name).join(" · ")));
-    card.append(referenceDetails(spec.name, spec.description, spec.page, [
-      route, ...(key !== "human" ? ["Species replaces the background skill. One fewer trait."] : []),
-      ...spec.abilities.map(ability => `${ability.name}. ${ability.description}`),
-    ], {popover: true, label: "Details"}));
+    if (spec.abilities.length) card.append(element("p", spec.abilities.slice(0, 2).map(ability => ability.name).join(" · ")));
+    card.append(detailPopover(spec.name, container => {
+      container.append(element("p", route));
+      if (key !== "human") container.append(element("p", "Species replaces the background skill. One fewer trait."));
+      for (const ability of spec.abilities) {
+        const text = element("p", undefined, "species-ability-detail");
+        text.append(element("strong", `${ability.name}: `), ability.description);
+        container.append(text);
+      }
+      container.append(sourceExcerpt(spec.page));
+    }, "Details"));
     enableCardSelection(card, input);
     grid.append(card);
   }
-  panel.append(summary, grid);
+  panel.append(legend, grid);
   return {panel, value: () => selected};
+}
+
+function speciesChangeForm() {
+  byId("phase-title").textContent = "Change species";
+  byId("explanation").textContent = "Review a species and confirm to return to your base scores.";
+  byId("last-roll").replaceChildren();
+  const current = character.state.species;
+  const picker = speciesPicker(current, selection => { confirm.disabled = selection === current; });
+  const confirm = decisionButton("Confirm species change", () => submit({kind: "change_species", value: picker.value()}));
+  confirm.disabled = true;
+  controls.append(picker.panel, confirm, decisionButton("Cancel species change", () => {
+    drafts.delete("species-picker-open");
+    render();
+    byId("phase-title").focus();
+  }, "btn"));
 }
 
 function creationForm() {
@@ -2001,7 +2156,6 @@ function creationForm() {
   const stored = sessionStorage.getItem(SPECIES_DRAFT);
   const species = speciesPicker(Object.hasOwn(catalog.species, stored) ? stored : "human",
     key => sessionStorage.setItem(SPECIES_DRAFT, key));
-  species.panel.open = species.value() !== "human";
   form.append(species.panel);
   const review = element("section");
   review.id = "generation-settings-review";
@@ -2016,7 +2170,7 @@ function creationForm() {
         dialog.close();
       }));
       dialog.showModal();
-    }, "btn"), element("button", "Begin lifepath", "btn primary"));
+    }, "btn"), element("button", "Confirm species and begin lifepath", "btn primary"));
   form.addEventListener("submit", event => {
     event.preventDefault();
     perform(async () => {
@@ -2048,6 +2202,7 @@ function render(resetLog = false) {
     return;
   }
   const {state, actions, derived, scene} = character;
+  if (actions.change_species && drafts.has("species-picker-open")) return speciesChangeForm();
   let [title, description] = phases[state.phase];
   if (state.career && ["service", "switch_service", "train", "event", "continue", "resolve"].includes(state.phase)
       && scene?.kind !== "benefit") {

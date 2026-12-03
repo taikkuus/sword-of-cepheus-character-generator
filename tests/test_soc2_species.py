@@ -133,6 +133,8 @@ def test_complete_species_lifepath(journal_api, key):
     game.act("acknowledge")
     assert game.state["packaged_careers"] == [game.state["career"]]
     if key != "revenant":
+        assert game.state["gold"] == 0
+        game.reject("package")
         assert any(asset["count"] == CAREERS[key][4][2] and asset["label"].endswith("equipment package budget (GP)")
                    for asset in game.state["assets"])
     while game.state["phase"] == "benefits":
@@ -310,9 +312,17 @@ def test_change_species_reuses_rolled_array_and_centaur_dice(journal_api):
     assert game.state["characteristics"] == {"STR": 14, "DEX": 0, "END": 11, "INT": 3, "EDU": 4, "SOC": 5}
     assert not game.view["derived"]["spell_allowance"]
     game.act("back_to_stats")
-    game.reject("change_species", value="gnome")
-    game.act("assign", scores=[12, 2, 6, 3, 4, 5])
+    game.act("change_species", value="human")
+    assert game.view["initial_assignment"] == [12, 2, 6, 3, 4, 5]
+    game.act("change_species", value="centaur")
+    game.reject("roll_species")
+    assert game.view["initial_assignment"] == [12, 2, 6, 3, 4, 5]
+    game.resume()
+    game.act("assign", scores=game.view["initial_assignment"])
     assert game.state["characteristics"]["END"] == 11
+    assert sum(row["text"] == "Centaur END adjustment" for row in game.state["log"]) == 1
+    game.act("enter", value="Centaur")
+    game.reject("change_species", value="human")
     game.resume()
 
 
@@ -383,17 +393,91 @@ def test_dwarf_sorcery_reroll_does_not_consume_training(journal_api):
     game.resume()
 
 
-def test_centaur_better_injury_and_academic_roll_ignore_edu():
+def test_dwarf_sorcery_reroll_after_switch_does_not_consume_service(journal_api):
+    game = new_game(journal_api, "dwarf", training="roll", switching=True, nonhuman_human_careers=True)
+    game.act("assign", scores=[5, 6, 7, 8, 9, 10])
+    game.act("enter", value="Dwarf")
+    game.act("roll_service", faces=(1,))
+    game.act("roll_training", value="Specialist", faces=(2,))
+    game.act("roll_training", value="Specialist", faces=(3,))
+    game.act("event", faces=(6, 6))
+    game.act("acknowledge")
+    game.act("switch", value="Sorcerer")
+    game.act("roll_switch_service", faces=(6,))
+    assert game.state["phase"] == "switch_service"
+    assert game.state["picks"] == 2
+    assert "Sorcery" not in game.state["skills"]
+    game.resume()
+    game.act("roll_switch_service", faces=(1,))
+    assert game.state["skills"]["Natural Philosophy"] == 0
+    assert game.state["phase"] == "train" and game.state["picks"] == 2
+
+
+def test_dwarf_sorcery_checks_and_independent_spell_reward(journal_api):
+    game = new_game(journal_api, "dwarf", nonhuman_human_careers=True, campaign_packages=True)
+    game.act("assign", scores=[5, 6, 7, 8, 9, 10])
+    game.act("enter", value="Sorcerer")
+    game.reject("service", value="Sorcery")
+    game.act("service", value="Alchemy")
+    game.reject("train", value="Sorcery")
+    game.train("Artifice", "Insight")
+    game.act("event", faces=(2, 3))
+    game.act("roll_step", faces=(4, 4))
+    check = game.state["log"][-2]
+    assert (check["text"], check["total"], check["modifier"], check["success"]) == ("Sorcery check", 8, 0, True)
+    game.act("acknowledge")
+    game.act("continue")
+    game.train("Alchemy", "Artifice")
+    game.act("event", faces=(3, 4))
+    game.act("resolve", value="Village")
+    game.act("roll_step", faces=(6, 6))
+    game.act("roll_step", faces=(1, 1))
+    assert set(game.view["actions"]["resolve"]) == {"Alchemy", "Artifice"}
+    game.reject("resolve", value="Sorcery")
+    game.act("resolve", value="Artifice")
+    game.act("acknowledge")
+    game.act("retire")
+    game.reject("exchange", value="Sorcery")
+    game.act("material", faces=(2,))
+    assert game.state["spell_rewards"] == 1
+    game.act("acknowledge")
+    while "gold" in game.view["actions"]:
+        game.act("gold", faces=(1,))
+        game.act("acknowledge")
+    assert all("Sorcery" not in skills for skills in game.view["campaign_packages"].values())
+    game.act("skip_campaign")
+    assert "Requires Sorcery" in game.view["trait_choices"]["reasons"]["Spells"]
+    game.reject("trait", value="Spells")
+    game.resume()
+    game.act("spells_batch", spells=[game.view["actions"]["spell"][0]])
+    game.act("finalize")
+    assert len(game.state["known_spells"]) == 1 and "Sorcery" not in game.state["skills"]
+    game.resume()
+
+
+def test_dwarf_non_choice_sorcery_event_grant_is_referred():
+    state = event_state("dwarf", 8)
+    level = state.skill_total
+    rules.event_skill(state, "Sorcery")
+    assert state.skill_total == level
+    assert state.assets[-1].label == "Referee review: Dwarf cannot learn Sorcery"
+    assert not state.pending
+
+
+def test_centaur_better_injury_effect():
     state = event_state("centaur", 2)
     command(state, "roll_step", 1, 1)
     command(state, "roll_step", 5, 6)
     assert "higher injury Effect" in state.log[-2].text
     assert not state.pending
+
+
+@pytest.mark.parametrize("face, skill", [(4, "Govern"), (6, "Sorcery")])
+def test_centaur_academic_roll_ignores_edu(face, skill):
     state = event_state("centaur", 5)
-    # A separate fixture below the regular EDU threshold.
     state.characteristics["EDU"] = 5
-    command(state, "roll_step", 6)
-    assert state.skills["Sorcery"] == 1
+    command(state, "roll_step", face)
+    assert state.skills[skill] == 1
 
 
 @pytest.mark.parametrize("species,location_roll,check_faces,advantage", [

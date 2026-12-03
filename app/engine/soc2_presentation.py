@@ -141,6 +141,8 @@ def consequences(effects, state=None):
 
 
 def reward_reference(label):
+    if label.endswith(" equipment package budget (GP)"):
+        return {"pages": "56", "description": "This allowance is for starting gear and any unspent coins. Agree on the equipment and leftover gold with the referee and record them here."}
     if label.startswith("Potion: "):
         return reference.REWARDS.get(label.removeprefix("Potion: "))
     if label.startswith("Familiar: "):
