@@ -26,7 +26,7 @@ Core p. 74 replaces the human background skill with species and reduces the trai
 - Species definitions live in the fantasy rules catalog. Dedicated careers use the same typed career and event models as human careers. Shared training, injury, term, benefit and finalization actions use the existing server validation and injected dice.
 - New browser characters use the species-capable rules profile `species-1`, including the default Human choice. API clients omitting the species keep the former `human-6` defaults. Existing saves replay under their recorded rules profiles. Schema 2 gains defaulted species and special-effect fields, plus an original species for replay. The journal retains species changes and rolls so restoration cannot grant the same adjustment twice.
 - Generation applies the selected method to base scores. A species adds its adjustments after assignment. The project 2–12 allocation bounds and 42-point budget apply to the base values. Effective scores may reach zero or exceed 12 (core p. 26 includes both score bands). Aging crises only trigger on a fresh reduction to zero. Revenant transformation uses a zero floor if the late SOC loss would take it below zero.
-- The Centaur description calls for +1d6 to STR and END (p. 92). This implementation uses two independent rolls before assignment and retains the base array and bonus dice when reconsidering species before confirming characteristics.
+- The Centaur description calls for +1d6 to STR and END (p. 92). This implementation uses two independent rolls before assignment and retains the base array and bonus dice when reconsidering species before career entry, including after returning from characteristic confirmation.
 - All species begin at 14 and start aging checks after term four. The age on the sheet uses the actual term lengths. Aging uses the completed-term penalty and the printed species bonus regardless of years spent under variable terms (pp. 29, 70, 76, 82, 86).
 - The Revenant starts a human career without the referee toggle, keeps the species-wide background and trait rules on p. 74 and transforms once after benefit spending. Human career eligibility uses its pre-transformation characteristics. Its language follows its human origin. Skill capacity, additional languages and optional rank use final scores.
 - Dedicated careers have no martial rating in their source entries and use the ordinary injury DM. Human careers retain the existing classifications. For Centaur injury rows, “higher result” means the higher numerical injury Effect. Draconid and Dwarf career events that explicitly take the worse result use the lower Effect. Centaur Academic uses the printed Advanced Education column even below EDU 8.
@@ -54,33 +54,46 @@ Core p. 74 replaces the human background skill with species and reduces the trai
 - The Troll entry’s acid and fire healing wording does not specify which rate is “normal” (p. 98). The ability shows the printed relationship and asks the referee to determine timing. Flight rest calculations use the book’s worked examples (pp. 78, 94).
 - The source reserves proper names, settings, artwork and detailed examples (printed legal notices and OGL pp. 361–364). The generator uses the generic species and career labels needed for the mechanics, with no publisher art or setting-specific proper names. Confirm those labels and compatibility wording before any wider distribution.
 
-## Local acceptance
+## Final acceptance refinements
 
-1. From `milestone-4`, run `docker compose up --build` and open `http://localhost:2026/soc2`. The Traveller route is `http://localhost:2026/`.
-2. Start a fixed-array **Centaur** with rank enabled. Inspect the STR and END dice, preview career gear, and test an export and import during an event. Compare the final career and innate abilities.
-3. Start a **Dwarf** with Roll training and enable the referee’s human-career option. Preview Sorcerer, verify the Sorcery reroll and confirm you can still learn Alchemy and Artifice.
-4. Start a **Gnome** to test innate spells alongside career spell rewards. Start a **Revenant** to check that the mechanical transformation waits for the last benefit and adds an unfinished mission note.
-5. Start an **Elf** or **Antediluvian** with variable terms to check the fourth-term age screen and the species aging DM. Open a historical Human export and compare its settings and outcomes.
+| Requirement | Delivered and verified |
+|---|---|
+| 1. Species before assignment | The grid opens with Human selected by default and requires confirmation. During assignment, **Change Species** opens a separate view. Details leave the current selection intact. |
+| 2–3. Base scores and adjustment dice | Swaps and point allocations persist during setup navigation and refresh. Returning to Centaur reuses its two recorded dice. Reset restores the base arrangement. Confirmed base scores travel with the journal on export and import. |
+| 4. Setup history | The visible log shows the final species, base scores and signed adjustments. The journal retains the full setup history. |
+| 5–6. Career selection | The sole dedicated career opens its preview and requires **Confirm career**. With human careers enabled, the dedicated career appears first and human prerequisites apply. Printed training order is preserved, including Academic row 4 granting Govern below EDU 8. |
+| 7. Equipment allowance | The preview, retirement controls, receipt and sheet identify the allowance and its referee-approved use. One benefit buys one allowance per distinct career. Its balance is separate from spendable gold. Human packages retain their existing accounting. |
+| 8. Visible outcomes | Permanent injuries combine the recorded die and injury. Characteristic injuries retain before and after scores. Event-granted, species and EDU language entitlements have separate labels. The Revenant's transformation values appear together, with a separate mission entitlement. |
+| 9–10. Dwarf Sorcery and spell rewards | Targeted coverage includes initial and new-career Service, choose and roll training, career events, retirement exchanges and trait prerequisites. Campaign packages have no Sorcery entries. An untrained generation check uses DM +0. Known-spell entitlements stay selectable and carry a referee notice. |
+| 11. Revenant transformation | The browser flow records the injury from END 6 to 5, then checks that the final benefit triggers END 7 and SOC 3. Athletics 2 gives Stamina 9 and Lifeblood 18. The mission stays editable. General non-human background and trait rules apply throughout. |
+| 12–13. Save compatibility | Desktop and mobile complete, export, import and refresh Centaur, Dwarf and Revenant characters. Pre-refinement species-1 saves and the historical Human Barbarian preserve their state and journal on re-export. |
+| 14. Layout and details | The desktop panels use approximately 25% / 55% / 20%, with independently scrolling sidebars. Species and training cards have compact previews and separate Details controls. Species abilities have bold labels. Chromium checks the responsive layout and popover bounds. |
+
+The existing validated species-change action is also available after explicitly returning to assignment before career entry. The original base array and any species dice remain in the journal. Saves retain schema 2 and their recorded rules profiles. Unconfirmed characteristic edits live in the current browser tab. Confirm the assignment before exporting to carry those edits to another tab or browser.
+
+## Targeted local retest
+
+1. Check out the milestone-4 branch, run `docker compose up --build`, and open [the generator](http://localhost:2026/soc2). The inherited Traveller route remains at [the root](http://localhost:2026/).
+2. Start a Centaur. Open a species Details popover without selecting its card. Roll and swap two base scores, then change to Human and back. Check that the swap and both rolls survived. Reset once, confirm, and check the three setup log entries and the automatically opened Centaur career preview.
+3. Resume or import **Centy** and **Dwar**. Review the 50 GP Centaur and 150 GP Dwarf allowances in the relevant previews or on the sheet. Check Dwar's spell notice and the consolidated permanent injury line.
+4. Import **Rev**. Check the combined END and SOC changes on the sheet and in the log, the separately editable mission, and the final Stamina and Lifeblood. Refresh and reopen an exported character to verify the display and persistence.
 
 ## Screenshots
 
 These captures use generated browser-test characters.
 
-- [Species picker](screenshots/milestone-4/species-picker-1280.png)
-- [Centaur characteristic assignment](screenshots/milestone-4/centaur-assignment-1280.png) and [mobile assignment](screenshots/milestone-4/centaur-assignment-390.png)
-- [Dedicated career preview](screenshots/milestone-4/centaur-preview-1280.png)
-- [Completed Centaur sheet](screenshots/milestone-4/centaur-sheet-1280.png)
+- [Species picker](screenshots/milestone-4/species-picker-1280.png) and [Dwarf ability details](screenshots/milestone-4/dwarf-details-1280.png)
+- [Centaur assignment](screenshots/milestone-4/centaur-assignment-1280.png) and [mobile assignment](screenshots/milestone-4/centaur-assignment-390.png)
+- [Dedicated career preview](screenshots/milestone-4/centaur-preview-1280.png) and [allowance confirmation](screenshots/milestone-4/centaur-allowance-1280.png)
+- [Completed Centaur](screenshots/milestone-4/centaur-sheet-1280.png), [Dwarf spell notice](screenshots/milestone-4/dwarf-spell-sheet-1280.png), and [Revenant transformation](screenshots/milestone-4/revenant-transformation-1280.png)
 
-## Verification results
+## Final verification results
 
-| Command or check | Result |
+| Check | Result |
 |---|---|
-| `.venv/bin/python -m pytest -q` | 1,541 passed on merged main. 1,781 passed with Milestone 4, with two inherited Starlette deprecation warnings. |
-| `.venv/bin/python -m pytest -q tests/test_soc2*.py` | 755 fantasy tests passed. |
-| `.venv/bin/python -m pytest -q tests/test_soc2_species.py` | 240 independent non-human tests passed. This includes full lifepaths for all twelve non-human species, all eleven dedicated career tables, and each dedicated retirement outcome. |
-| `.venv/bin/python tests/smoke_all_careers.py` | 514 Traveller paths passed, zero failures. |
-| `SOC2_SCREENSHOTS=/tmp/soc4-screens PYTHONPATH=.:/tmp/cepheus-m0-browser CHROMIUM_PATH=/usr/bin/chromium .venv/bin/python -u -m tests.soc2_browser_smoke` | Existing human and new species browser flows passed at 1280×900 and 390×844. The Centaur flow covered in-progress choices, the completed sheet and reimport. The Halfling flow covered an aging crisis and mandatory retirement. |
-| `docker compose config -q` | Passed. |
-| `docker build --secret id=proxy_ca,src=/etc/ssl/certs/ca-certificates.crt -f /tmp/soc21.Dockerfile -t soc2-milestone4 .` | Passed after the default build encountered the Cloud proxy certificate. The temporary Dockerfile mounted the proxy CA for pip with TLS verification enabled. |
-| `docker run --network none --rm --entrypoint python -i soc2-milestone4 - < /tmp/soc4-docker-smoke.py` | Passed. `/`, `/soc2`, and `/soc2/settings` returned HTTP 200. Tested human creation and deletion, plus Elf creation, adjustment and career eligibility. The image retained the license notices and excluded private references and saves. |
-| Historical export | The supplied `barbarian-1` export retained its original settings, log and all 35 journal entries on round trip. |
+| `.venv/bin/python -m pytest -q` | 1,786 passed, with two inherited Starlette deprecation warnings. |
+| `.venv/bin/python -m pytest -q tests/test_soc2*.py` | 760 fantasy tests passed, including 245 non-human tests. |
+| `.venv/bin/python tests/smoke_all_careers.py` | All 514 Traveller paths passed. |
+| `python -m tests.soc2_browser_smoke` with Playwright and local Chromium | Human, settings and species browser flows passed at 1280×900 and 390×844. Tests covered the Centaur setup and allowance, Dwarf spell selection, Revenant transformation, and Halfling aging. |
+| Docker Compose, build and offline smoke | Compose configuration passed. The hosted environment's normal build hit a TLS trust error. A temporary BuildKit secret supplied the Cloud proxy CA to pip with TLS verification enabled. The resulting image served `/`, `/soc2` and `/soc2/settings` with HTTP 200; Human and Elf save operations passed. The image retained the MIT and rules-content notices and contained no private PDFs, references or saves. |
+| Historical exports | Pre-refinement Centaur, Dwarf and Revenant saves and the supplied Barbarian save retained all 80 journal receipts in total. Non-human re-exports matched apart from their new import IDs. The Barbarian retained its journal, settings and log. |
