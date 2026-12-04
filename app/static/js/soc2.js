@@ -3,7 +3,7 @@
 const API = "/api/soc2";
 const ACTIVE = "soc2-v1-active";
 const LIBRARY = "soc2-v1-library";
-const SPECIES_DRAFT = "soc2-species-draft";
+const CREATION_DRAFT = "soc2-creation-draft";
 const CHARACTER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const STATS = ["STR", "DEX", "END", "INT", "EDU", "SOC"];
 const byId = id => document.getElementById(id);
@@ -13,6 +13,7 @@ let retry = null;
 const notice = byId("notice");
 const controls = byId("controls");
 const catalog = JSON.parse(byId("soc2-catalog").textContent);
+let creationDraft = readCreationDraft();
 const drafts = new Map();
 let assigned = [];
 let pickedStat = null;
@@ -121,6 +122,12 @@ function stageKey(game) {
   return [game.id, state.phase, state.species, scene?.kind, scene?.first_entry, finalStep].join("/");
 }
 
+function resetStagePosition() {
+  const heading = byId("phase-title");
+  heading.closest(".stage").scrollTop = 0;
+  if (matchMedia("(max-width: 840px)").matches) heading.scrollIntoView({block: "start"});
+}
+
 function useCharacter(data) {
   const previousStage = stageKey(character);
   const changedCharacter = character?.id !== data.id;
@@ -141,10 +148,7 @@ function useCharacter(data) {
   rememberCharacter(data);
   localStorage.setItem(ACTIVE, data.id);
   render(changedCharacter);
-  if (previousStage !== stageKey(character)) {
-    byId("phase-title").closest(".stage").scrollTop = 0;
-    if (matchMedia("(max-width: 840px)").matches) byId("phase-title").scrollIntoView({block: "start"});
-  }
+  if (previousStage !== stageKey(character)) resetStagePosition();
   notice.textContent = "Progress saved.";
 }
 
@@ -1010,10 +1014,15 @@ function assignment() {
   }
 }
 
+function skillCardDescription(skill) {
+  return skill === "Athletics" ? "Perform physical feats such as climbing, running, balancing and throwing."
+    : catalog.skills[skill] || "";
+}
+
 function skillDetail(skill) {
   const level = character.state.skills[skill];
-  const detail = skill === "Athletics" ? healthChange(1) : catalog.skills[skill] || "";
-  return `${level === undefined ? "Untrained" : level} → ${(level || 0) + 1}. ${detail}`;
+  const preview = skill === "Athletics" ? ` ${healthChange(1)}` : "";
+  return `${level ?? "Untrained"} → ${(level ?? 0) + 1}. ${skillCardDescription(skill)}${preview}`;
 }
 
 function choiceCards(kind, values, groups, container = controls) {
@@ -1217,14 +1226,20 @@ function outcomeDetail(value) {
   const scene = character.scene;
   const changes = scene?.choices[value] || [];
   const effect = character.state.pending?.options[value]?.[0];
-  if (effect?.op === "skill") {
+  const athleticsCheck = effect?.op === "check" && effect.key === "Athletics";
+  const guaranteedAthletics = athleticsCheck && [effect.passed, effect.failed].every(branch =>
+    branch.some(reward => reward.op === "skill" && reward.key === "Athletics"));
+  if (effect?.op === "skill" || guaranteedAthletics) {
     const current = character.state.skills[effect.key] || 0;
     const ceiling = effect.key === "Jack o’ Trades" ? Math.min(3, character.derived.skill_limit ?? 3)
       : character.derived.skill_limit;
-    if (ceiling !== null && current >= ceiling) return `${effect.key} is at its cap of ${ceiling}. Choose an alternative when prompted.`;
+    if (ceiling !== null && current >= ceiling) {
+      const description = effect.key === "Athletics" ? ` ${skillCardDescription(effect.key)}` : "";
+      return `${effect.key} is at its cap of ${ceiling}. Choose an alternative when prompted.${description}`;
+    }
     return skillDetail(effect.key);
   }
-  if (!changes.length) return (scene?.choice_text[value] || []).join(" ");
+  if (!changes.length) return athleticsCheck ? skillCardDescription(effect.key) : "";
   const end = changes.find(change => change.key === "END");
   return changes.map(changesText).join(" · ") + (end ? ` ${healthChange(end.after - end.before)}` : "");
 }
@@ -1314,8 +1329,8 @@ function groupsFor(kind, values) {
   if (kind === "switch_service") {
     return [{cards: alphabetical(new Set(career.service)).map(skill => ({
       value: skill, skill, detail: Object.hasOwn(state.skills, skill)
-        ? `Already known at level ${state.skills[skill]}. ${catalog.skills[skill]}`
-        : `Untrained → 0. ${catalog.skills[skill]}`,
+        ? `Already known at level ${state.skills[skill]}. ${skillCardDescription(skill)}`
+        : `Untrained → 0. ${skillCardDescription(skill)}`,
     }))}];
   }
   if (kind === "campaign_package") {
@@ -1348,9 +1363,9 @@ function groupsFor(kind, values) {
       cards: alphabetical(new Set(skills)).map(skill => {
         const unavailable = title === "Advanced Education" && state.characteristics.EDU < 8;
         return {value: skill, skill, disabled: unavailable, detail: unavailable
-          ? `Requires EDU 8. ${catalog.skills[skill]}`
+          ? `Requires EDU 8. ${skillCardDescription(skill)}`
           : prohibited.includes(skill) ? "This species cannot learn this skill."
-          : !values.includes(skill) ? `${kind === "service" ? "Already trained." : "At the current skill cap."} ${catalog.skills[skill]}`
+          : !values.includes(skill) ? `${kind === "service" ? "Already trained." : "At the current skill cap."} ${skillCardDescription(skill)}`
           : skillDetail(skill)};
       }),
     }));
@@ -1363,9 +1378,8 @@ function groupsFor(kind, values) {
   }
   return [{cards: (kind === "reduce" ? alphabetical(values) : values).map(value => ({
     value, skill: (kind === "reduce" || kind === "resolve") && catalog.skills[value] ? value : null, label: value === "language" ? "Language" : pluralizeBenefits(value), detail: kind === "raise_stat" ? statDetail(value)
-      : kind === "reduce" ? `Level ${state.skills[value]} → ${state.skills[value] - 1}. ${catalog.skills[value] || ""}${value === "Athletics" ? " " + healthChange(-1) : ""}`
-      : kind === "resolve" && (scene?.choices[value]?.length || state.pending?.options[value]?.[0]?.op === "skill")
-        ? outcomeDetail(value) : "",
+      : kind === "reduce" ? `Level ${state.skills[value]} → ${state.skills[value] - 1}. ${skillCardDescription(value)}${value === "Athletics" ? " " + healthChange(-1) : ""}`
+      : kind === "resolve" ? outcomeDetail(value) : "",
     branches: kind === "resolve" ? (scene?.choices[value]?.length || state.pending?.options[value]?.[0]?.op === "skill"
       ? scene?.choice_extras[value] : scene?.choice_details[value]) : null,
   }))}];
@@ -1985,8 +1999,7 @@ function renderControls() {
   if (actions.change_species) {
     controls.append(decisionButton("Change Species", () => {
       drafts.set("species-picker-open", true);
-      render();
-      byId("phase-title").focus();
+      renderStage();
     }, "btn"));
   }
 }
@@ -2089,7 +2102,10 @@ function speciesPicker(initial, onChange) {
   const grid = element("div", undefined, "decision-grid");
   let selected = initial;
   const cached = character?.state.log.filter(entry => /^Centaur (STR|END) adjustment$/.test(entry.text)) || [];
-  for (const [key, spec] of Object.entries(catalog.species)) {
+  const order = Object.keys(catalog.species).filter(key => key !== "human")
+    .sort((first, second) => catalog.species[first].name.localeCompare(catalog.species[second].name));
+  for (const key of ["human", ...order]) {
+    const spec = catalog.species[key];
     const card = element("article", undefined, "decision-card option-card");
     const input = element("input");
     input.type = "radio";
@@ -2142,21 +2158,44 @@ function speciesChangeForm() {
   confirm.disabled = true;
   controls.append(picker.panel, confirm, decisionButton("Cancel species change", () => {
     drafts.delete("species-picker-open");
-    render();
-    byId("phase-title").focus();
+    renderStage();
   }, "btn"));
 }
 
-function creationForm() {
+function readCreationDraft() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(CREATION_DRAFT));
+    return typeof saved?.name === "string" ? saved : {};
+  }
+  catch { return {}; }
+}
+
+function updateCreationDraft(fields) {
+  Object.assign(creationDraft, fields);
+  sessionStorage.setItem(CREATION_DRAFT, JSON.stringify(creationDraft));
+}
+
+function clearCreationDraft() {
+  creationDraft = {};
+  sessionStorage.removeItem(CREATION_DRAFT);
+}
+
+function renderStage() {
+  render();
+  resetStagePosition();
+  byId("phase-title").focus({preventScroll: true});
+}
+
+function characterSetup() {
+  byId("phase-title").textContent = "Character setup";
   const form = element("form", undefined, "settings-start-form");
   const name = element("input");
   name.required = true;
   name.maxLength = 100;
+  name.pattern = ".*\\S.*";
+  name.value = creationDraft.name || "";
+  name.addEventListener("input", () => updateCreationDraft({name: name.value}));
   field(form, "Name", name);
-  const stored = sessionStorage.getItem(SPECIES_DRAFT);
-  const species = speciesPicker(Object.hasOwn(catalog.species, stored) ? stored : "human",
-    key => sessionStorage.setItem(SPECIES_DRAFT, key));
-  form.append(species.panel);
   const review = element("section");
   review.id = "generation-settings-review";
   const update = () => review.replaceChildren(settingsReview(savedGenerationSettings()));
@@ -2170,15 +2209,36 @@ function creationForm() {
         dialog.close();
       }));
       dialog.showModal();
-    }, "btn"), element("button", "Confirm species and begin lifepath", "btn primary"));
+    }, "btn"), element("button", "Continue to species selection", "btn primary"));
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    updateCreationDraft({name: name.value, selectingSpecies: true});
+    renderStage();
+  });
+}
+
+function characterSpeciesSelection() {
+  byId("phase-title").textContent = "Choose a species";
+  byId("explanation").textContent = "Review species abilities and adjustments before generating characteristics.";
+  const form = element("form", undefined, "settings-start-form");
+  const picker = speciesPicker(Object.hasOwn(catalog.species, creationDraft.species) ? creationDraft.species : "human",
+    species => updateCreationDraft({species}));
+  form.append(picker.panel, decisionButton("Back to character setup", () => {
+    updateCreationDraft({selectingSpecies: false});
+    renderStage();
+  }, "btn"), element("button", "Confirm species and begin lifepath", "btn primary"));
   form.addEventListener("submit", event => {
     event.preventDefault();
     perform(async () => {
-      const save = await api("/characters", {name: name.value, options: savedGenerationSettings(), species: species.value()});
-      sessionStorage.removeItem(SPECIES_DRAFT);
+      const save = await api("/characters", {
+        name: creationDraft.name, options: savedGenerationSettings(), species: picker.value(),
+      });
+      clearCreationDraft();
       useCharacter(save);
+      byId("phase-title").focus({preventScroll: true});
     });
   });
+  controls.append(form);
 }
 
 window.addEventListener("storage", event => {
@@ -2196,9 +2256,9 @@ function render(resetLog = false) {
   renderScene();
   byId("term-context").textContent = "";
   if (!character) {
-    byId("phase-title").textContent = "Create a character";
-    byId("explanation").textContent = "Choose a species, then guide your character through career training, events and retirement.";
-    creationForm();
+    byId("explanation").textContent = "";
+    if (creationDraft.selectingSpecies && creationDraft.name?.trim()) characterSpeciesSelection();
+    else characterSetup();
     return;
   }
   const {state, actions, derived, scene} = character;
@@ -2270,9 +2330,11 @@ function exportName(name) {
 byId("new-character").addEventListener("click", () => {
   if (busy) return;
   if (localStorage.getItem(ACTIVE) === character?.id) localStorage.removeItem(ACTIVE);
+  clearCreationDraft();
   clearCharacter();
+  resetStagePosition();
   notice.textContent = "Existing characters remain available under Resume.";
-  byId("phase-title").focus();
+  byId("phase-title").focus({preventScroll: true});
 });
 
 async function loadCharacter(id) {

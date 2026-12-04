@@ -58,7 +58,7 @@ Core p. 74 replaces the human background skill with species and reduces the trai
 
 | Requirement | Delivered and verified |
 |---|---|
-| 1. Species before assignment | The grid opens with Human selected by default and requires confirmation. During assignment, **Change Species** opens a separate view. Details leave the current selection intact. |
+| 1. Species before assignment | Character setup leads to a separate species grid, with Human selected by default and explicit confirmation. During assignment, **Change Species** opens a separate view. Details leave the current selection intact. |
 | 2–3. Base scores and adjustment dice | Swaps and point allocations persist during setup navigation and refresh. Returning to Centaur reuses its two recorded dice. Reset restores the base arrangement. Confirmed base scores travel with the journal on export and import. |
 | 4. Setup history | The visible log shows the final species, base scores and signed adjustments. The journal retains the full setup history. |
 | 5–6. Career selection | The sole dedicated career opens its preview and requires **Confirm career**. With human careers enabled, the dedicated career appears first and human prerequisites apply. Printed training order is preserved, including Academic row 4 granting Govern below EDU 8. |
@@ -67,33 +67,42 @@ Core p. 74 replaces the human background skill with species and reduces the trai
 | 9–10. Dwarf Sorcery and spell rewards | Targeted coverage includes initial and new-career Service, choose and roll training, career events, retirement exchanges and trait prerequisites. Campaign packages have no Sorcery entries. An untrained generation check uses DM +0. Known-spell entitlements stay selectable and carry a referee notice. |
 | 11. Revenant transformation | The browser flow records the injury from END 6 to 5, then checks that the final benefit triggers END 7 and SOC 3. Athletics 2 gives Stamina 9 and Lifeblood 18. The mission stays editable. General non-human background and trait rules apply throughout. |
 | 12–13. Save compatibility | Desktop and mobile complete, export, import and refresh Centaur, Dwarf and Revenant characters. Pre-refinement species-1 saves and the historical Human Barbarian preserve their state and journal on re-export. |
-| 14. Layout and details | The desktop panels use approximately 25% / 55% / 20%, with independently scrolling sidebars. Species and training cards have compact previews and separate Details controls. Species abilities have bold labels. Chromium checks the responsive layout and popover bounds. |
+| 14. Layout and details | The desktop panels use approximately 20% / 60% / 20%, with independently scrolling panels. Species and training cards have compact previews and separate Details controls. Species abilities have bold labels. Chromium checks the responsive layout and popover bounds. |
 
 The existing validated species-change action is also available after explicitly returning to assignment before career entry. The original base array and any species dice remain in the journal. Saves retain schema 2 and their recorded rules profiles. Unconfirmed characteristic edits live in the current browser tab. Confirm the assignment before exporting to carry those edits to another tab or browser.
 
+## Final UI polish
+
+- **Character setup → species selection → characteristics.** Review browser settings alongside the name, then continue to the species grid. Returning from the settings page or the species stage keeps the entered name. The tab also keeps an unconfirmed species selection. Confirming the species creates the character and captures its generation settings. Once a save exists, the existing Change Species action handles reconsideration and reuses recorded dice.
+- **Species order.** Human appears first and is the default for a new draft. The other species are alphabetical by display name in both grids. Details remain independent of the selected species.
+- **Desktop panels.** The summary, active panel, and log target 20% / 60% / 20%. They retain equal heights and independent scrolling. The active panel scrolls to its heading on stage changes. Mobile keeps its existing single-column layout.
+- **Athletics.** The cards combine a concise activity description, the level increase, and the projected Stamina and Lifeblood change during Service, regular training, event skill rewards, and retirement exchanges. Details retain the full explanation and source references.
+
 ## Targeted local retest
 
-1. Check out the milestone-4 branch, run `docker compose up --build`, and open [the generator](http://localhost:2026/soc2). The inherited Traveller route remains at [the root](http://localhost:2026/).
-2. Start a Centaur. Open a species Details popover without selecting its card. Roll and swap two base scores, then change to Human and back. Check that the swap and both rolls survived. Reset once, confirm, and check the three setup log entries and the automatically opened Centaur career preview.
-3. Resume or import **Centy** and **Dwar**. Review the 50 GP Centaur and 150 GP Dwarf allowances in the relevant previews or on the sheet. Check Dwar's spell notice and the consolidated permanent injury line.
-4. Import **Rev**. Check the combined END and SOC changes on the sheet and in the log, the separately editable mission, and the final Stamina and Lifeblood. Refresh and reopen an exported character to verify the display and persistence.
+1. On `milestone-4`, run `docker compose up --build` and open [the generator](http://localhost:2026/soc2).
+2. Enter a name, open **Generation settings** from the top bar, and return. Verify the name and current settings. Check that **Adjust generation settings** also retains the name.
+3. Continue to species selection. Verify Human is first and selected, and check that opening Details leaves the selection alone. Select Centaur, go back to setup, and continue again to verify the draft. Confirm, roll the modifiers, and use **Change Species** before confirming characteristics. Return to Centaur and check that the same dice and any base swaps remain.
+4. At a desktop width, compare the panel sizes and independent scrolling. Try a narrower width or mobile. Resume a character at a training or retirement exchange screen to check that Athletics shows its description, level change and health preview. Open Details to compare the full reference.
 
 ## Screenshots
 
 These captures use generated browser-test characters.
 
-- [Species picker](screenshots/milestone-4/species-picker-1280.png) and [Dwarf ability details](screenshots/milestone-4/dwarf-details-1280.png)
-- [Centaur assignment](screenshots/milestone-4/centaur-assignment-1280.png) and [mobile assignment](screenshots/milestone-4/centaur-assignment-390.png)
-- [Dedicated career preview](screenshots/milestone-4/centaur-preview-1280.png) and [allowance confirmation](screenshots/milestone-4/centaur-allowance-1280.png)
-- [Completed Centaur](screenshots/milestone-4/centaur-sheet-1280.png), [Dwarf spell notice](screenshots/milestone-4/dwarf-spell-sheet-1280.png), and [Revenant transformation](screenshots/milestone-4/revenant-transformation-1280.png)
+- [Stage 1 · Character setup](screenshots/milestone-4/character-setup-1280.png)
+- [Stage 2 · Species selection](screenshots/milestone-4/species-picker-1280.png) and [species Details](screenshots/milestone-4/dwarf-details-1280.png)
+- [Stage 3 · Characteristic assignment](screenshots/milestone-4/centaur-assignment-1280.png) and [mobile assignment](screenshots/milestone-4/centaur-assignment-390.png)
+- [Desktop layout and Athletics training card](screenshots/milestone-4/athletics-training-1280.png)
+- [Dedicated career preview](screenshots/milestone-4/centaur-preview-1280.png), [allowance confirmation](screenshots/milestone-4/centaur-allowance-1280.png), and [completed Centaur](screenshots/milestone-4/centaur-sheet-1280.png)
+- [Dwarf spell notice](screenshots/milestone-4/dwarf-spell-sheet-1280.png) and [Revenant transformation](screenshots/milestone-4/revenant-transformation-1280.png)
 
 ## Final verification results
 
 | Check | Result |
 |---|---|
-| `.venv/bin/python -m pytest -q` | 1,786 passed, with two inherited Starlette deprecation warnings. |
+| `.venv/bin/python -m pytest -q` | 1,786 passed before and after UI polish, with two inherited Starlette deprecation warnings. |
 | `.venv/bin/python -m pytest -q tests/test_soc2*.py` | 760 fantasy tests passed, including 245 non-human tests. |
 | `.venv/bin/python tests/smoke_all_careers.py` | All 514 Traveller paths passed. |
-| `python -m tests.soc2_browser_smoke` with Playwright and local Chromium | Human, settings and species browser flows passed at 1280×900 and 390×844. Tests covered the Centaur setup and allowance, Dwarf spell selection, Revenant transformation, and Halfling aging. |
+| `python -m tests.soc2_browser_smoke` with Playwright and local Chromium | Human, settings and species browser flows passed at 1280×900 and 390×844. Tests covered the three setup stages, saved names, sorted species, cached rolls, Athletics at four lifepath steps, and existing resume and export flows. The three desktop panels were also checked at 960 px. |
 | Docker Compose, build and offline smoke | Compose configuration passed. The hosted environment's normal build hit a TLS trust error. A temporary BuildKit secret supplied the Cloud proxy CA to pip with TLS verification enabled. The resulting image served `/`, `/soc2` and `/soc2/settings` with HTTP 200; Human and Elf save operations passed. The image retained the MIT and rules-content notices and contained no private PDFs, references or saves. |
 | Historical exports | Pre-refinement Centaur, Dwarf and Revenant saves and the supplied Barbarian save retained all 80 journal receipts in total. Non-human re-exports matched apart from their new import IDs. The Barbarian retained its journal, settings and log. |

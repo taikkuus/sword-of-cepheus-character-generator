@@ -24,7 +24,7 @@
 .soc2 #notice { padding: 0 1rem; min-height: 1.4rem; }
 .soc2 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 25fr) minmax(0, 55fr) minmax(0, 20fr);
+  grid-template-columns: minmax(0, 20fr) minmax(0, 60fr) minmax(0, 20fr);
   grid-template-areas: "summary stage history";
   padding-inline: clamp(.65rem, 2vw, 1.65rem);
   align-items: start;

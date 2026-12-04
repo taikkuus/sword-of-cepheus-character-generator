@@ -16,6 +16,11 @@ from app.soc2 import get_die, get_rules_version, save_root
 from tests.test_soc2_final_verification import JournalGame
 
 
+def start_lifepath(page):
+    page.get_by_role("button", name="Continue to species selection", exact=True).click()
+    page.get_by_role("button", name="Confirm species and begin lifepath", exact=True).click()
+
+
 def exercise(browser, base, viewport, directory, edge_saves, screenshots):
     context = browser.new_context(viewport=viewport)
     page = context.new_page()
@@ -33,7 +38,7 @@ def exercise(browser, base, viewport, directory, edge_saves, screenshots):
         assert page.locator(".fantasy-panel").evaluate_all(
             'panels => panels.every(p => getComputedStyle(p).overflowY === "visible")')
     page.get_by_label("Name", exact=True).fill("Asa")
-    page.get_by_role("button", name="Confirm species and begin lifepath").click()
+    start_lifepath(page)
     def button(name):
         return page.get_by_role("button", name=name, exact=True)
 
@@ -250,7 +255,7 @@ def exercise(browser, base, viewport, directory, edge_saves, screenshots):
     assert exported["state"]["name"] == "Éowyn / 測試"
 
     page.get_by_role("button", name="New character", exact=True).click()
-    expect(page.get_by_role("heading", name="Create a character")).to_be_visible()
+    expect(page.get_by_role("heading", name="Character setup")).to_be_visible()
     page.get_by_label("Resume", exact=True).select_option(exported["id"])
     expect(page.get_by_role("heading", name="Character complete")).to_be_visible()
     page.get_by_label("Import JSON").set_input_files(path)
@@ -261,7 +266,7 @@ def exercise(browser, base, viewport, directory, edge_saves, screenshots):
 
     button("New character").click()
     page.get_by_label("Name", exact=True).fill("Adela")
-    button("Confirm species and begin lifepath").click()
+    start_lifepath(page)
     button("Confirm characteristics").click()
     pick("Confirm background", "Athletics", "Peasantry")
     page.locator('[data-career="noble"]').click()
@@ -358,7 +363,7 @@ def exercise(browser, base, viewport, directory, edge_saves, screenshots):
 
     button("New character").click()
     page.get_by_label("Name", exact=True).fill("Iria")
-    button("Confirm species and begin lifepath").click()
+    start_lifepath(page)
     button("Confirm characteristics").click()
     pick("Confirm background", "Athletics", "Peasantry")
     page.locator('[data-career="sorcerer"]').click()
@@ -612,7 +617,7 @@ def manage_saved_characters(page, base):
     def create(name):
         button("New character").click()
         page.get_by_label("Name", exact=True).fill(name)
-        button("Confirm species and begin lifepath").click()
+        start_lifepath(page)
         expect(page.locator("#summary h3").first).to_have_text(name)
         return page.evaluate("(key) => localStorage.getItem(key)", active_key)
 
@@ -682,14 +687,14 @@ def manage_saved_characters(page, base):
         open_manager()
         button("Remove from browser", row("Zed Local")).click()
         expect(status).to_contain_text("Server saves were kept.")
-        expect(other_tab.locator("#phase-title")).to_have_text("Create a character")
+        expect(other_tab.locator("#phase-title")).to_have_text("Character setup")
         assert page.request.get(f"{base}/api/soc2/characters/{local_ids[-1]}").ok
     finally:
         other_tab.close()
     assert page.evaluate("(key) => localStorage.getItem(key)", active_key) is None
     close_manager()
     page.reload()
-    expect(page.locator("#phase-title")).to_have_text("Create a character")
+    expect(page.locator("#phase-title")).to_have_text("Character setup")
 
     open_manager()
     search.fill("deceased")
@@ -712,7 +717,7 @@ def manage_saved_characters(page, base):
     assert dead_id not in snapshot()
     assert page.evaluate("(id) => localStorage.getItem('soc2-spell-draft-' + id)", dead_id) is None
     assert page.evaluate("(key) => localStorage.getItem(key)", active_key) is None
-    expect(page.locator("#phase-title")).to_have_text("Create a character")
+    expect(page.locator("#phase-title")).to_have_text("Character setup")
 
     search.fill(" delete")
     for name in ("Bea Delete", "Rune Delete", "Tara Delete"):
@@ -739,7 +744,7 @@ def manage_saved_characters(page, base):
     assert page.request.get(f'{base}/api/soc2/characters/{backup["id"]}').ok
     close_manager()
     page.reload()
-    expect(page.locator("#phase-title")).to_have_text("Create a character")
+    expect(page.locator("#phase-title")).to_have_text("Character setup")
     assert not {dead_id, *local_ids, *doomed_ids} & snapshot().keys()
 
 
@@ -893,6 +898,8 @@ def exercise_settings(browser, base, viewport, screenshots, legacy_save):
             page.screenshot(path=screenshot, animations="disabled")
 
     assert page.goto(f"{base}/soc2").ok
+    name_field = page.get_by_label("Name", exact=True)
+    name_field.fill("Talia")
     page.get_by_role("link", name="Generation settings", exact=True).click()
     expect(page.get_by_role("heading", name="Character Generation Settings", exact=True)).to_be_visible()
     term = page.get_by_label("Term length", exact=True)
@@ -948,12 +955,11 @@ def exercise_settings(browser, base, viewport, screenshots, legacy_save):
     page.set_viewport_size(viewport)
     page.get_by_role("link", name="Back to character generator", exact=True).click()
     expect(page.locator("#controls")).to_contain_text("42-Point Allocation")
-    name_field = page.locator("#controls").get_by_label("Name", exact=True)
-    name_field.fill("Talia")
+    expect(name_field).to_have_value("Talia")
     button("Adjust generation settings").click()
     button("Save settings").click()
     expect(name_field).to_have_value("Talia")
-    button("Confirm species and begin lifepath").click()
+    start_lifepath(page)
     heading("Allocate characteristic points")
     allocation = page.locator("#controls").get_by_role("status")
     strength = page.get_by_label("STR", exact=True)
@@ -1203,10 +1209,19 @@ def exercise_settings(browser, base, viewport, screenshots, legacy_save):
     expect(dialog).to_be_hidden()
     expect(page.locator("#controls")).to_contain_text("Random")
     page.locator("#controls").get_by_label("Name", exact=True).fill("Tomas")
-    button("Confirm species and begin lifepath").click()
+    start_lifepath(page)
     button("Roll characteristics").click()
     heading("Assign characteristics")
-    expect(page.locator("#last-roll .assignment-rolls span")).to_have_count(6)
+    rolled = page.locator("#last-roll .assignment-rolls span")
+    expect(rolled).to_have_count(6)
+    base_rolls = rolled.all_text_contents()
+    for species in ("Elf", "Human"):
+        button("Change Species").click()
+        page.get_by_role("radio", name=species, exact=True).check()
+        button("Confirm species change").click()
+        heading("Assign characteristics")
+        expect(rolled).to_have_text(base_rolls)
+        expect(button("Roll characteristics")).to_have_count(0)
     assert page.request.get(url).json() == original
     page.locator("#import-character").set_input_files(legacy_save)
     expect(page.locator("#summary > h3").first).to_have_text("Audit character")
@@ -1241,11 +1256,51 @@ def exercise_species(browser, base, viewport, directory, aging_path, screenshots
         if screenshots:
             page.screenshot(path=screenshots / f"{name}-{viewport['width']}.png", animations="disabled")
 
+    # The initial draft is browser-only until the player confirms the species.
+    created = []
+    page.on("request", lambda request: created.append(request.url)
+            if request.method == "POST" and request.url == f"{base}/api/soc2/characters" else None)
     assert page.goto(f"{base}/soc2").ok
+    heading("Character setup")
     species = page.locator(".species-picker")
-    expect(species).to_be_visible()
+    expect(species).to_have_count(0)
+    name = page.get_by_label("Name", exact=True)
+    name.fill("Browser Centaur")
+    expect(page.locator("#generation-settings-review")).to_contain_text("Fixed Array")
+    button("Adjust generation settings").click()
+    dialog = page.locator("#generation-settings-dialog")
+    permission = dialog.get_by_role("checkbox", name="Allow non-human characters to pursue human careers")
+    expect(permission).not_to_be_checked()
+    permission.check()
+    dialog.get_by_role("checkbox", name="Determine career ranks").check()
+    button("Save settings").click()
+    expect(name).to_have_value("Browser Centaur")
+    stage = page.locator(".stage")
+    if screenshots and viewport["width"] > 840:
+        page.set_viewport_size({"width": viewport["width"], "height": 1220})
+        stage.evaluate("(stage) => { stage.scrollTop = 0; }")
+    capture("character-setup")
+    if screenshots and viewport["width"] > 840:
+        page.set_viewport_size(viewport)
+    button("Continue to species selection").click()
+    heading("Choose a species")
+    if viewport["width"] > 840:
+        assert stage.evaluate("(stage) => stage.scrollTop") == 0
+    expect(name).to_have_count(0)
+    expect(page.locator("#generation-settings-review")).to_have_count(0)
     expect(species.get_by_role("radio", name="Human", exact=True)).to_be_checked()
-    expect(species.locator("[data-species]")).to_have_count(13)
+    ordered_species = [
+        "human", "antediluvian", "centaur", "draconid", "dwarf", "elf", "geckofolk", "gnome",
+        "goblin", "halfling", "insectoid", "revenant", "troll",
+    ]
+
+    def check_species_order():
+        assert species.locator("[data-species]").evaluate_all(
+            "(cards) => cards.map((card) => card.dataset.species)"
+        ) == ordered_species
+
+    check_species_order()
+    capture("species-picker")
     dwarf = species.locator('[data-species="dwarf"]')
     dwarf.get_by_role("button", name="Details for Dwarf").click()
     expect(page.locator("#mechanical-detail")).to_contain_text("Core rulebook · p. 80")
@@ -1256,24 +1311,26 @@ def exercise_species(browser, base, viewport, directory, aging_path, screenshots
     )
     capture("dwarf-details")
     expect(dwarf.get_by_role("radio")).not_to_be_checked()
+    expect(species.get_by_role("radio", name="Human", exact=True)).to_be_checked()
     page.keyboard.press("Escape")
     species.locator('[data-species="centaur"] > p').first.click()
     expect(species.get_by_role("radio", name="Centaur", exact=True)).to_be_checked()
     page.reload()
     expect(species.get_by_role("radio", name="Centaur", exact=True)).to_be_checked()
-    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
-    capture("species-picker")
-
-    button("Adjust generation settings").click()
-    dialog = page.locator("#generation-settings-dialog")
-    permission = dialog.get_by_role("checkbox", name="Allow non-human characters to pursue human careers")
-    expect(permission).not_to_be_checked()
-    permission.check()
-    dialog.get_by_role("checkbox", name="Determine career ranks").check()
-    button("Save settings").click()
-    page.get_by_label("Name", exact=True).fill("Browser Centaur")
+    check_species_order()
+    button("Back to character setup").click()
+    heading("Character setup")
+    expect(name).to_have_value("Browser Centaur")
+    if viewport["width"] > 840:
+        assert stage.evaluate("(stage) => stage.scrollTop") == 0
+    button("Continue to species selection").click()
+    expect(species.get_by_role("radio", name="Centaur", exact=True)).to_be_checked()
+    assert created == []
     button("Confirm species and begin lifepath").click()
     heading("Roll species adjustments")
+    assert len(created) == 1
+    if viewport["width"] > 840:
+        assert stage.evaluate("(stage) => stage.scrollTop") == 0
     button("Roll Centaur adjustments").click()
     heading("Assign characteristics")
     expect(page.locator('[data-stat="STR"]')).to_contain_text("5 +6 → 11")
@@ -1287,6 +1344,7 @@ def exercise_species(browser, base, viewport, directory, aging_path, screenshots
     expect(page.locator('[data-stat="STR"]')).to_contain_text("9 +6 → 15")
     button("Change Species").click()
     heading("Change species")
+    check_species_order()
     expect(species.locator('[data-species="centaur"]')).to_contain_text("STR +6 (rolled)")
     expect(species.locator('[data-species="centaur"]')).to_contain_text("END +4 (rolled)")
     expect(button("Confirm species change")).to_be_disabled()
@@ -1321,12 +1379,23 @@ def exercise_species(browser, base, viewport, directory, aging_path, screenshots
     expect(page.locator("#controls [data-career]")).to_have_count(13)
     expect(page.locator("#controls [data-career]").first).to_have_attribute("data-career", "centaur")
     if viewport["width"] == 1280:
-        fractions = page.locator("main.layout").evaluate(
-            "(el) => Array.from(el.children, (panel) => panel.getBoundingClientRect().width / el.clientWidth)"
-        )
-        assert abs(fractions[1] - 0.55) < 0.04, fractions
-        for panel in (".sheet", ".log-panel"):
-            assert page.locator(panel).evaluate("(el) => getComputedStyle(el).overflowY") == "auto"
+        for width in (1280, 960):
+            page.set_viewport_size({"width": width, "height": viewport["height"]})
+            measures = page.locator("main.layout").evaluate("""(layout) => {
+                const panels = Array.from(layout.children);
+                const widths = panels.map(panel => panel.getBoundingClientRect().width);
+                const combined = widths.reduce((sum, width) => sum + width);
+                return {
+                    fractions: widths.map(width => width / combined),
+                    equalHeights: new Set(panels.map(panel => panel.clientHeight)).size === 1,
+                    independent: panels.every(panel => getComputedStyle(panel).overflowY === "auto"),
+                    fits: panels.every(panel => panel.scrollWidth <= panel.clientWidth + 1),
+                };
+            }""")
+            assert all(abs(actual - target) < 0.025 for actual, target in zip(measures["fractions"], (0.2, 0.6, 0.2)))
+            assert measures["equalHeights"] and measures["independent"] and measures["fits"], measures
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.set_viewport_size(viewport)
     page.locator('[data-career="noble"]').click()
     expect(button("Confirm career")).to_be_enabled()
     page.locator('[data-career="centaur"]').click()
@@ -1334,11 +1403,29 @@ def exercise_species(browser, base, viewport, directory, aging_path, screenshots
     expect(page.locator(".selected-career")).to_contain_text("50 GP")
     capture("centaur-preview")
     button("Confirm career").click()
-    choose("Archery", "Train Service skill")
+    def athletics_card(kind, level):
+        card = page.locator(f".choice-{kind} article").filter(
+            has=page.get_by_role("radio", name="Athletics", exact=True)).first
+        expect(card).to_contain_text(f"{level} → {level + 1}")
+        expect(card).to_contain_text("Perform physical feats such as climbing, running, balancing and throwing.")
+        expect(card).to_contain_text(f"Stamina {11 + level} → {12 + level}; Lifeblood {22 + 2 * level} → {24 + 2 * level}.")
+        return card
+
+    service = athletics_card("service", 0)
+    service.get_by_role("button", name="Details for Athletics").click()
+    expect(page.locator("#mechanical-detail")).to_contain_text("Each level adds 1 Stamina and 2 Lifeblood.")
+    expect(page.locator("#mechanical-detail")).to_contain_text("Core rulebook · pp. 18, 26, 55, 119")
+    expect(service.get_by_role("radio")).not_to_be_checked()
+    page.keyboard.press("Escape")
+    choose("Athletics", "Train Service skill")
+    training = athletics_card("train", 1)
+    training.scroll_into_view_if_needed()
+    capture("athletics-training")
     choose("STR", "Improve characteristic")
     choose("Archery", "Improve skill")
     button("Roll career event").click()
     expect(page.locator("#event-context")).to_contain_text("Travel")
+    athletics_card("resolve", 1)
     page.reload()
     choose("Language", "Confirm choice")
     button("Acknowledge event").click()
@@ -1346,6 +1433,8 @@ def exercise_species(browser, base, viewport, directory, aging_path, screenshots
     expect(page.locator("#event-context")).to_contain_text("Travel · Gained an additional language.")
     expect(page.locator("#history")).to_contain_text("Travel · Gained an additional language.")
     button("Retire").click()
+    page.locator('[data-benefit-mode="exchange"]').click()
+    athletics_card("exchange", 1)
     page.locator('[data-benefit-mode="package"]').click()
     expect(page.locator("#benefit-details")).to_contain_text("50 GP")
     expect(page.locator("#benefit-details")).to_contain_text("referee-approved")
