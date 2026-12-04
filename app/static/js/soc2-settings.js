@@ -25,6 +25,10 @@ const generationSettingsGroups = [
     ]],
   ]],
   ["Careers and retirement", [
+    ["nonhuman_human_careers", "Human careers for non-human species", [
+      [false, "Disabled", "Core Rulebook · default", "Non-human characters use their dedicated career. Revenants always use a human lifepath."],
+      [true, "Enabled", "Core Rulebook · referee permission", "Allow non-human characters to qualify for human careers and use their event tables."],
+    ], "Allow non-human characters to pursue human careers"],
     ["switching", "Career switching", [
       [false, "Disabled", "Core Rulebook · default", "Finish the lifepath in one career."],
       [true, "Enabled", "Core Rulebook · optional rule", "Switch after a completed term and gain one new career Service skill at level 0."],
@@ -61,11 +65,12 @@ function settingsNode(tag, text, className) {
   return node;
 }
 
-function settingsReview(settings, {legacy = false, unrestrictedPoints = false} = {}) {
+function settingsReview(settings, {legacy = false, unrestrictedPoints = false, speciesProfile = true} = {}) {
   const review = settingsNode("dl", "", "settings-review");
   for (const [, group] of generationSettingsGroups) {
     for (const [key, name, options] of group) {
       if (key === "switch_penalty" && !settings.switching) continue;
+      if (key === "nonhuman_human_careers" && !speciesProfile) continue;
       const [, value, source] = options.find(([value]) => value === settings[key]);
       const detail = settingsNode("dd", value);
       detail.append(settingsNode("small", key === "generation" && settings.generation === "points" && unrestrictedPoints

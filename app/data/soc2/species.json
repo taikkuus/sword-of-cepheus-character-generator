@@ -1,0 +1,376 @@
+{
+  "antediluvian": {
+    "name": "Antediluvian",
+    "page": "76",
+    "description": "A survivor of an ancient civilization with a deep knowledge of sorcery.",
+    "adjustments": {
+      "INT": 2,
+      "END": -2
+    },
+    "abilities": [
+      {
+        "name": "Long-lived",
+        "description": "Add +4 to aging throws."
+      },
+      {
+        "name": "Ancient pacts",
+        "description": "Add +2 to Reaction rolls involving demons and other supernatural or quasi-supernatural Chaotic beings."
+      },
+      {
+        "name": "Resist illusion and charm",
+        "description": "Add +4 to rolls to resist illusions and spells that charm or enthrall."
+      }
+    ],
+    "aging": 4,
+    "spells": 0,
+    "prohibited_skills": [],
+    "random_adjustments": [],
+    "after_retirement": false
+  },
+  "draconid": {
+    "name": "Draconid",
+    "page": "78",
+    "description": "A winged humanoid with a dragon’s strength.",
+    "adjustments": {
+      "STR": 2,
+      "DEX": -2
+    },
+    "abilities": [
+      {
+        "name": "Fire resistance",
+        "description": "Gain Advantage when resisting fire."
+      },
+      {
+        "name": "Flame breath",
+        "description": "Once per day, without a skill roll, breathe fire in a 10 m cone, 5 m across at its broad end. Targets take 2d6 fire damage and catch fire."
+      },
+      {
+        "name": "Limited flight",
+        "description": "Fly 5 m per action for up to 10 rounds. Rest 10 minutes afterward, minus 2 minutes per Athletics level, with a minimum rest of one round."
+      }
+    ],
+    "aging": 0,
+    "spells": 0,
+    "prohibited_skills": [],
+    "random_adjustments": [],
+    "after_retirement": false
+  },
+  "dwarf": {
+    "name": "Dwarf",
+    "page": "80",
+    "description": "A hardy artisan or warrior with an affinity for underground work.",
+    "adjustments": {
+      "END": 2,
+      "DEX": -2
+    },
+    "abilities": [
+      {
+        "name": "Hardy and brave",
+        "description": "Gain Advantage against disease, poison and fear."
+      },
+      {
+        "name": "Low-light vision",
+        "description": "See normally in dim light. Sight-dependent actions in darkness take −1."
+      },
+      {
+        "name": "Magic resistance",
+        "description": "Gain Advantage on checks to resist magic. You may learn Alchemy or Artifice, but cannot learn Sorcery."
+      },
+      {
+        "name": "Construction lore",
+        "description": "Craft/EDU 6+ can reveal masonry, excavation, hidden doors, traps, recent work or the builders’ culture, at the referee’s discretion."
+      }
+    ],
+    "aging": 0,
+    "spells": 0,
+    "prohibited_skills": [
+      "Sorcery"
+    ],
+    "random_adjustments": [],
+    "after_retirement": false
+  },
+  "elf": {
+    "name": "Elf",
+    "page": "82",
+    "description": "A long-lived people with an affinity for woodland and magic.",
+    "adjustments": {
+      "DEX": 2,
+      "STR": -2
+    },
+    "abilities": [
+      {
+        "name": "Long-lived",
+        "description": "Add +2 to aging throws."
+      },
+      {
+        "name": "Natural stealth",
+        "description": "Gain Advantage on Sneak and Surprise rolls in natural surroundings."
+      },
+      {
+        "name": "Fey defenses",
+        "description": "Immune to sleep spells and ghoul paralysis. Add +1 when resisting spells cast on you."
+      },
+      {
+        "name": "Keen sight",
+        "description": "Add +1 to sight-based perception checks."
+      }
+    ],
+    "aging": 2,
+    "spells": 0,
+    "prohibited_skills": [],
+    "random_adjustments": [],
+    "after_retirement": false
+  },
+  "geckofolk": {
+    "name": "Geckofolk",
+    "page": "84",
+    "description": "A nimble reptilian people adept at climbing and hunting.",
+    "adjustments": {
+      "DEX": 2,
+      "EDU": -2
+    },
+    "abilities": [
+      {
+        "name": "Low-light vision",
+        "description": "See normally in dim light. Sight-dependent actions in darkness take −1."
+      },
+      {
+        "name": "Adhesive grip",
+        "description": "Climb walls and ceilings without an Athletics check."
+      },
+      {
+        "name": "Tail shedding",
+        "description": "If you have your tail, shed it for a normal recovery from a Mortal Wound without rolling. The tail regrows in 2d6 weeks."
+      }
+    ],
+    "aging": 0,
+    "spells": 0,
+    "prohibited_skills": [],
+    "random_adjustments": [],
+    "after_retirement": false
+  },
+  "gnome": {
+    "name": "Gnome",
+    "page": "86",
+    "description": "A small, inventive people known for tricky magic.",
+    "adjustments": {
+      "INT": 2,
+      "STR": -2
+    },
+    "abilities": [
+      {
+        "name": "Long-lived",
+        "description": "Add +2 to aging throws."
+      },
+      {
+        "name": "Natural stealth",
+        "description": "Gain Advantage on Sneak and Surprise rolls in natural surroundings."
+      },
+      {
+        "name": "Small weapons",
+        "description": "You cannot use longbows or weapons that normally require two hands. Use medium weapons with both hands. Crossbows remain usable."
+      },
+      {
+        "name": "Evasive size",
+        "description": "Attack rolls from human-sized or larger creatures take −1 against you."
+      },
+      {
+        "name": "Innate magic",
+        "description": "Choose three starting spells in addition to spells from the lifepath."
+      }
+    ],
+    "aging": 2,
+    "spells": 3,
+    "prohibited_skills": [],
+    "random_adjustments": [],
+    "after_retirement": false
+  },
+  "goblin": {
+    "name": "Goblin",
+    "page": "88",
+    "description": "A small people familiar with underground and urban life.",
+    "adjustments": {
+      "DEX": 2,
+      "SOC": -2
+    },
+    "abilities": [
+      {
+        "name": "Underground and urban stealth",
+        "description": "Gain Advantage on Sneak and Surprise rolls underground or in towns."
+      },
+      {
+        "name": "Quick escape",
+        "description": "Add +1 to Position when escaping pursuers."
+      },
+      {
+        "name": "Small weapons",
+        "description": "You cannot use longbows or weapons that normally require two hands. Use medium weapons with both hands. Crossbows remain usable."
+      }
+    ],
+    "aging": 0,
+    "spells": 0,
+    "prohibited_skills": [],
+    "random_adjustments": [],
+    "after_retirement": false
+  },
+  "halfling": {
+    "name": "Halfling",
+    "page": "90",
+    "description": "A small people at home in the countryside or city.",
+    "adjustments": {
+      "DEX": 2,
+      "END": -2
+    },
+    "abilities": [
+      {
+        "name": "Stealth and surprise",
+        "description": "Gain Advantage on Sneak and Surprise rolls in any environment."
+      },
+      {
+        "name": "Unthreatening appearance",
+        "description": "Add +2 to Reaction in non-intimidating situations. Intimidation takes −2 on Reaction and social skill rolls."
+      },
+      {
+        "name": "Pickpocketing",
+        "description": "Gain Advantage on Sneak when picking pockets."
+      },
+      {
+        "name": "Small weapons",
+        "description": "You cannot use longbows or weapons that normally require two hands. Use medium weapons with both hands. Crossbows remain usable."
+      }
+    ],
+    "aging": 0,
+    "spells": 0,
+    "prohibited_skills": [],
+    "random_adjustments": [],
+    "after_retirement": false
+  },
+  "centaur": {
+    "name": "Centaur",
+    "page": "92",
+    "description": "A large plains-dweller with an equine lower body.",
+    "adjustments": {
+      "DEX": -2
+    },
+    "abilities": [
+      {
+        "name": "Large frame",
+        "description": "With STR 12+, wield a two-handed melee weapon one-handed without penalty."
+      },
+      {
+        "name": "Equine movement",
+        "description": "Move 20 m per turn on level ground. You cannot climb vertically. On rough or steep terrain, including stairs, DEX and Athletics checks take −2."
+      }
+    ],
+    "aging": 0,
+    "spells": 0,
+    "prohibited_skills": [],
+    "random_adjustments": [
+      "STR",
+      "END"
+    ],
+    "after_retirement": false
+  },
+  "insectoid": {
+    "name": "Insectoid",
+    "page": "94",
+    "description": "A winged, chitin-armored people with a talent for trade and scavenging.",
+    "adjustments": {
+      "DEX": 2,
+      "SOC": -2
+    },
+    "abilities": [
+      {
+        "name": "Disease and poison defenses",
+        "description": "Immune to ordinary diseases. Gain Advantage against poison and special or magical diseases."
+      },
+      {
+        "name": "Limited flight",
+        "description": "Fly 5 m per action for up to 10 rounds. Rest 10 minutes afterward, minus 2 minutes per Athletics level, with a minimum rest of one round."
+      },
+      {
+        "name": "Small weapons",
+        "description": "You cannot use longbows or weapons that normally require two hands. Use medium weapons with both hands. Crossbows remain usable."
+      },
+      {
+        "name": "Chitin",
+        "description": "Natural armor 3 stacks with worn armor."
+      }
+    ],
+    "aging": 0,
+    "spells": 0,
+    "prohibited_skills": [],
+    "random_adjustments": [],
+    "after_retirement": false
+  },
+  "revenant": {
+    "name": "Revenant",
+    "page": "96–97",
+    "description": "A human lifepath followed by an undead return with an unfinished mission.",
+    "adjustments": {
+      "END": 2,
+      "SOC": -2
+    },
+    "abilities": [
+      {
+        "name": "Unfinished mission",
+        "description": "Agree with the referee on an overriding purpose for returning. Completing it usually ends your existence unless the referee allows a new mission."
+      },
+      {
+        "name": "Undead body",
+        "description": "You do not breathe or sleep. Add +1 against paralysis and similar mind-numbing magic. Immune to disease and poison, including magical varieties."
+      },
+      {
+        "name": "Undead vulnerabilities",
+        "description": "Spells that affect undead apply to you. Healing spells and potions hurt you and Rebirth cannot restore you."
+      },
+      {
+        "name": "Feeding and recovery",
+        "description": "You cannot heal naturally. Feeding on a living sentient creature without killing it counts as one day of rest. Feeding on a dead sentient creature counts as two."
+      },
+      {
+        "name": "Fearsome presence",
+        "description": "Reaction rolls take −2, or receive +2 when intimidating."
+      },
+      {
+        "name": "No XP advancement",
+        "description": "You cannot advance through the XP rules."
+      }
+    ],
+    "aging": 0,
+    "spells": 0,
+    "prohibited_skills": [],
+    "random_adjustments": [],
+    "after_retirement": true
+  },
+  "troll": {
+    "name": "Troll",
+    "page": "98",
+    "description": "A large, tough humanoid with great strength and rapid recovery.",
+    "adjustments": {
+      "STR": 2,
+      "END": 2,
+      "INT": -2,
+      "EDU": -2
+    },
+    "abilities": [
+      {
+        "name": "Large equipment",
+        "description": "Use a two-handed weapon in one hand. Troll-sized two-handed weapons cost double and deal +1d6 damage. Armor costs double. Tight passages and suitable mounts are subject to the referee."
+      },
+      {
+        "name": "Intimidating appearance",
+        "description": "Reaction and social skill rolls take −2."
+      },
+      {
+        "name": "Rapid recovery",
+        "description": "Light wounds heal after combat. Severe wounds take 2d6 days instead of 5d6. The printed text says acid and fire heal at twice the normal rate. Confirm the meaning of that rate with the referee."
+      }
+    ],
+    "aging": 0,
+    "spells": 0,
+    "prohibited_skills": [],
+    "random_adjustments": [],
+    "after_retirement": false
+  }
+}

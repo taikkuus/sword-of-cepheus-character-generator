@@ -16,8 +16,9 @@ PICKS = (2, 2, 2, 1, 1, 1, 1)
 TRAITS = (1, 1, 2, 2, 3, 3, 4)
 MAX_TERMS = len(PICKS)
 Die = Callable[[int], int]
-DataVersion = Literal["barbarian-1", "human-2", "human-3", "human-4", "human-5", "human-6"]
+DataVersion = Literal["barbarian-1", "human-2", "human-3", "human-4", "human-5", "human-6", "species-1"]
 LATEST_HUMAN_VERSION = "human-6"
+SPECIES_VERSION = "species-1"
 POINT_MIN, POINT_MAX, POINT_TOTAL = 2, 12, 42
 JACK = "Jack o’ Trades"
 
@@ -27,7 +28,7 @@ class Model(BaseModel):
 
 
 class KeyEffect(Model):
-    op: Literal["skill", "table", "skill_minimum", "material", "referee"]
+    op: Literal["skill", "table", "skill_minimum", "material", "referee", "mishap_result", "mutation_result"]
     key: str
 
 
@@ -43,13 +44,14 @@ class TargetEffect(Model):
 
 
 class SimpleEffect(Model):
-    op: Literal["injury", "lose_benefits", "betray", "lose_ally", "retire", "allies", "crisis", "aging_roll", "wager", "worst_injury", "random_item", "familiar", "land", "spell_item", "spirit_spell"]
+    op: Literal["injury", "lose_benefits", "betray", "lose_ally", "retire", "allies", "crisis", "aging_roll", "wager", "worst_injury", "random_item", "familiar", "land", "spell_item", "spirit_spell", "best_injury", "event_training", "shed_tail", "mishap", "mutation", "corruption_weakness"]
 
 
 class CheckEffect(Model):
     op: Literal["check"]
     key: str
     target: int = Field(default=8, ge=2)
+    hazard: Literal["disease", "fire"] | None = None
     passed: list["Effect"]
     failed: list["Effect"]
 
@@ -87,6 +89,7 @@ class Career(Model):
     materials: list[str] = Field(min_length=6, max_length=6)
     package_items: list[str]
     package_gold: int
+    package_budget: int = 0
     package_silver: int = 0
     package_copper: int = 0
     description: str = ""
@@ -138,6 +141,24 @@ class Rules(Model):
         return self
 
 
+class Ability(Model):
+    name: str
+    description: str
+
+
+class Species(Model):
+    name: str
+    page: str
+    description: str
+    adjustments: dict[str, int]
+    abilities: list[Ability]
+    aging: int = 0
+    spells: int = 0
+    prohibited_skills: list[str] = Field(default_factory=list)
+    random_adjustments: list[str] = Field(default_factory=list)
+    after_retirement: bool = False
+
+
 DATA = Path(__file__).parents[1] / "data/soc2"
 RULES = Rules.model_validate_json((DATA / "barbarian.json").read_bytes())
 
@@ -163,6 +184,19 @@ def standard_rules(*, corrections=False):
 
 HUMAN_RULES_V2 = standard_rules()
 HUMAN_RULES = standard_rules(corrections=True)
+HUMAN_SPECIES = Species(name="Human", page="24–33", description="The standard human lifepath with twelve careers and a background skill.",
+                        adjustments={}, abilities=[])
+SPECIES = {"human": HUMAN_SPECIES, **TypeAdapter(dict[str, Species]).validate_json((DATA / "species.json").read_bytes())}
+_species_careers = json.loads((DATA / "species-careers.json").read_bytes())
+_species_shared = HUMAN_RULES.model_dump()
+_species_shared["tables"]["City"][4]["effects"][0]["hazard"] = "disease"
+_species_shared["tables"]["City"][5]["effects"][0]["hazard"] = "fire"
+SPECIES_RULES = Rules.model_validate_json(json.dumps({
+    **_species_shared,
+    "careers": [career.model_dump() for career in HUMAN_RULES.careers] + _species_careers["careers"],
+    "pages": {**HUMAN_RULES.pages, **_species_careers["pages"]},
+    "tables": {**_species_shared["tables"], **_species_careers["tables"]},
+}))
 CAREERS = {career.id: career for career in RULES.careers}
 SKILLS = RULES.skills
 
@@ -188,6 +222,7 @@ class Options(Model):
     switch_penalty: Literal["old", "new", "none"] = "new"
     rank: bool = False
     campaign_packages: bool = False
+    nonhuman_human_careers: bool = False
 
 
 class Entry(Model):
@@ -200,6 +235,7 @@ class Entry(Model):
     total: int | None = None
     target: int | None = None
     success: bool | None = None
+    advantage: bool = False
 
 
 class AssetNote(Model):
@@ -260,8 +296,14 @@ class State(Model):
     data_version: DataVersion = "barbarian-1"
     phase: Literal[
         "generate", "assign", "background", "career", "service", "train",
-        "event", "resolve", "continue", "switch_service", "benefits", "campaign", "traits", "done", "dead",
+        "event", "resolve", "continue", "switch_service", "benefits", "campaign", "traits", "done", "dead", "species_bonus",
     ] = "generate"
+    species: str = "human"
+    species_transformed: bool = False
+    corruption: int = 0
+    term_age_advance: int = 0
+    mutations: dict[str, dict[str, int]] = Field(default_factory=dict)
+    forgotten_spells: int = 0
     scores: list[int] = Field(default_factory=list)
     characteristics: dict[str, int] = Field(default_factory=dict)
     skills: dict[str, int] = Field(default_factory=dict)
@@ -305,15 +347,15 @@ class State(Model):
 
     @property
     def full_traits(self) -> bool:
-        return self.data_version in {"human-4", "human-5", "human-6"}
+        return self.data_version in {"human-4", "human-5", "human-6", SPECIES_VERSION}
 
     @property
     def expanded(self) -> bool:
-        return self.data_version in {"human-5", "human-6"}
+        return self.data_version in {"human-5", "human-6", SPECIES_VERSION}
 
     @property
     def refined(self) -> bool:
-        return self.data_version == "human-6"
+        return self.data_version in {"human-6", SPECIES_VERSION}
 
     @property
     def campaign_packages(self):
@@ -330,6 +372,8 @@ class State(Model):
     def rules(self) -> Rules:
         if self.data_version == "human-2":
             return HUMAN_RULES_V2
+        if self.data_version == SPECIES_VERSION:
+            return SPECIES_RULES
         return HUMAN_RULES if self.standard else RULES
 
     @property
@@ -338,7 +382,29 @@ class State(Model):
 
     @property
     def spell_allowance(self):
-        return 2 * self.skills.get("Sorcery", 0) + self.spell_rewards
+        return max(0, 2 * self.skills.get("Sorcery", 0) + self.spell_rewards + self.species_rules.spells - self.forgotten_spells)
+
+    @property
+    def species_rules(self) -> Species:
+        return SPECIES[self.species]
+
+    @property
+    def trait_allowance(self) -> int:
+        return max(0, TRAITS[len(self.terms) - 1] - int(self.species != "human")) if self.terms else 0
+
+    @property
+    def adjustments(self) -> dict[str, int]:
+        if self.species_rules.after_retirement:
+            return {}
+        return {
+            **self.species_rules.adjustments,
+            **{key: entry.total for key in self.species_rules.random_adjustments for entry in self.log
+               if entry.text == f"Centaur {key} adjustment"},
+        }
+
+    @property
+    def aging_modifier(self) -> int:
+        return self.species_rules.aging - len(self.terms)
 
     @property
     def balance(self):
@@ -391,7 +457,7 @@ class Action(Model):
         "spells_batch", "spell_draft", "defer_traits", "roll_service", "roll_training",
         "switch", "switch_service", "roll_switch_service", "benefit_career",
         "campaign_package", "campaign_skill", "skip_campaign", "change_campaign",
-        "trait_draft", "traits_batch",
+        "trait_draft", "traits_batch", "change_species", "roll_species",
     ]
     value: str | None = Field(default=None, max_length=200)
     scores: list[int] | None = Field(default=None, max_length=6)
@@ -408,17 +474,51 @@ def modifier(score: int) -> int:
     return score // 3 - 2
 
 
-def begin(name: str, options: Options, data_version: DataVersion = "barbarian-1") -> State:
-    state = State(name=name, options=options, data_version=data_version)
-    if options.generation == "fixed":
-        state.scores = ARRAY.copy()
-        state.phase = "assign"
-    elif options.generation == "points" and state.expanded:
-        state.phase = "assign"
+def begin(name: str, options: Options, data_version: DataVersion = "barbarian-1", species: str = "human") -> State:
+    if species not in SPECIES or (species != "human" and data_version != SPECIES_VERSION):
+        raise ValueError("This character cannot use the selected species.")
+    state = State(name=name, options=options, data_version=data_version, species=species)
+    prepare_species(state)
     return state
 
 
+def prepare_species(state: State):
+    if state.data_version == SPECIES_VERSION:
+        entry(state, f"Species selected: {state.species_rules.name}.")
+    if not set(state.species_rules.random_adjustments) <= state.adjustments.keys():
+        state.phase = "species_bonus"
+    else:
+        prepare_characteristics(state)
+
+
+def prepare_characteristics(state: State):
+    if state.options.generation == "fixed":
+        state.scores = ARRAY.copy()
+        state.phase = "assign"
+    elif state.options.generation == "points" and state.expanded:
+        state.phase = "assign"
+    else:
+        state.phase = "assign" if state.scores else "generate"
+
+
+def adjusted_characteristics(state: State, scores: dict[str, int]) -> dict[str, int]:
+    additions = state.adjustments
+    return {key: value + additions.get(key, 0) for key, value in scores.items()}
+
+
+def apply_revenant(state: State):
+    if state.species_rules.after_retirement and not state.species_transformed:
+        state.species_transformed = True
+        for key, adjustment in state.species_rules.adjustments.items():
+            state.characteristics[key] = max(0, state.characteristics[key] + adjustment)
+            entry(state, f"{key} is now {state.characteristics[key]}.")
+        entry(state, "Returned as a Revenant after mustering out.")
+        asset(state, "Referee review: Revenant’s unfinished mission")
+
+
 def cap(state: State, skill=None):
+    if skill in state.species_rules.prohibited_skills:
+        return 0
     if state.term_number == 1 and state.phase in {"service", "train", "event", "resolve"} and state.event_stage != "benefit":
         return 2
     return 3 if state.options.cap_three or (state.standard and skill == JACK) else float("inf")
@@ -513,7 +613,7 @@ def advance_trait_batch(state: State):
 
 
 def select_trait_batch(state: State, choices: list[TraitPick] | None, *, draft: bool):
-    allowance = TRAITS[len(state.terms) - 1] - len(state.traits) - state.deferred_traits
+    allowance = state.trait_allowance - len(state.traits) - state.deferred_traits
     if choices is None or (not draft and not choices) or len(choices) > allowance:
         raise ValueError("Select traits within your remaining allowance.")
     keys = [(pick.name, pick.asset_id if pick.name == "Signature Weapon" else None) for pick in choices]
@@ -534,9 +634,18 @@ def select_trait_batch(state: State, choices: list[TraitPick] | None, *, draft: 
     state.trait_batch = choices.copy()
     advance_trait_batch(state)
 
+def career_restrictions(state: State, career: Career) -> list[str]:
+    dedicated = career.id in SPECIES and career.id != "human"
+    if dedicated and career.id != state.species:
+        return [f"Reserved for {SPECIES[career.id].name} characters"]
+    if not dedicated and state.species not in {"human", "revenant"} and not state.options.nonhuman_human_careers:
+        return ["Human careers require referee permission in Generation settings"]
+    return [f"{key} {score}+ (current {state.characteristics.get(key, 0)})"
+            for key, score in career.prerequisites.items() if state.characteristics.get(key, 0) < score]
+
+
 def eligible_careers(state: State):
-    return [career for career in state.rules.careers
-            if all(state.characteristics[key] >= score for key, score in career.prerequisites.items())]
+    return [career for career in state.rules.careers if not career_restrictions(state, career)]
 
 
 def training_tables(state: State):
@@ -548,11 +657,11 @@ def training_tables(state: State):
 
 
 def service_skills(state: State):
-    return [skill for skill in state.career_rules.service if state.skills.get(skill, 0) < 1]
+    return [skill for skill in state.career_rules.service if state.skills.get(skill, 0) < 1 and cap(state, skill) > 0]
 
 
 def new_service_skills(state: State):
-    return [skill for skill in dict.fromkeys(state.career_rules.service) if skill not in state.skills]
+    return [skill for skill in dict.fromkeys(state.career_rules.service) if skill not in state.skills and cap(state, skill) > 0]
 
 
 def selections(state: State) -> dict[str, list[str]]:
@@ -564,10 +673,11 @@ def selections(state: State) -> dict[str, list[str]]:
         return {"roll_step": []} if state.queue else {"acknowledge": []}
     if phase in {"dead", "done"}:
         return {}
-    if phase == "generate":
-        return {"roll_stats": []}
-    if phase == "assign":
-        return {"assign": []}
+    if phase in {"generate", "assign", "species_bonus"}:
+        actions = {{"generate": "roll_stats", "assign": "assign", "species_bonus": "roll_species"}[phase]: []}
+        if state.data_version == SPECIES_VERSION:
+            actions["change_species"] = [key for key in SPECIES if key != state.species]
+        return actions
     if phase == "background":
         actions = {"background": [f"{name}: {skill}" for name, skills in state.rules.backgrounds.items()
                                   for skill in skills]}
@@ -638,7 +748,7 @@ def selections(state: State) -> dict[str, list[str]]:
     if state.skill_total > state.skill_budget:
         return {"reduce": [key for key, level in state.skills.items() if level > 0]}
     actions = {}
-    allowance = TRAITS[len(state.terms) - 1]
+    allowance = state.trait_allowance
     if len(state.traits) + state.deferred_traits < allowance:
         choices = [name for name in trait_catalog(state) if not trait_unavailable(state, name)]
         if choices:
@@ -660,16 +770,16 @@ def entry(state: State, text: str, *, career=None, **roll_fields):
                            text=text, **roll_fields))
 
 
-def roll(state: State, die: Die, text: str, count=2, sides=6, dm=0, target=None, natural=False):
-    faces = [die(sides) for _ in range(count)]
+def roll(state: State, die: Die, text: str, count=2, sides=6, dm=0, target=None, natural=False, advantage=False):
+    faces = [die(sides) for _ in range(count + int(advantage))]
     if any(type(face) is not int or not 1 <= face <= sides for face in faces):
         raise ValueError("Die source returned an invalid face.")
-    raw = sum(faces)
+    raw = sum(faces) - (min(faces) if advantage else 0)
     total = raw + dm
     success = None if target is None else total >= target
     if natural and raw in (2, 12):
         success = raw == 12
-    entry(state, text, dice=faces, modifier=dm, total=total, target=target, success=success)
+    entry(state, text, dice=faces, modifier=dm, total=total, target=target, success=success, advantage=advantage)
     return total, success
 
 
@@ -716,6 +826,9 @@ def skill_gain(state: State, key: str):
 
 
 def event_skill(state: State, key: str):
+    if key in state.species_rules.prohibited_skills:
+        asset(state, f"Referee review: {state.species_rules.name} cannot learn {key}")
+        return
     if state.skills.get(key, 0) < cap(state, key):
         skill_gain(state, key)
         return
@@ -742,7 +855,22 @@ def relationship(state: State, replacing: bool):
         asset(state, "Enemy")
 
 
-ROLL_EFFECTS = {"table", "check", "gold", "allies", "injury", "injury_detail", "crisis", "aging_roll", "wager_roll", "worst_injury", "material_roll", "familiar", "random_item"}
+SOCIAL_SKILLS = {"Carousing", "Deception", "Govern", "Leadership", "Liaison", "Steward", "Streetwise"}
+
+
+def event_check_modifier(state: State, item: CheckEffect) -> int:
+    if item.key in STATS:
+        return modifier(state.characteristics[item.key])
+    species_penalty = 2 if state.species == "troll" and item.key in SOCIAL_SKILLS else 0
+    return state.skills.get(item.key, 0) - species_penalty
+
+
+def event_check_advantage(state: State, item: CheckEffect) -> bool:
+    return ((item.hazard, state.species) in {("disease", "dwarf"), ("fire", "draconid")}
+            or (state.species == "halfling" and item.key == "Sneak"))
+
+
+ROLL_EFFECTS = {"table", "check", "gold", "allies", "injury", "injury_detail", "crisis", "aging_roll", "wager_roll", "worst_injury", "material_roll", "familiar", "random_item", "best_injury", "event_training", "shed_tail", "mishap", "mutation", "corruption_weakness", "mishap_result"}
 
 
 def resolve_effects(state: State, die: Die, *, trigger_roll=False):
@@ -752,6 +880,11 @@ def resolve_effects(state: State, die: Die, *, trigger_roll=False):
         if op == "crisis" and not depleted_characteristics(state):
             state.queue.pop(0)
             continue
+        if op == "check" and item.hazard == "disease" and state.species == "insectoid":
+            state.queue.pop(0)
+            entry(state, "Insectoid immunity prevents the effects of ordinary plague.")
+            enqueue(state, *item.passed)
+            continue
         if state.scene and op in ROLL_EFFECTS:
             if not trigger_roll:
                 return
@@ -760,7 +893,12 @@ def resolve_effects(state: State, die: Die, *, trigger_roll=False):
         if op == "table":
             table_roll(state, item.key, die)
         elif op == "choice":
-            options = dict(item.options)
+            options = {label: effects for label, effects in item.options.items()
+                       if not (len(effects) == 1 and effects[0].op in {"skill", "skill_minimum"}
+                               and effects[0].key in state.species_rules.prohibited_skills)}
+            if not options:
+                asset(state, "Referee review: no available species skill reward")
+                continue
             if "Lose an ally" in options:
                 if not any(a.label in ({"Ally", "Royal ally", "Noble ally"} if state.standard else {"Ally", "Royal ally"})
                            for a in state.assets):
@@ -769,14 +907,16 @@ def resolve_effects(state: State, die: Die, *, trigger_roll=False):
                     del options["Lose a benefit"]
             pause(state, item.prompt, options)
         elif op == "check":
-            dm = (modifier(state.characteristics[item.key]) if item.key in STATS
-                  else state.skills.get(item.key, 0))
-            _, success = roll(state, die, f"{item.key} check", dm=dm, target=item.target, natural=True)
+            dm = event_check_modifier(state, item)
+            _, success = roll(state, die, f"{item.key} check", dm=dm, target=item.target,
+                              natural=item.key != "Unmodified", advantage=event_check_advantage(state, item))
             enqueue(state, *(item.passed if success else item.failed))
         elif op == "skill":
             event_skill(state, item.key)
         elif op == "skill_minimum":
-            if state.skills.get(item.key, 0) < 1:
+            if item.key in state.species_rules.prohibited_skills:
+                asset(state, f"Referee review: {state.species_rules.name} cannot learn {item.key}")
+            elif state.skills.get(item.key, 0) < 1:
                 skill_gain(state, item.key)
             else:
                 entry(state, f"{item.key} remains at {state.skills[item.key]} (already level 1 or higher).")
@@ -795,15 +935,25 @@ def resolve_effects(state: State, die: Die, *, trigger_roll=False):
                           target=8, natural=True)
             ledger(state, "Gambling winnings" if won else "Gambling loss",
                    max(1, item.amount // 2) if won else -item.amount)
-        elif op == "worst_injury":
+        elif op in {"worst_injury", "best_injury"}:
             state.injury_candidates.append(injury_roll(state, die))
             if len(state.injury_candidates) == 1:
                 enqueue(state, item)
             else:
-                worst = min(state.injury_candidates)
+                result = (max if op == "best_injury" else min)(state.injury_candidates)
                 state.injury_candidates.clear()
-                entry(state, f"Apply the lower injury Effect ({worst:+d}) only.")
-                apply_injury(state, die, worst)
+                comparison = "higher" if op == "best_injury" else "lower"
+                entry(state, f"Apply the {comparison} injury Effect ({result:+d}) only.")
+                apply_injury(state, die, result)
+        elif op == "event_training":
+            face, _ = roll(state, die, "Academic Advanced Education", count=1)
+            event_skill(state, state.career_rules.advanced[face - 1])
+        elif op == "shed_tail":
+            weeks, _ = roll(state, die, "Tail regrowth in weeks")
+            asset(state, f"Referee review: tail regrows in {weeks} weeks")
+        elif op in {"mishap", "mutation", "corruption_weakness", "mishap_result", "mutation_result"}:
+            from app.engine import soc2_mishaps
+            soc2_mishaps.resolve(state, item, die)
         elif op == "material_roll":
             material_roll(state, die, item.amount)
         elif op == "material":
@@ -865,7 +1015,7 @@ def resolve_effects(state: State, die: Die, *, trigger_roll=False):
         elif op == "injury_detail":
             injury_detail(state, die, item.amount)
         elif op == "aging_roll":
-            result, _ = roll(state, die, "Aging", dm=-len(state.terms))
+            result, _ = roll(state, die, "Aging", dm=state.aging_modifier)
             if result >= 1:
                 entry(state, "Aging has no effect this term.")
             aging(state, result)
@@ -934,7 +1084,8 @@ def finish_term(state: State, die: Die):
         years, _ = roll(state, die, "Term length", count=1 if d6 else 2, sides=6 if d6 else 3)
     state.event_stage = "aging"
     state.terms.append(Term(number=number, career=state.career if state.expanded else None,
-                            start_age=state.age, end_age=state.age + years))
+                            start_age=state.age - state.term_age_advance, end_age=state.age + years))
+    state.term_age_advance = 0
     state.age += years
     entry(state, f"Term {number} completed at age {state.age}.")
     return number
@@ -1009,7 +1160,7 @@ def settle(state: State, die: Die):
     if state.event_stage == "event":
         number = finish_term(state, die)
         if number >= 4:
-            result, _ = roll(state, die, "Aging", dm=-number)
+            result, _ = roll(state, die, "Aging", dm=state.aging_modifier)
             aging(state, result)
         resolve_effects(state, die)
         if state.pending:
@@ -1032,7 +1183,8 @@ def start_term(state: State):
     ledger(state, f"Term {number} benefit", 1)
     if number == 1:
         for key in state.career_rules.service:
-            state.skills.setdefault(key, 0)
+            if cap(state, key) > 0:
+                state.skills.setdefault(key, 0)
 
 
 def next_retirement_step(state: State):
@@ -1041,6 +1193,7 @@ def next_retirement_step(state: State):
         if state.expanded and not state.career_balances.get(state.benefit_source, 0):
             state.benefit_source = next(career for career, count in state.career_balances.items() if count)
     else:
+        apply_revenant(state)
         state.phase = "campaign" if state.expanded and state.options.campaign_packages else "traits"
 
 
@@ -1071,6 +1224,8 @@ def finish_training_pick(state: State):
 
 def determine_ranks(state: State, die: Die):
     for career_id in dict.fromkeys(term.career for term in state.terms):
+        if career_id not in RANK_TABLES["titles"]:
+            continue
         career = next(career for career in state.rules.careers if career.id == career_id)
         titles = RANK_TABLES["titles"][career_id]
         minima = RANK_TABLES["noble_soc_minima" if career_id == "noble" else "soc_minima"]
@@ -1104,6 +1259,8 @@ def material_reward(state: State, label: str):
             entry(state, f"{label} budget increased to {existing.count} GP.")
         else:
             asset(state, budget, limit, message=f"Received a {label.lower()} allowance of {limit} GP.")
+    elif label == "Barding":
+        asset(state, "Referee review: fitted barding")
     elif label in {"Hound", "Instrument"}:
         choices = ("War dog", "Hunting dog") if label == "Hound" else ("Scientific instruments", "Healing instruments")
         pause(state, f"Choose a {label.lower()} reward.",
@@ -1183,22 +1340,28 @@ def spend(state: State, kind: str, value: str | None, die: Die, *, use_bonus=Fal
         state.package = True
         if state.refined:
             state.packaged_careers.append(career.id)
+        if career.package_budget:
+            asset(state, f"{career.name} equipment package budget (GP)", career.package_budget)
         for label in career.package_items:
             asset(state, label)
         state.gold += career.package_gold
-        entry(state, f"Equipment package includes {career.package_gold} GP.")
+        if not career.package_budget:
+            entry(state, f"Equipment package includes {career.package_gold} GP.")
         for unit, coins in (("SP", career.package_silver), ("CP", career.package_copper)):
             if coins:
                 asset(state, unit, coins, message=f"Equipment package includes {coins} {unit}.")
     if state.scene is None and state.pending is None and state.balance == 0:
-        state.phase = "traits"
+        if state.data_version == SPECIES_VERSION:
+            next_retirement_step(state)
+        else:
+            state.phase = "traits"
 
 
 def asset_category(item: Asset) -> str:
     label = item.label
     if label in {"Ally", "Royal ally", "Noble ally", "Enemy", "Noble enemy", "SOC relationship allowance (contact)"}:
         return "Relationships"
-    if label in {"Language", "Additional language", "Standard human language"}:
+    if label in {"Language", "Additional language", "Standard human language"} or label.startswith("Standard species language: "):
         return "Languages"
     if label in {"Hand lost", "Eye lost", "Foot lost", "Severe scars", "Finger lost",
                  "Teeth lost", "Physical injury", "Visible scars"}:
@@ -1269,7 +1432,15 @@ def advance(state: State, action: Action, die: Die, *, interactive=False):
         raise ValueError("Scores are only accepted during assignment.")
     if kind != "resolve" and action.choice_id is not None:
         raise ValueError("Choice ID is only accepted when resolving a pending choice.")
-    if kind == "roll_stats":
+    if kind == "change_species":
+        state.species = value
+        state.characteristics.clear()
+        prepare_species(state)
+    elif kind == "roll_species":
+        for key in state.species_rules.random_adjustments:
+            roll(state, die, f"Centaur {key} adjustment", count=1)
+        prepare_characteristics(state)
+    elif kind == "roll_stats":
         state.scores = [roll(state, die, f"Characteristic roll {i}")[0] for i in range(1, 7)]
         state.phase = "assign"
     elif kind == "back_to_stats":
@@ -1285,9 +1456,19 @@ def advance(state: State, action: Action, die: Die, *, interactive=False):
                 raise ValueError("Each starting characteristic must be between 2 and 12.")
         elif action.scores is None or sorted(action.scores) != sorted(state.scores):
             raise ValueError("Assign each generated score exactly once.")
-        state.characteristics = dict(zip(STATS, action.scores))
+        first_assignment = not state.characteristics
+        state.characteristics = adjusted_characteristics(state, dict(zip(STATS, action.scores)))
         entry(state, "Assigned characteristics.")
-        state.phase = "background"
+        if state.species == "human":
+            state.phase = "background"
+        else:
+            if state.adjustments:
+                summary = ", ".join(f"{key} {amount:+d}" for key, amount in state.adjustments.items())
+                entry(state, f"{state.species_rules.name} starting adjustments: {summary}.")
+            if state.species_rules.spells and first_assignment:
+                entry(state, f"Gained {state.species_rules.spells} innate starting spells.")
+            state.background = state.species_rules.name
+            state.phase = "career"
     elif kind == "background":
         state.background, skill = value.split(": ", 1)
         entry(state, f"Background: {state.background}.")
@@ -1302,7 +1483,10 @@ def advance(state: State, action: Action, die: Die, *, interactive=False):
             face, _ = roll(state, die, "Initial Service training", count=1)
             value = state.career_rules.service[face - 1]
             if value not in service_skills(state):
-                entry(state, f"{value} already has level 1. Roll again for initial Service training.")
+                if value in state.species_rules.prohibited_skills:
+                    entry(state, f"{value} is unavailable to this species. Roll again for initial Service training.")
+                else:
+                    entry(state, f"{value} already has level 1. Roll again for initial Service training.")
                 return state
         skill_gain(state, value)
         state.phase = "train"
@@ -1311,7 +1495,10 @@ def advance(state: State, action: Action, die: Die, *, interactive=False):
             face, _ = roll(state, die, "New career Service skill", count=1)
             value = state.career_rules.service[face - 1]
             if value not in new_service_skills(state):
-                entry(state, f"You already know {value}. Roll again for the new career Service skill.")
+                if value in state.species_rules.prohibited_skills:
+                    entry(state, f"{value} is unavailable to this species. Roll again for the new career Service skill.")
+                else:
+                    entry(state, f"You already know {value}. Roll again for the new career Service skill.")
                 return state
         state.skills[value] = 0
         entry(state, f"New career Service skill: {value} 0.")
@@ -1323,7 +1510,8 @@ def advance(state: State, action: Action, die: Die, *, interactive=False):
             skill_gain(state, skill)
             finish_training_pick(state)
         else:
-            entry(state, f"{skill} is at the skill cap. Roll again without spending a training pick.")
+            reason = "is unavailable to this species" if skill in state.species_rules.prohibited_skills else "is at the skill cap"
+            entry(state, f"{skill} {reason}. Roll again without spending a training pick.")
     elif kind in {"train", "raise_stat"}:
         if kind == "train":
             skill_gain(state, value)
@@ -1386,7 +1574,7 @@ def advance(state: State, action: Action, die: Die, *, interactive=False):
     elif kind == "defer_traits":
         state.trait_draft = []
         state.trait_issues = []
-        count = TRAITS[len(state.terms) - 1] - len(state.traits)
+        count = state.trait_allowance - len(state.traits)
         state.deferred_traits = count
         reason = "deferred by player" if "trait" in allowed else "no currently eligible trait"
         asset(state, f"Referee review: remaining trait selection ({reason})", count)
@@ -1407,11 +1595,13 @@ def advance(state: State, action: Action, die: Die, *, interactive=False):
     elif kind == "finalize":
         if state.expanded and state.options.rank:
             determine_ranks(state, die)
-        missing = TRAITS[len(state.terms) - 1] - len(state.traits) - state.deferred_traits
+        missing = state.trait_allowance - len(state.traits) - state.deferred_traits
         if missing:
             asset(state, "Referee review: remaining trait selection", missing)
         if state.standard:
-            asset(state, "Standard human language")
+            language = ("Standard human language" if state.species in {"human", "revenant"}
+                        else f"Standard species language: {state.species_rules.name}")
+            asset(state, language)
         for stat, label in (("EDU", "Additional language"), ("SOC", "SOC relationship allowance (contact)")):
             count = modifier(state.characteristics[stat])
             if count > 0:

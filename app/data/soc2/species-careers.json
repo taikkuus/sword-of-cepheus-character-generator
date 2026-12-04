@@ -1,0 +1,4080 @@
+{
+  "careers": [
+    {
+      "id": "antediluvian",
+      "name": "Antediluvian",
+      "martial": false,
+      "event_table": "Antediluvian",
+      "prerequisites": {},
+      "service": [
+        "Natural Philosophy",
+        "Archery",
+        "Alchemy",
+        "Melee",
+        "Artifice",
+        "Sorcery"
+      ],
+      "specialist": [
+        "Deception",
+        "Healing",
+        "Leadership",
+        "Insight",
+        "Liaison",
+        "Craft"
+      ],
+      "advanced": [
+        "Govern",
+        "Religion",
+        "Healing",
+        "Carousing",
+        "Sneak",
+        "Athletics"
+      ],
+      "gold": [
+        50,
+        50,
+        100,
+        150,
+        200,
+        300
+      ],
+      "materials": [
+        "+1 INT",
+        "Magic Item",
+        "Magic Item",
+        "Spell",
+        "Spell",
+        "Magic Item"
+      ],
+      "package_gold": 0,
+      "package_items": [],
+      "package_budget": 100,
+      "description": "A survivor of an ancient civilization with a deep knowledge of sorcery.",
+      "special": "Dedicated Antediluvian career. Core p. 77."
+    },
+    {
+      "id": "draconid",
+      "name": "Draconid",
+      "martial": false,
+      "event_table": "Draconid",
+      "prerequisites": {},
+      "service": [
+        "Melee",
+        "Archery",
+        "Survival",
+        "Battle",
+        "Scout",
+        "Athletics"
+      ],
+      "specialist": [
+        "Craft",
+        "Artifice",
+        "Battle",
+        "Liaison",
+        "Animals",
+        "Riding"
+      ],
+      "advanced": [
+        "Govern",
+        "Religion",
+        "Healing",
+        "Alchemy",
+        "Leadership",
+        "Sorcery"
+      ],
+      "gold": [
+        100,
+        100,
+        150,
+        200,
+        300,
+        500
+      ],
+      "materials": [
+        "+1 STR",
+        "+1 END",
+        "Weapon",
+        "Ally",
+        "Armor",
+        "Magic Item"
+      ],
+      "package_gold": 0,
+      "package_items": [],
+      "package_budget": 150,
+      "description": "A winged humanoid with a dragon’s strength.",
+      "special": "Dedicated Draconid career. Core p. 79."
+    },
+    {
+      "id": "dwarf",
+      "name": "Dwarf",
+      "martial": false,
+      "event_table": "Dwarf",
+      "prerequisites": {},
+      "service": [
+        "Melee",
+        "Archery",
+        "Craft",
+        "Battle",
+        "Scout",
+        "Athletics"
+      ],
+      "specialist": [
+        "Artillery",
+        "Artifice",
+        "Alchemy",
+        "Liaison",
+        "Animals",
+        "Streetwise"
+      ],
+      "advanced": [
+        "Govern",
+        "Religion",
+        "Healing",
+        "Jack o’ Trades",
+        "Leadership",
+        "Natural Philosophy"
+      ],
+      "gold": [
+        50,
+        100,
+        150,
+        200,
+        300,
+        500
+      ],
+      "materials": [
+        "+1 STR",
+        "+1 END",
+        "Weapon",
+        "Ally",
+        "Armor",
+        "Freehold"
+      ],
+      "package_gold": 0,
+      "package_items": [],
+      "package_budget": 150,
+      "description": "A hardy artisan or warrior with an affinity for underground work.",
+      "special": "Dedicated Dwarf career. Core p. 81."
+    },
+    {
+      "id": "elf",
+      "name": "Elf",
+      "martial": false,
+      "event_table": "Elf",
+      "prerequisites": {},
+      "service": [
+        "Archery",
+        "Insight",
+        "Sneak",
+        "Scout",
+        "Athletics",
+        "Melee"
+      ],
+      "specialist": [
+        "Alchemy",
+        "Liaison",
+        "Sorcery",
+        "Craft",
+        "Deception",
+        "Carousing"
+      ],
+      "advanced": [
+        "Govern",
+        "Religion",
+        "Healing",
+        "Artifice",
+        "Leadership",
+        "Battle"
+      ],
+      "gold": [
+        25,
+        50,
+        100,
+        100,
+        150,
+        300
+      ],
+      "materials": [
+        "+1 INT",
+        "Spell",
+        "Weapon",
+        "Freehold",
+        "Familiar",
+        "Magic Item"
+      ],
+      "package_gold": 0,
+      "package_items": [],
+      "package_budget": 100,
+      "description": "A long-lived people with an affinity for woodland and magic.",
+      "special": "Dedicated Elf career. Core p. 83."
+    },
+    {
+      "id": "geckofolk",
+      "name": "Geckofolk",
+      "martial": false,
+      "event_table": "Geckofolk",
+      "prerequisites": {},
+      "service": [
+        "Sneak",
+        "Scout",
+        "Archery",
+        "Survival",
+        "Athletics",
+        "Animals"
+      ],
+      "specialist": [
+        "Battle",
+        "Liaison",
+        "Streetwise",
+        "Carousing",
+        "Melee",
+        "Craft"
+      ],
+      "advanced": [
+        "Jack o’ Trades",
+        "Religion",
+        "Healing",
+        "Insight",
+        "Leadership",
+        "Artillery"
+      ],
+      "gold": [
+        10,
+        25,
+        50,
+        100,
+        150,
+        200
+      ],
+      "materials": [
+        "+1 DEX",
+        "Thieves’ Tools",
+        "Weapon",
+        "Ally",
+        "Armor",
+        "Magic Item"
+      ],
+      "package_gold": 0,
+      "package_items": [],
+      "package_budget": 50,
+      "description": "A nimble reptilian people adept at climbing and hunting.",
+      "special": "Dedicated Geckofolk career. Core p. 85."
+    },
+    {
+      "id": "gnome",
+      "name": "Gnome",
+      "martial": false,
+      "event_table": "Gnome",
+      "prerequisites": {},
+      "service": [
+        "Craft",
+        "Alchemy",
+        "Sneak",
+        "Scout",
+        "Deception",
+        "Sorcery"
+      ],
+      "specialist": [
+        "Archery",
+        "Artillery",
+        "Melee",
+        "Jack o’ Trades",
+        "Insight",
+        "Carousing"
+      ],
+      "advanced": [
+        "Govern",
+        "Religion",
+        "Healing",
+        "Artifice",
+        "Leadership",
+        "Liaison"
+      ],
+      "gold": [
+        50,
+        100,
+        150,
+        200,
+        300,
+        500
+      ],
+      "materials": [
+        "+1 INT",
+        "Spell",
+        "Weapon",
+        "Spell",
+        "Familiar",
+        "Magic Item"
+      ],
+      "package_gold": 0,
+      "package_items": [],
+      "package_budget": 150,
+      "description": "A small, inventive people known for tricky magic.",
+      "special": "Dedicated Gnome career. Core p. 87."
+    },
+    {
+      "id": "goblin",
+      "name": "Goblin",
+      "martial": false,
+      "event_table": "Goblin",
+      "prerequisites": {},
+      "service": [
+        "Sneak",
+        "Scout",
+        "Archery",
+        "Animals",
+        "Streetwise",
+        "Deception"
+      ],
+      "specialist": [
+        "Melee",
+        "Battle",
+        "Riding",
+        "Craft",
+        "Carousing",
+        "Jack o’ Trades"
+      ],
+      "advanced": [
+        "Natural Philosophy",
+        "Religion",
+        "Healing",
+        "Artillery",
+        "Leadership",
+        "Insight"
+      ],
+      "gold": [
+        25,
+        50,
+        50,
+        100,
+        150,
+        250
+      ],
+      "materials": [
+        "+2 DEX",
+        "Thieves’ Tools",
+        "Weapon",
+        "Ally",
+        "Armor",
+        "Weapon"
+      ],
+      "package_gold": 0,
+      "package_items": [],
+      "package_budget": 50,
+      "description": "A small people familiar with underground and urban life.",
+      "special": "Dedicated Goblin career. Core p. 89."
+    },
+    {
+      "id": "halfling",
+      "name": "Halfling",
+      "martial": false,
+      "event_table": "Halfling",
+      "prerequisites": {},
+      "service": [
+        "Sneak",
+        "Scout",
+        "Carousing",
+        "Animals",
+        "Streetwise",
+        "Steward"
+      ],
+      "specialist": [
+        "Archery",
+        "Liaison",
+        "Deception",
+        "Craft",
+        "Melee",
+        "Jack o’ Trades"
+      ],
+      "advanced": [
+        "Natural Philosophy",
+        "Religion",
+        "Healing",
+        "Insight",
+        "Leadership",
+        "Athletics"
+      ],
+      "gold": [
+        50,
+        50,
+        100,
+        150,
+        200,
+        300
+      ],
+      "materials": [
+        "+2 DEX",
+        "Thieves’ Tools",
+        "Ally",
+        "Ally",
+        "Weapon",
+        "Magic Item"
+      ],
+      "package_gold": 0,
+      "package_items": [],
+      "package_budget": 100,
+      "description": "A small people at home in the countryside or city.",
+      "special": "Dedicated Halfling career. Core p. 91."
+    },
+    {
+      "id": "centaur",
+      "name": "Centaur",
+      "martial": false,
+      "event_table": "Centaur",
+      "prerequisites": {},
+      "service": [
+        "Archery",
+        "Athletics",
+        "Carousing",
+        "Melee",
+        "Scout",
+        "Survival"
+      ],
+      "specialist": [
+        "Animals",
+        "Carousing",
+        "Liaison",
+        "Melee",
+        "Sneak",
+        "Riding"
+      ],
+      "advanced": [
+        "Religion",
+        "Craft",
+        "Healing",
+        "Govern",
+        "Natural Philosophy",
+        "Sorcery"
+      ],
+      "gold": [
+        10,
+        50,
+        50,
+        100,
+        200,
+        500
+      ],
+      "materials": [
+        "Ally",
+        "+1 EDU",
+        "+1 INT",
+        "Barding",
+        "Weapon",
+        "Holding"
+      ],
+      "package_gold": 0,
+      "package_items": [],
+      "package_budget": 50,
+      "description": "A large plains-dweller with an equine lower body.",
+      "special": "Dedicated Centaur career. Core p. 93."
+    },
+    {
+      "id": "insectoid",
+      "name": "Insectoid",
+      "martial": false,
+      "event_table": "Insectoid",
+      "prerequisites": {},
+      "service": [
+        "Sneak",
+        "Liaison",
+        "Govern",
+        "Survival",
+        "Streetwise",
+        "Deception"
+      ],
+      "specialist": [
+        "Archery",
+        "Scout",
+        "Athletics",
+        "Melee",
+        "Insight",
+        "Watercraft"
+      ],
+      "advanced": [
+        "Carousing",
+        "Religion",
+        "Healing",
+        "Craft",
+        "Leadership",
+        "Riding"
+      ],
+      "gold": [
+        25,
+        25,
+        50,
+        100,
+        150,
+        200
+      ],
+      "materials": [
+        "+1 DEX",
+        "Thieves’ Tools",
+        "Weapon",
+        "Ally",
+        "Ally",
+        "Magic Item"
+      ],
+      "package_gold": 0,
+      "package_items": [],
+      "package_budget": 50,
+      "description": "A winged, chitin-armored people with a talent for trade and scavenging.",
+      "special": "Dedicated Insectoid career. Core p. 95."
+    },
+    {
+      "id": "troll",
+      "name": "Troll",
+      "martial": false,
+      "event_table": "Troll",
+      "prerequisites": {},
+      "service": [
+        "Melee",
+        "Athletics",
+        "Archery",
+        "Animals",
+        "Battle",
+        "Survival"
+      ],
+      "specialist": [
+        "Artillery",
+        "Scout",
+        "Riding",
+        "Sneak",
+        "Liaison",
+        "Streetwise"
+      ],
+      "advanced": [
+        "Alchemy",
+        "Religion",
+        "Healing",
+        "Craft",
+        "Leadership",
+        "Jack o’ Trades"
+      ],
+      "gold": [
+        10,
+        25,
+        50,
+        50,
+        200,
+        200
+      ],
+      "materials": [
+        "+1 STR",
+        "Weapon",
+        "Armor",
+        "+2 END",
+        "+2 STR",
+        "Magic Item"
+      ],
+      "package_gold": 0,
+      "package_items": [],
+      "package_budget": 50,
+      "description": "A large, tough humanoid with great strength and rapid recovery.",
+      "special": "Dedicated Troll career. Core p. 99."
+    }
+  ],
+  "tables": {
+    "Antediluvian": {
+      "2": {
+        "title": "Injured",
+        "description": "An injury interrupts your career.",
+        "effects": [
+          {
+            "op": "injury"
+          }
+        ]
+      },
+      "3": {
+        "title": "Ancient Enemy",
+        "description": "Your family’s supernatural enemy attacks. Failure earns an enemy and an injury roll.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose how to attempt the check.",
+            "options": {
+              "Sorcery": [
+                {
+                  "op": "check",
+                  "key": "Sorcery",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "benefit",
+                      "amount": 1
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    },
+                    {
+                      "op": "asset",
+                      "key": "Enemy",
+                      "amount": 1
+                    }
+                  ]
+                }
+              ],
+              "Melee": [
+                {
+                  "op": "check",
+                  "key": "Melee",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "benefit",
+                      "amount": 1
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    },
+                    {
+                      "op": "asset",
+                      "key": "Enemy",
+                      "amount": 1
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "4": {
+        "title": "High Sorcery",
+        "description": "Attempt potent magic. Failure triggers a Mishap.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "Sorcery",
+            "target": 8,
+            "passed": [
+              {
+                "op": "spell_item"
+              }
+            ],
+            "failed": [
+              {
+                "op": "mishap"
+              }
+            ]
+          }
+        ]
+      },
+      "5": {
+        "title": "Heirloom",
+        "description": "Find a magic relic from your civilization.",
+        "effects": [
+          {
+            "op": "material",
+            "key": "Magic Item"
+          }
+        ]
+      },
+      "6": {
+        "title": "Adventure",
+        "description": "You travel with adventurers. You get a benefit even if you are hurt.",
+        "effects": [
+          {
+            "op": "benefit",
+            "amount": 1
+          },
+          {
+            "op": "choice",
+            "prompt": "Choose how to attempt the check.",
+            "options": {
+              "END": [
+                {
+                  "op": "check",
+                  "key": "END",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "choice",
+                      "prompt": "Choose a skill to improve.",
+                      "options": {
+                        "Animals": [
+                          {
+                            "op": "skill",
+                            "key": "Animals"
+                          }
+                        ],
+                        "Survival": [
+                          {
+                            "op": "skill",
+                            "key": "Survival"
+                          }
+                        ],
+                        "Riding": [
+                          {
+                            "op": "skill",
+                            "key": "Riding"
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ],
+              "Sorcery": [
+                {
+                  "op": "check",
+                  "key": "Sorcery",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "choice",
+                      "prompt": "Choose a skill to improve.",
+                      "options": {
+                        "Animals": [
+                          {
+                            "op": "skill",
+                            "key": "Animals"
+                          }
+                        ],
+                        "Survival": [
+                          {
+                            "op": "skill",
+                            "key": "Survival"
+                          }
+                        ],
+                        "Riding": [
+                          {
+                            "op": "skill",
+                            "key": "Riding"
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "7": {
+        "title": "Life Event",
+        "description": "Something happens outside your career.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Where did this happen?",
+            "options": {
+              "Hinterlands": [
+                {
+                  "op": "table",
+                  "key": "Hinterlands"
+                }
+              ],
+              "Village": [
+                {
+                  "op": "table",
+                  "key": "Village"
+                }
+              ],
+              "City": [
+                {
+                  "op": "table",
+                  "key": "City"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "8": {
+        "title": "Research",
+        "description": "Investigating the past may uncover a magic item or provoke a Mishap.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "Insight",
+            "target": 8,
+            "passed": [
+              {
+                "op": "material",
+                "key": "Magic Item"
+              }
+            ],
+            "failed": [
+              {
+                "op": "mishap"
+              }
+            ]
+          }
+        ]
+      },
+      "9": {
+        "title": "Demon",
+        "description": "Deal with an ancestral demonic ally. The referee defines the demon.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "Sorcery",
+            "target": 8,
+            "passed": [
+              {
+                "op": "asset",
+                "key": "Ally",
+                "amount": 1
+              },
+              {
+                "op": "referee",
+                "key": "Identity of demonic ally"
+              }
+            ],
+            "failed": [
+              {
+                "op": "asset",
+                "key": "Enemy",
+                "amount": 1
+              },
+              {
+                "op": "referee",
+                "key": "Identity of major demonic enemy"
+              }
+            ]
+          }
+        ]
+      },
+      "10": {
+        "title": "Counsellor",
+        "description": "A noble employs you as an adviser and becomes your ally.",
+        "effects": [
+          {
+            "op": "asset",
+            "key": "Ally",
+            "amount": 1
+          }
+        ]
+      },
+      "11": {
+        "title": "Religion",
+        "description": "Study your culture’s former faith.",
+        "effects": [
+          {
+            "op": "skill",
+            "key": "Religion"
+          }
+        ]
+      },
+      "12": {
+        "title": "Achievement",
+        "description": "Your accomplishments raise your standing.",
+        "effects": [
+          {
+            "op": "stat",
+            "key": "SOC",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    "Draconid": {
+      "2": {
+        "title": "Injured",
+        "description": "An injury interrupts your career.",
+        "effects": [
+          {
+            "op": "injury"
+          }
+        ]
+      },
+      "3": {
+        "title": "Warlord",
+        "description": "Lead mercenaries in battle. The contract depends on your tactics.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "Battle",
+            "target": 8,
+            "passed": [
+              {
+                "op": "skill",
+                "key": "Leadership"
+              }
+            ],
+            "failed": [
+              {
+                "op": "benefit",
+                "amount": -1
+              }
+            ]
+          }
+        ]
+      },
+      "4": {
+        "title": "Art of War",
+        "description": "Study tactics.",
+        "effects": [
+          {
+            "op": "skill",
+            "key": "Battle"
+          }
+        ]
+      },
+      "5": {
+        "title": "Beast Rider",
+        "description": "Learn to ride an exotic mount.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose a skill to improve.",
+            "options": {
+              "Animals": [
+                {
+                  "op": "skill",
+                  "key": "Animals"
+                }
+              ],
+              "Riding": [
+                {
+                  "op": "skill",
+                  "key": "Riding"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "6": {
+        "title": "Battle",
+        "description": "Prove your skill in battle.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose how to attempt the check.",
+            "options": {
+              "Melee": [
+                {
+                  "op": "check",
+                  "key": "Melee",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "benefit",
+                      "amount": 1
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ],
+              "Archery": [
+                {
+                  "op": "check",
+                  "key": "Archery",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "benefit",
+                      "amount": 1
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "7": {
+        "title": "Life Event",
+        "description": "Something happens outside your career.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Where did this happen?",
+            "options": {
+              "Hinterlands": [
+                {
+                  "op": "table",
+                  "key": "Hinterlands"
+                }
+              ],
+              "Village": [
+                {
+                  "op": "table",
+                  "key": "Village"
+                }
+              ],
+              "City": [
+                {
+                  "op": "table",
+                  "key": "City"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "8": {
+        "title": "Duel",
+        "description": "You face an opponent in a duel of honor.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "Melee",
+            "target": 8,
+            "passed": [
+              {
+                "op": "asset",
+                "key": "Ally",
+                "amount": 1
+              }
+            ],
+            "failed": [
+              {
+                "op": "asset",
+                "key": "Enemy",
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      },
+      "9": {
+        "title": "Gambling",
+        "description": "You risk a benefit on a large wager.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "Unmodified",
+            "target": 8,
+            "passed": [
+              {
+                "op": "benefit",
+                "amount": 1
+              }
+            ],
+            "failed": [
+              {
+                "op": "benefit",
+                "amount": -1
+              }
+            ]
+          }
+        ]
+      },
+      "10": {
+        "title": "Trade",
+        "description": "Learn a trade.",
+        "effects": [
+          {
+            "op": "skill",
+            "key": "Craft"
+          }
+        ]
+      },
+      "11": {
+        "title": "Dragon Hunt",
+        "description": "Hunt a lesser dragon. Take the worse injury result if you fail.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose how to attempt the check.",
+            "options": {
+              "Melee": [
+                {
+                  "op": "check",
+                  "key": "Melee",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "benefit",
+                      "amount": 2
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "worst_injury"
+                    }
+                  ]
+                }
+              ],
+              "Archery": [
+                {
+                  "op": "check",
+                  "key": "Archery",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "benefit",
+                      "amount": 2
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "worst_injury"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "12": {
+        "title": "Heritage",
+        "description": "Your draconic heritage raises your standing.",
+        "effects": [
+          {
+            "op": "stat",
+            "key": "SOC",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    "Dwarf": {
+      "2": {
+        "title": "Injured",
+        "description": "An injury interrupts your career.",
+        "effects": [
+          {
+            "op": "injury"
+          }
+        ]
+      },
+      "3": {
+        "title": "Retainer",
+        "description": "You serve a dwarven noble who becomes your ally.",
+        "effects": [
+          {
+            "op": "asset",
+            "key": "Ally",
+            "amount": 1
+          }
+        ]
+      },
+      "4": {
+        "title": "Mercenary Work",
+        "description": "A lucrative contract may leave you injured.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose how to attempt the check.",
+            "options": {
+              "Melee": [
+                {
+                  "op": "check",
+                  "key": "Melee",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "benefit",
+                      "amount": 2
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "worst_injury"
+                    }
+                  ]
+                }
+              ],
+              "Archery": [
+                {
+                  "op": "check",
+                  "key": "Archery",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "benefit",
+                      "amount": 2
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "worst_injury"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "5": {
+        "title": "Duel",
+        "description": "You face an opponent in a duel of honor.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "Melee",
+            "target": 8,
+            "passed": [
+              {
+                "op": "asset",
+                "key": "Ally",
+                "amount": 1
+              }
+            ],
+            "failed": [
+              {
+                "op": "asset",
+                "key": "Enemy",
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      },
+      "6": {
+        "title": "Gambling",
+        "description": "You risk a benefit on a large wager.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "Unmodified",
+            "target": 8,
+            "passed": [
+              {
+                "op": "benefit",
+                "amount": 1
+              }
+            ],
+            "failed": [
+              {
+                "op": "benefit",
+                "amount": -1
+              }
+            ]
+          }
+        ]
+      },
+      "7": {
+        "title": "Life Event",
+        "description": "Something happens outside your career.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Where did this happen?",
+            "options": {
+              "Hinterlands": [
+                {
+                  "op": "table",
+                  "key": "Hinterlands"
+                }
+              ],
+              "Village": [
+                {
+                  "op": "table",
+                  "key": "Village"
+                }
+              ],
+              "City": [
+                {
+                  "op": "table",
+                  "key": "City"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "8": {
+        "title": "Dig",
+        "description": "Work in the mines and build your endurance.",
+        "effects": [
+          {
+            "op": "stat",
+            "key": "END",
+            "amount": 1
+          }
+        ]
+      },
+      "9": {
+        "title": "Battle",
+        "description": "Prove your worth in battle.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose how to attempt the check.",
+            "options": {
+              "Melee": [
+                {
+                  "op": "check",
+                  "key": "Melee",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "benefit",
+                      "amount": 1
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ],
+              "Archery": [
+                {
+                  "op": "check",
+                  "key": "Archery",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "benefit",
+                      "amount": 1
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "10": {
+        "title": "Drink and Be Merry!",
+        "description": "Celebrate a windfall and improve a social skill.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose a skill to improve.",
+            "options": {
+              "Carousing": [
+                {
+                  "op": "skill",
+                  "key": "Carousing"
+                }
+              ],
+              "Streetwise": [
+                {
+                  "op": "skill",
+                  "key": "Streetwise"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "11": {
+        "title": "Apprentice",
+        "description": "Learn a trade from a dwarven craftsperson.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose a skill to improve.",
+            "options": {
+              "Alchemy": [
+                {
+                  "op": "skill",
+                  "key": "Alchemy"
+                }
+              ],
+              "Artifice": [
+                {
+                  "op": "skill",
+                  "key": "Artifice"
+                }
+              ],
+              "Craft": [
+                {
+                  "op": "skill",
+                  "key": "Craft"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "12": {
+        "title": "Achievement",
+        "description": "Your accomplishments raise your standing.",
+        "effects": [
+          {
+            "op": "stat",
+            "key": "SOC",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    "Elf": {
+      "2": {
+        "title": "Injured",
+        "description": "An injury interrupts your career.",
+        "effects": [
+          {
+            "op": "injury"
+          }
+        ]
+      },
+      "3": {
+        "title": "Trolls",
+        "description": "Trolls attack the forest. Defending it may earn you a reward.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose how to attempt the check.",
+            "options": {
+              "Sorcery": [
+                {
+                  "op": "check",
+                  "key": "Sorcery",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "benefit",
+                      "amount": 1
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ],
+              "Melee": [
+                {
+                  "op": "check",
+                  "key": "Melee",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "benefit",
+                      "amount": 1
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "4": {
+        "title": "High Sorcery",
+        "description": "Attempt potent magic. Failure triggers a Mishap.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "Sorcery",
+            "target": 8,
+            "passed": [
+              {
+                "op": "spell_item"
+              }
+            ],
+            "failed": [
+              {
+                "op": "mishap"
+              }
+            ]
+          }
+        ]
+      },
+      "5": {
+        "title": "Artifact",
+        "description": "Find an elven magical relic.",
+        "effects": [
+          {
+            "op": "material",
+            "key": "Magic Item"
+          }
+        ]
+      },
+      "6": {
+        "title": "Adventure",
+        "description": "You travel with adventurers. You get a benefit even if you are hurt.",
+        "effects": [
+          {
+            "op": "benefit",
+            "amount": 1
+          },
+          {
+            "op": "choice",
+            "prompt": "Choose how to attempt the check.",
+            "options": {
+              "END": [
+                {
+                  "op": "check",
+                  "key": "END",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "choice",
+                      "prompt": "Choose a skill to improve.",
+                      "options": {
+                        "Animals": [
+                          {
+                            "op": "skill",
+                            "key": "Animals"
+                          }
+                        ],
+                        "Survival": [
+                          {
+                            "op": "skill",
+                            "key": "Survival"
+                          }
+                        ],
+                        "Riding": [
+                          {
+                            "op": "skill",
+                            "key": "Riding"
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ],
+              "Sorcery": [
+                {
+                  "op": "check",
+                  "key": "Sorcery",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "choice",
+                      "prompt": "Choose a skill to improve.",
+                      "options": {
+                        "Animals": [
+                          {
+                            "op": "skill",
+                            "key": "Animals"
+                          }
+                        ],
+                        "Survival": [
+                          {
+                            "op": "skill",
+                            "key": "Survival"
+                          }
+                        ],
+                        "Riding": [
+                          {
+                            "op": "skill",
+                            "key": "Riding"
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "7": {
+        "title": "Life Event",
+        "description": "Something happens outside your career.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Where did this happen?",
+            "options": {
+              "Hinterlands": [
+                {
+                  "op": "table",
+                  "key": "Hinterlands"
+                }
+              ],
+              "Village": [
+                {
+                  "op": "table",
+                  "key": "Village"
+                }
+              ],
+              "City": [
+                {
+                  "op": "table",
+                  "key": "City"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "8": {
+        "title": "Hunting",
+        "description": "Track dangerous game to improve Animals or Sneak.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose how to attempt the check.",
+            "options": {
+              "Archery": [
+                {
+                  "op": "check",
+                  "key": "Archery",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "choice",
+                      "prompt": "Choose a skill to improve.",
+                      "options": {
+                        "Animals": [
+                          {
+                            "op": "skill",
+                            "key": "Animals"
+                          }
+                        ],
+                        "Sneak": [
+                          {
+                            "op": "skill",
+                            "key": "Sneak"
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ],
+              "Survival": [
+                {
+                  "op": "check",
+                  "key": "Survival",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "choice",
+                      "prompt": "Choose a skill to improve.",
+                      "options": {
+                        "Animals": [
+                          {
+                            "op": "skill",
+                            "key": "Animals"
+                          }
+                        ],
+                        "Sneak": [
+                          {
+                            "op": "skill",
+                            "key": "Sneak"
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "9": {
+        "title": "The Beauty of Nature",
+        "description": "Spend time in the natural world.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose a skill to improve.",
+            "options": {
+              "Animals": [
+                {
+                  "op": "skill",
+                  "key": "Animals"
+                }
+              ],
+              "Survival": [
+                {
+                  "op": "skill",
+                  "key": "Survival"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "10": {
+        "title": "Commerce",
+        "description": "Trade beyond your forest.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose a skill to improve.",
+            "options": {
+              "Deception": [
+                {
+                  "op": "skill",
+                  "key": "Deception"
+                }
+              ],
+              "Liaison": [
+                {
+                  "op": "skill",
+                  "key": "Liaison"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "11": {
+        "title": "Exploration",
+        "description": "Scout the wilderness. Success improves Survival.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "Scout",
+            "target": 8,
+            "passed": [
+              {
+                "op": "skill",
+                "key": "Survival"
+              }
+            ],
+            "failed": [
+              {
+                "op": "injury"
+              }
+            ]
+          }
+        ]
+      },
+      "12": {
+        "title": "The Fey",
+        "description": "Contact with the fey deepens your sorcery.",
+        "effects": [
+          {
+            "op": "skill",
+            "key": "Sorcery"
+          }
+        ]
+      }
+    },
+    "Geckofolk": {
+      "2": {
+        "title": "Injured",
+        "description": "An injury interrupts your career.",
+        "effects": [
+          {
+            "op": "injury"
+          }
+        ]
+      },
+      "3": {
+        "title": "Traveler",
+        "description": "Travel with wanderers and pick up practical skills, or lose a benefit.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose how to attempt the check.",
+            "options": {
+              "INT": [
+                {
+                  "op": "check",
+                  "key": "INT",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "choice",
+                      "prompt": "Choose a skill to improve.",
+                      "options": {
+                        "Survival": [
+                          {
+                            "op": "skill",
+                            "key": "Survival"
+                          }
+                        ],
+                        "Streetwise": [
+                          {
+                            "op": "skill",
+                            "key": "Streetwise"
+                          }
+                        ],
+                        "Deception": [
+                          {
+                            "op": "skill",
+                            "key": "Deception"
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "benefit",
+                      "amount": -1
+                    }
+                  ]
+                }
+              ],
+              "Sneak": [
+                {
+                  "op": "check",
+                  "key": "Sneak",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "choice",
+                      "prompt": "Choose a skill to improve.",
+                      "options": {
+                        "Survival": [
+                          {
+                            "op": "skill",
+                            "key": "Survival"
+                          }
+                        ],
+                        "Streetwise": [
+                          {
+                            "op": "skill",
+                            "key": "Streetwise"
+                          }
+                        ],
+                        "Deception": [
+                          {
+                            "op": "skill",
+                            "key": "Deception"
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "benefit",
+                      "amount": -1
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "4": {
+        "title": "Assassination",
+        "description": "A noble offers a contract. Accept it for a benefit or warn the intended victim to gain an ally.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "What do you do?",
+            "options": {
+              "Accept the contract": [
+                {
+                  "op": "benefit",
+                  "amount": 1
+                }
+              ],
+              "Warn the target": [
+                {
+                  "op": "asset",
+                  "key": "Ally",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "5": {
+        "title": "Tails, You Lose",
+        "description": "A job or hunt goes wrong. Escape with a benefit by shedding your tail, or roll for injury.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose how to attempt the check.",
+            "options": {
+              "Sneak": [
+                {
+                  "op": "check",
+                  "key": "Sneak",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "benefit",
+                      "amount": 1
+                    },
+                    {
+                      "op": "shed_tail"
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ],
+              "Scout": [
+                {
+                  "op": "check",
+                  "key": "Scout",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "benefit",
+                      "amount": 1
+                    },
+                    {
+                      "op": "shed_tail"
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "6": {
+        "title": "Underworld Life",
+        "description": "Make a criminal ally or improve Streetwise.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose what your criminal contacts earned you.",
+            "options": {
+              "Ally": [
+                {
+                  "op": "asset",
+                  "key": "Ally",
+                  "amount": 1
+                }
+              ],
+              "Streetwise": [
+                {
+                  "op": "skill",
+                  "key": "Streetwise"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "7": {
+        "title": "Life Event",
+        "description": "Something happens outside your career.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Where did this happen?",
+            "options": {
+              "Hinterlands": [
+                {
+                  "op": "table",
+                  "key": "Hinterlands"
+                }
+              ],
+              "Village": [
+                {
+                  "op": "table",
+                  "key": "Village"
+                }
+              ],
+              "City": [
+                {
+                  "op": "table",
+                  "key": "City"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "8": {
+        "title": "Hunting",
+        "description": "Track dangerous game to improve Animals or Sneak.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose how to attempt the check.",
+            "options": {
+              "Archery": [
+                {
+                  "op": "check",
+                  "key": "Archery",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "choice",
+                      "prompt": "Choose a skill to improve.",
+                      "options": {
+                        "Animals": [
+                          {
+                            "op": "skill",
+                            "key": "Animals"
+                          }
+                        ],
+                        "Sneak": [
+                          {
+                            "op": "skill",
+                            "key": "Sneak"
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ],
+              "Survival": [
+                {
+                  "op": "check",
+                  "key": "Survival",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "choice",
+                      "prompt": "Choose a skill to improve.",
+                      "options": {
+                        "Animals": [
+                          {
+                            "op": "skill",
+                            "key": "Animals"
+                          }
+                        ],
+                        "Sneak": [
+                          {
+                            "op": "skill",
+                            "key": "Sneak"
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "9": {
+        "title": "Thieves’ Guild",
+        "description": "The guild asks you to join. Acceptance costs a benefit but improves SOC. Refusal earns an enemy.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Do you join the thieves’ guild?",
+            "options": {
+              "Join": [
+                {
+                  "op": "benefit",
+                  "amount": -1
+                },
+                {
+                  "op": "stat",
+                  "key": "SOC",
+                  "amount": 1
+                }
+              ],
+              "Refuse": [
+                {
+                  "op": "asset",
+                  "key": "Enemy",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "10": {
+        "title": "Betrayal",
+        "description": "Betray a powerful figure for higher standing and an enemy, or stay loyal and gain an ally.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "What do you do?",
+            "options": {
+              "Betray": [
+                {
+                  "op": "stat",
+                  "key": "SOC",
+                  "amount": 1
+                },
+                {
+                  "op": "asset",
+                  "key": "Enemy",
+                  "amount": 1
+                }
+              ],
+              "Stay loyal": [
+                {
+                  "op": "asset",
+                  "key": "Ally",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "11": {
+        "title": "Heist",
+        "description": "Choose between a benefit and thieves’ tools.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose your reward.",
+            "options": {
+              "Benefit": [
+                {
+                  "op": "benefit",
+                  "amount": 1
+                }
+              ],
+              "Thieves’ Tools": [
+                {
+                  "op": "material",
+                  "key": "Thieves’ Tools"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "12": {
+        "title": "Life Insurance",
+        "description": "A shaman who owes you a favor promises to cast Rebirth for you once.",
+        "effects": [
+          {
+            "op": "referee",
+            "key": "One future Rebirth spell from a geckofolk shaman"
+          }
+        ]
+      }
+    },
+    "Gnome": {
+      "2": {
+        "title": "Injured",
+        "description": "An injury interrupts your career.",
+        "effects": [
+          {
+            "op": "injury"
+          }
+        ]
+      },
+      "3": {
+        "title": "Trolls",
+        "description": "Trolls attack the forest. Defending it may earn you a reward.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose how to attempt the check.",
+            "options": {
+              "Sorcery": [
+                {
+                  "op": "check",
+                  "key": "Sorcery",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "benefit",
+                      "amount": 1
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ],
+              "Melee": [
+                {
+                  "op": "check",
+                  "key": "Melee",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "benefit",
+                      "amount": 1
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "4": {
+        "title": "Adventure",
+        "description": "You travel with adventurers. You get a benefit even if you are hurt.",
+        "effects": [
+          {
+            "op": "benefit",
+            "amount": 1
+          },
+          {
+            "op": "choice",
+            "prompt": "Choose how to attempt the check.",
+            "options": {
+              "END": [
+                {
+                  "op": "check",
+                  "key": "END",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "choice",
+                      "prompt": "Choose a skill to improve.",
+                      "options": {
+                        "Animals": [
+                          {
+                            "op": "skill",
+                            "key": "Animals"
+                          }
+                        ],
+                        "Survival": [
+                          {
+                            "op": "skill",
+                            "key": "Survival"
+                          }
+                        ],
+                        "Riding": [
+                          {
+                            "op": "skill",
+                            "key": "Riding"
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ],
+              "Sorcery": [
+                {
+                  "op": "check",
+                  "key": "Sorcery",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "choice",
+                      "prompt": "Choose a skill to improve.",
+                      "options": {
+                        "Animals": [
+                          {
+                            "op": "skill",
+                            "key": "Animals"
+                          }
+                        ],
+                        "Survival": [
+                          {
+                            "op": "skill",
+                            "key": "Survival"
+                          }
+                        ],
+                        "Riding": [
+                          {
+                            "op": "skill",
+                            "key": "Riding"
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "5": {
+        "title": "Exploration",
+        "description": "Scout the wilderness. Success improves Survival.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "Scout",
+            "target": 8,
+            "passed": [
+              {
+                "op": "skill",
+                "key": "Survival"
+              }
+            ],
+            "failed": [
+              {
+                "op": "injury"
+              }
+            ]
+          }
+        ]
+      },
+      "6": {
+        "title": "Tinkering",
+        "description": "Build and repair intricate apparatus.",
+        "effects": [
+          {
+            "op": "skill",
+            "key": "Craft"
+          }
+        ]
+      },
+      "7": {
+        "title": "Life Event",
+        "description": "Something happens outside your career.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Where did this happen?",
+            "options": {
+              "Hinterlands": [
+                {
+                  "op": "table",
+                  "key": "Hinterlands"
+                }
+              ],
+              "Village": [
+                {
+                  "op": "table",
+                  "key": "Village"
+                }
+              ],
+              "City": [
+                {
+                  "op": "table",
+                  "key": "City"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "8": {
+        "title": "Prank",
+        "description": "A practical joke can win over its target or make an enemy.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "Deception",
+            "target": 8,
+            "passed": [
+              {
+                "op": "asset",
+                "key": "Ally",
+                "amount": 1
+              }
+            ],
+            "failed": [
+              {
+                "op": "asset",
+                "key": "Enemy",
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      },
+      "9": {
+        "title": "Drink and Be Merry!",
+        "description": "Celebrate a windfall and improve a social skill.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose a skill to improve.",
+            "options": {
+              "Carousing": [
+                {
+                  "op": "skill",
+                  "key": "Carousing"
+                }
+              ],
+              "Streetwise": [
+                {
+                  "op": "skill",
+                  "key": "Streetwise"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "10": {
+        "title": "Alchemy",
+        "description": "An alchemist takes you on. Impress them or lose a benefit.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "Alchemy",
+            "target": 8,
+            "passed": [
+              {
+                "op": "asset",
+                "key": "Ally",
+                "amount": 1
+              }
+            ],
+            "failed": [
+              {
+                "op": "benefit",
+                "amount": -1
+              }
+            ]
+          }
+        ]
+      },
+      "11": {
+        "title": "High Sorcery",
+        "description": "Attempt potent magic. Failure triggers a Mishap.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "Sorcery",
+            "target": 8,
+            "passed": [
+              {
+                "op": "spell_item"
+              }
+            ],
+            "failed": [
+              {
+                "op": "mishap"
+              }
+            ]
+          }
+        ]
+      },
+      "12": {
+        "title": "Mad Tinkering",
+        "description": "Create a magic item. The referee may give it a substantial quirk.",
+        "effects": [
+          {
+            "op": "material",
+            "key": "Magic Item"
+          },
+          {
+            "op": "referee",
+            "key": "Optional quirk for your crafted magic item"
+          }
+        ]
+      }
+    },
+    "Goblin": {
+      "2": {
+        "title": "Injured",
+        "description": "An injury interrupts your career.",
+        "effects": [
+          {
+            "op": "injury"
+          }
+        ]
+      },
+      "3": {
+        "title": "Sewage",
+        "description": "Living in the sewers risks disease and lets you learn Streetwise.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "END",
+            "target": 8,
+            "passed": [
+              {
+                "op": "skill",
+                "key": "Streetwise"
+              }
+            ],
+            "failed": [
+              {
+                "op": "stat",
+                "key": "END",
+                "amount": -1
+              }
+            ]
+          }
+        ]
+      },
+      "4": {
+        "title": "Wolf Rider",
+        "description": "Learn to ride a wolf or giant rat.",
+        "effects": [
+          {
+            "op": "skill",
+            "key": "Riding"
+          }
+        ]
+      },
+      "5": {
+        "title": "Underworld Life",
+        "description": "Make a criminal ally or improve Streetwise.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose what your criminal contacts earned you.",
+            "options": {
+              "Ally": [
+                {
+                  "op": "asset",
+                  "key": "Ally",
+                  "amount": 1
+                }
+              ],
+              "Streetwise": [
+                {
+                  "op": "skill",
+                  "key": "Streetwise"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "6": {
+        "title": "Petty Theft",
+        "description": "A theft can earn you a benefit or cost one in bribes.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose how to attempt the check.",
+            "options": {
+              "Streetwise": [
+                {
+                  "op": "check",
+                  "key": "Streetwise",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "benefit",
+                      "amount": 1
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "benefit",
+                      "amount": -1
+                    }
+                  ]
+                }
+              ],
+              "Sneak": [
+                {
+                  "op": "check",
+                  "key": "Sneak",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "benefit",
+                      "amount": 1
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "benefit",
+                      "amount": -1
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "7": {
+        "title": "Life Event",
+        "description": "Something happens outside your career.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Where did this happen?",
+            "options": {
+              "Hinterlands": [
+                {
+                  "op": "table",
+                  "key": "Hinterlands"
+                }
+              ],
+              "Village": [
+                {
+                  "op": "table",
+                  "key": "Village"
+                }
+              ],
+              "City": [
+                {
+                  "op": "table",
+                  "key": "City"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "8": {
+        "title": "Scavenging",
+        "description": "Scavenge for goods. A failed END check costs a point of END through disease.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "END",
+            "target": 8,
+            "passed": [
+              {
+                "op": "benefit",
+                "amount": 1
+              }
+            ],
+            "failed": [
+              {
+                "op": "stat",
+                "key": "END",
+                "amount": -1
+              }
+            ]
+          }
+        ]
+      },
+      "9": {
+        "title": "Fencing",
+        "description": "Dealing in stolen goods improves Streetwise even if you lose a benefit.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "Streetwise",
+            "target": 8,
+            "passed": [
+              {
+                "op": "benefit",
+                "amount": 1
+              }
+            ],
+            "failed": [
+              {
+                "op": "benefit",
+                "amount": -1
+              }
+            ]
+          },
+          {
+            "op": "skill",
+            "key": "Streetwise"
+          }
+        ]
+      },
+      "10": {
+        "title": "Thieves’ Guild",
+        "description": "The guild asks you to join. Acceptance costs a benefit but improves SOC. Refusal earns an enemy.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Do you join the thieves’ guild?",
+            "options": {
+              "Join": [
+                {
+                  "op": "benefit",
+                  "amount": -1
+                },
+                {
+                  "op": "stat",
+                  "key": "SOC",
+                  "amount": 1
+                }
+              ],
+              "Refuse": [
+                {
+                  "op": "asset",
+                  "key": "Enemy",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "11": {
+        "title": "Troll",
+        "description": "Serve a troll who can become your ally or injure you.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "Streetwise",
+            "target": 8,
+            "passed": [
+              {
+                "op": "asset",
+                "key": "Ally",
+                "amount": 1
+              }
+            ],
+            "failed": [
+              {
+                "op": "injury"
+              }
+            ]
+          }
+        ]
+      },
+      "12": {
+        "title": "Shaman",
+        "description": "Serve a shaman as an acolyte and try to learn sorcery.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "INT",
+            "target": 8,
+            "passed": [
+              {
+                "op": "skill",
+                "key": "Sorcery"
+              }
+            ],
+            "failed": [
+              {
+                "op": "asset",
+                "key": "Enemy",
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "Halfling": {
+      "2": {
+        "title": "Injured",
+        "description": "An injury interrupts your career.",
+        "effects": [
+          {
+            "op": "injury"
+          }
+        ]
+      },
+      "3": {
+        "title": "Arrested",
+        "description": "Defend yourself or spend one benefit to hire a barrister who becomes an ally.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Represent yourself or hire a barrister?",
+            "options": {
+              "Govern": [
+                {
+                  "op": "check",
+                  "key": "Govern",
+                  "target": 8,
+                  "passed": [],
+                  "failed": [
+                    {
+                      "op": "benefit",
+                      "amount": -1
+                    },
+                    {
+                      "op": "asset",
+                      "key": "Enemy",
+                      "amount": 1
+                    }
+                  ]
+                }
+              ],
+              "Liaison": [
+                {
+                  "op": "check",
+                  "key": "Liaison",
+                  "target": 10,
+                  "passed": [],
+                  "failed": [
+                    {
+                      "op": "benefit",
+                      "amount": -1
+                    },
+                    {
+                      "op": "asset",
+                      "key": "Enemy",
+                      "amount": 1
+                    }
+                  ]
+                }
+              ],
+              "Hire a barrister": [
+                {
+                  "op": "benefit",
+                  "amount": -1
+                },
+                {
+                  "op": "asset",
+                  "key": "Ally",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "4": {
+        "title": "Odd Jobs",
+        "description": "Temporary work can teach you Animals or Craft, or cost a benefit.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose how to attempt the check.",
+            "options": {
+              "INT": [
+                {
+                  "op": "check",
+                  "key": "INT",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "choice",
+                      "prompt": "Choose a skill to improve.",
+                      "options": {
+                        "Animals": [
+                          {
+                            "op": "skill",
+                            "key": "Animals"
+                          }
+                        ],
+                        "Craft": [
+                          {
+                            "op": "skill",
+                            "key": "Craft"
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "benefit",
+                      "amount": -1
+                    }
+                  ]
+                }
+              ],
+              "Streetwise": [
+                {
+                  "op": "check",
+                  "key": "Streetwise",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "choice",
+                      "prompt": "Choose a skill to improve.",
+                      "options": {
+                        "Animals": [
+                          {
+                            "op": "skill",
+                            "key": "Animals"
+                          }
+                        ],
+                        "Craft": [
+                          {
+                            "op": "skill",
+                            "key": "Craft"
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "benefit",
+                      "amount": -1
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "5": {
+        "title": "Cookery",
+        "description": "Good food and entertaining improve Carousing but cost one END.",
+        "effects": [
+          {
+            "op": "stat",
+            "key": "END",
+            "amount": -1
+          },
+          {
+            "op": "skill",
+            "key": "Carousing"
+          }
+        ]
+      },
+      "6": {
+        "title": "Petty Theft",
+        "description": "A theft can earn you a benefit or cost one in bribes.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose how to attempt the check.",
+            "options": {
+              "Streetwise": [
+                {
+                  "op": "check",
+                  "key": "Streetwise",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "benefit",
+                      "amount": 1
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "benefit",
+                      "amount": -1
+                    }
+                  ]
+                }
+              ],
+              "Sneak": [
+                {
+                  "op": "check",
+                  "key": "Sneak",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "benefit",
+                      "amount": 1
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "benefit",
+                      "amount": -1
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "7": {
+        "title": "Life Event",
+        "description": "Something happens outside your career.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Where did this happen?",
+            "options": {
+              "Hinterlands": [
+                {
+                  "op": "table",
+                  "key": "Hinterlands"
+                }
+              ],
+              "Village": [
+                {
+                  "op": "table",
+                  "key": "Village"
+                }
+              ],
+              "City": [
+                {
+                  "op": "table",
+                  "key": "City"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "8": {
+        "title": "The Good Life",
+        "description": "Socializing earns an ally and costs a benefit.",
+        "effects": [
+          {
+            "op": "benefit",
+            "amount": -1
+          },
+          {
+            "op": "asset",
+            "key": "Ally",
+            "amount": 1
+          }
+        ]
+      },
+      "9": {
+        "title": "Contraband",
+        "description": "Dealing in stolen goods improves Streetwise even if you lose a benefit.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "Streetwise",
+            "target": 8,
+            "passed": [
+              {
+                "op": "benefit",
+                "amount": 1
+              }
+            ],
+            "failed": [
+              {
+                "op": "benefit",
+                "amount": -1
+              }
+            ]
+          },
+          {
+            "op": "skill",
+            "key": "Streetwise"
+          }
+        ]
+      },
+      "10": {
+        "title": "Trolls",
+        "description": "Escape trolls who intended to eat you. Sneaking determines whether you lose your gear or steal treasure.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "Sneak",
+            "target": 8,
+            "passed": [
+              {
+                "op": "benefit",
+                "amount": 1
+              }
+            ],
+            "failed": [
+              {
+                "op": "benefit",
+                "amount": -1
+              }
+            ]
+          }
+        ]
+      },
+      "11": {
+        "title": "Thieves’ Guild",
+        "description": "The guild asks you to join. Acceptance costs a benefit but improves SOC. Refusal earns an enemy.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Do you join the thieves’ guild?",
+            "options": {
+              "Join": [
+                {
+                  "op": "benefit",
+                  "amount": -1
+                },
+                {
+                  "op": "stat",
+                  "key": "SOC",
+                  "amount": 1
+                }
+              ],
+              "Refuse": [
+                {
+                  "op": "asset",
+                  "key": "Enemy",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "12": {
+        "title": "Achievement",
+        "description": "Your accomplishments raise your standing.",
+        "effects": [
+          {
+            "op": "stat",
+            "key": "SOC",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    "Centaur": {
+      "2": {
+        "title": "Injured",
+        "description": "Roll twice and apply the higher injury Effect.",
+        "effects": [
+          {
+            "op": "best_injury"
+          }
+        ]
+      },
+      "3": {
+        "title": "Injured",
+        "description": "An injury interrupts your career.",
+        "effects": [
+          {
+            "op": "injury"
+          }
+        ]
+      },
+      "4": {
+        "title": "Skirmish",
+        "description": "Your herd clashes with its neighbors. You make an enemy whatever the outcome.",
+        "effects": [
+          {
+            "op": "asset",
+            "key": "Enemy",
+            "amount": 1
+          },
+          {
+            "op": "choice",
+            "prompt": "Choose how to attempt the check.",
+            "options": {
+              "Melee": [
+                {
+                  "op": "check",
+                  "key": "Melee",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "skill",
+                      "key": "Melee"
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "benefit",
+                      "amount": -1
+                    }
+                  ]
+                }
+              ],
+              "Archery": [
+                {
+                  "op": "check",
+                  "key": "Archery",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "skill",
+                      "key": "Archery"
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "benefit",
+                      "amount": -1
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "5": {
+        "title": "Academic",
+        "description": "Gain one EDU and roll on Advanced Education even below the normal threshold.",
+        "effects": [
+          {
+            "op": "stat",
+            "key": "EDU",
+            "amount": 1
+          },
+          {
+            "op": "event_training"
+          }
+        ]
+      },
+      "6": {
+        "title": "Travel",
+        "description": "Travel beyond your herd’s lands.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose a skill to improve.",
+            "options": {
+              "Athletics": [
+                {
+                  "op": "skill",
+                  "key": "Athletics"
+                }
+              ],
+              "Language": [
+                {
+                  "op": "asset",
+                  "key": "Language",
+                  "amount": 1
+                }
+              ],
+              "Survival": [
+                {
+                  "op": "skill",
+                  "key": "Survival"
+                }
+              ],
+              "Liaison": [
+                {
+                  "op": "skill",
+                  "key": "Liaison"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "7": {
+        "title": "Life Event",
+        "description": "Something happens outside your career.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Where did this happen?",
+            "options": {
+              "Hinterlands": [
+                {
+                  "op": "table",
+                  "key": "Hinterlands"
+                }
+              ],
+              "Village": [
+                {
+                  "op": "table",
+                  "key": "Village"
+                }
+              ],
+              "City": [
+                {
+                  "op": "table",
+                  "key": "City"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "8": {
+        "title": "Merchant",
+        "description": "Trade with a caravan far from home.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose a skill to improve.",
+            "options": {
+              "Language": [
+                {
+                  "op": "asset",
+                  "key": "Language",
+                  "amount": 1
+                }
+              ],
+              "Melee": [
+                {
+                  "op": "skill",
+                  "key": "Melee"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "9": {
+        "title": "Scout",
+        "description": "Scout for your herd. You make an ally and an enemy whatever the outcome.",
+        "effects": [
+          {
+            "op": "asset",
+            "key": "Ally",
+            "amount": 1
+          },
+          {
+            "op": "asset",
+            "key": "Enemy",
+            "amount": 1
+          },
+          {
+            "op": "choice",
+            "prompt": "Choose how to attempt the check.",
+            "options": {
+              "Melee": [
+                {
+                  "op": "check",
+                  "key": "Melee",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "skill",
+                      "key": "Melee"
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "best_injury"
+                    }
+                  ]
+                }
+              ],
+              "Liaison": [
+                {
+                  "op": "check",
+                  "key": "Liaison",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "skill",
+                      "key": "Liaison"
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "best_injury"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "10": {
+        "title": "Counsellor",
+        "description": "A noble employs you as an adviser and becomes your ally.",
+        "effects": [
+          {
+            "op": "asset",
+            "key": "Ally",
+            "amount": 1
+          }
+        ]
+      },
+      "11": {
+        "title": "Magic",
+        "description": "Learn a magical skill from a teacher.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose a skill to improve.",
+            "options": {
+              "Alchemy": [
+                {
+                  "op": "skill",
+                  "key": "Alchemy"
+                }
+              ],
+              "Artifice": [
+                {
+                  "op": "skill",
+                  "key": "Artifice"
+                }
+              ],
+              "Sorcery": [
+                {
+                  "op": "skill",
+                  "key": "Sorcery"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "12": {
+        "title": "Achievement",
+        "description": "Your accomplishments raise your standing.",
+        "effects": [
+          {
+            "op": "stat",
+            "key": "SOC",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    "Insectoid": {
+      "2": {
+        "title": "Injured",
+        "description": "An injury interrupts your career.",
+        "effects": [
+          {
+            "op": "injury"
+          }
+        ]
+      },
+      "3": {
+        "title": "Petty Theft",
+        "description": "A theft can earn you a benefit or cost one in bribes.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose how to attempt the check.",
+            "options": {
+              "Streetwise": [
+                {
+                  "op": "check",
+                  "key": "Streetwise",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "benefit",
+                      "amount": 1
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "benefit",
+                      "amount": -1
+                    }
+                  ]
+                }
+              ],
+              "Sneak": [
+                {
+                  "op": "check",
+                  "key": "Sneak",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "benefit",
+                      "amount": 1
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "benefit",
+                      "amount": -1
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "4": {
+        "title": "Traveler",
+        "description": "Travel with wanderers and pick up practical skills, or lose a benefit.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose how to attempt the check.",
+            "options": {
+              "INT": [
+                {
+                  "op": "check",
+                  "key": "INT",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "choice",
+                      "prompt": "Choose a skill to improve.",
+                      "options": {
+                        "Survival": [
+                          {
+                            "op": "skill",
+                            "key": "Survival"
+                          }
+                        ],
+                        "Streetwise": [
+                          {
+                            "op": "skill",
+                            "key": "Streetwise"
+                          }
+                        ],
+                        "Deception": [
+                          {
+                            "op": "skill",
+                            "key": "Deception"
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "benefit",
+                      "amount": -1
+                    }
+                  ]
+                }
+              ],
+              "Sneak": [
+                {
+                  "op": "check",
+                  "key": "Sneak",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "choice",
+                      "prompt": "Choose a skill to improve.",
+                      "options": {
+                        "Survival": [
+                          {
+                            "op": "skill",
+                            "key": "Survival"
+                          }
+                        ],
+                        "Streetwise": [
+                          {
+                            "op": "skill",
+                            "key": "Streetwise"
+                          }
+                        ],
+                        "Deception": [
+                          {
+                            "op": "skill",
+                            "key": "Deception"
+                          }
+                        ]
+                      }
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "benefit",
+                      "amount": -1
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "5": {
+        "title": "Underworld Life",
+        "description": "Make a criminal ally or improve Streetwise.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose what your criminal contacts earned you.",
+            "options": {
+              "Ally": [
+                {
+                  "op": "asset",
+                  "key": "Ally",
+                  "amount": 1
+                }
+              ],
+              "Streetwise": [
+                {
+                  "op": "skill",
+                  "key": "Streetwise"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "6": {
+        "title": "Trade Caravan",
+        "description": "A faraway trade mission may earn a benefit and a local ally.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose how to attempt the check.",
+            "options": {
+              "Govern": [
+                {
+                  "op": "check",
+                  "key": "Govern",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "benefit",
+                      "amount": 1
+                    },
+                    {
+                      "op": "asset",
+                      "key": "Ally",
+                      "amount": 1
+                    }
+                  ],
+                  "failed": []
+                }
+              ],
+              "Liaison": [
+                {
+                  "op": "check",
+                  "key": "Liaison",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "benefit",
+                      "amount": 1
+                    },
+                    {
+                      "op": "asset",
+                      "key": "Ally",
+                      "amount": 1
+                    }
+                  ],
+                  "failed": []
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "7": {
+        "title": "The Bug Life",
+        "description": "Roll a shared Life Event.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Where did this happen?",
+            "options": {
+              "Hinterlands": [
+                {
+                  "op": "table",
+                  "key": "Hinterlands"
+                }
+              ],
+              "Village": [
+                {
+                  "op": "table",
+                  "key": "Village"
+                }
+              ],
+              "City": [
+                {
+                  "op": "table",
+                  "key": "City"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "8": {
+        "title": "Contraband",
+        "description": "Dealing in stolen goods improves Streetwise even if you lose a benefit.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "Streetwise",
+            "target": 8,
+            "passed": [
+              {
+                "op": "benefit",
+                "amount": 1
+              }
+            ],
+            "failed": [
+              {
+                "op": "benefit",
+                "amount": -1
+              }
+            ]
+          },
+          {
+            "op": "skill",
+            "key": "Streetwise"
+          }
+        ]
+      },
+      "9": {
+        "title": "Thieves’ Guild",
+        "description": "The guild asks you to join. Acceptance costs a benefit but improves SOC. Refusal earns an enemy.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Do you join the thieves’ guild?",
+            "options": {
+              "Join": [
+                {
+                  "op": "benefit",
+                  "amount": -1
+                },
+                {
+                  "op": "stat",
+                  "key": "SOC",
+                  "amount": 1
+                }
+              ],
+              "Refuse": [
+                {
+                  "op": "asset",
+                  "key": "Enemy",
+                  "amount": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "10": {
+        "title": "Robbery",
+        "description": "A gang tries to take your goods. Failure costs a benefit and risks injury.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose how to attempt the check.",
+            "options": {
+              "Streetwise": [
+                {
+                  "op": "check",
+                  "key": "Streetwise",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "skill",
+                      "key": "Streetwise"
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "benefit",
+                      "amount": -1
+                    },
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ],
+              "Archery": [
+                {
+                  "op": "check",
+                  "key": "Archery",
+                  "target": 8,
+                  "passed": [
+                    {
+                      "op": "skill",
+                      "key": "Streetwise"
+                    }
+                  ],
+                  "failed": [
+                    {
+                      "op": "benefit",
+                      "amount": -1
+                    },
+                    {
+                      "op": "injury"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "11": {
+        "title": "Nest Mother",
+        "description": "You earn a nest mother’s respect and gain her as an ally.",
+        "effects": [
+          {
+            "op": "asset",
+            "key": "Ally",
+            "amount": 1
+          }
+        ]
+      },
+      "12": {
+        "title": "Achievement",
+        "description": "Your accomplishments raise your standing.",
+        "effects": [
+          {
+            "op": "stat",
+            "key": "SOC",
+            "amount": 1
+          }
+        ]
+      }
+    },
+    "Troll": {
+      "2": {
+        "title": "Injured",
+        "description": "An injury interrupts your career.",
+        "effects": [
+          {
+            "op": "injury"
+          }
+        ]
+      },
+      "3": {
+        "title": "Guard Brutality",
+        "description": "Work as an enforcer. The result earns Streetwise or an enemy.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "STR",
+            "target": 8,
+            "passed": [
+              {
+                "op": "skill",
+                "key": "Streetwise"
+              }
+            ],
+            "failed": [
+              {
+                "op": "asset",
+                "key": "Enemy",
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      },
+      "4": {
+        "title": "Troll Farming",
+        "description": "Farming improves endurance or skill with animals.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Choose what you gain.",
+            "options": {
+              "END": [
+                {
+                  "op": "stat",
+                  "key": "END",
+                  "amount": 1
+                }
+              ],
+              "Animals": [
+                {
+                  "op": "skill",
+                  "key": "Animals"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "5": {
+        "title": "Blood Sport",
+        "description": "Try gladiatorial combat to improve Athletics.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "Melee",
+            "target": 8,
+            "passed": [
+              {
+                "op": "skill",
+                "key": "Athletics"
+              }
+            ],
+            "failed": [
+              {
+                "op": "injury"
+              }
+            ]
+          }
+        ]
+      },
+      "6": {
+        "title": "Brutish Might",
+        "description": "Fight for a chance at an additional benefit.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "Melee",
+            "target": 8,
+            "passed": [
+              {
+                "op": "benefit",
+                "amount": 1
+              }
+            ],
+            "failed": [
+              {
+                "op": "injury"
+              }
+            ]
+          }
+        ]
+      },
+      "7": {
+        "title": "Life Event",
+        "description": "Something happens outside your career.",
+        "effects": [
+          {
+            "op": "choice",
+            "prompt": "Where did this happen?",
+            "options": {
+              "Hinterlands": [
+                {
+                  "op": "table",
+                  "key": "Hinterlands"
+                }
+              ],
+              "Village": [
+                {
+                  "op": "table",
+                  "key": "Village"
+                }
+              ],
+              "City": [
+                {
+                  "op": "table",
+                  "key": "City"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "8": {
+        "title": "Feed the Troll",
+        "description": "Fight opponents to feed. Success improves END.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "Melee",
+            "target": 8,
+            "passed": [
+              {
+                "op": "stat",
+                "key": "END",
+                "amount": 1
+              }
+            ],
+            "failed": [
+              {
+                "op": "injury"
+              }
+            ]
+          }
+        ]
+      },
+      "9": {
+        "title": "Duel",
+        "description": "You face an opponent in a duel of honor.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "Melee",
+            "target": 8,
+            "passed": [
+              {
+                "op": "asset",
+                "key": "Ally",
+                "amount": 1
+              }
+            ],
+            "failed": [
+              {
+                "op": "asset",
+                "key": "Enemy",
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      },
+      "10": {
+        "title": "Gambling",
+        "description": "You risk a benefit on a large wager.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "Unmodified",
+            "target": 8,
+            "passed": [
+              {
+                "op": "benefit",
+                "amount": 1
+              }
+            ],
+            "failed": [
+              {
+                "op": "benefit",
+                "amount": -1
+              }
+            ]
+          }
+        ]
+      },
+      "11": {
+        "title": "Circus Performance",
+        "description": "A strongman show earns an extra benefit.",
+        "effects": [
+          {
+            "op": "benefit",
+            "amount": 1
+          }
+        ]
+      },
+      "12": {
+        "title": "Shaman",
+        "description": "Serve a shaman as an acolyte and try to learn sorcery.",
+        "effects": [
+          {
+            "op": "check",
+            "key": "INT",
+            "target": 8,
+            "passed": [
+              {
+                "op": "skill",
+                "key": "Sorcery"
+              }
+            ],
+            "failed": [
+              {
+                "op": "asset",
+                "key": "Enemy",
+                "amount": 1
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "pages": {
+    "Antediluvian": "77",
+    "Draconid": "79",
+    "Dwarf": "81",
+    "Elf": "83",
+    "Geckofolk": "85",
+    "Gnome": "87",
+    "Goblin": "89",
+    "Halfling": "91",
+    "Centaur": "93",
+    "Insectoid": "95",
+    "Troll": "99"
+  }
+}

@@ -16,6 +16,11 @@ from app.soc2 import get_die, get_rules_version, save_root
 from tests.test_soc2_final_verification import JournalGame
 
 
+def start_lifepath(page):
+    page.get_by_role("button", name="Continue to species selection", exact=True).click()
+    page.get_by_role("button", name="Confirm species and begin lifepath", exact=True).click()
+
+
 def exercise(browser, base, viewport, directory, edge_saves, screenshots):
     context = browser.new_context(viewport=viewport)
     page = context.new_page()
@@ -33,7 +38,7 @@ def exercise(browser, base, viewport, directory, edge_saves, screenshots):
         assert page.locator(".fantasy-panel").evaluate_all(
             'panels => panels.every(p => getComputedStyle(p).overflowY === "visible")')
     page.get_by_label("Name", exact=True).fill("Asa")
-    page.get_by_role("button", name="Begin lifepath").click()
+    start_lifepath(page)
     def button(name):
         return page.get_by_role("button", name=name, exact=True)
 
@@ -237,31 +242,31 @@ def exercise(browser, base, viewport, directory, edge_saves, screenshots):
     editor.get_by_label("Description", exact=True).fill("A village guide")
     editor.get_by_role("button", name="Save details", exact=True).click()
     expect(page.locator("#summary")).to_contain_text("Mira · Ally")
-    page.locator("#summary").get_by_text("Additional language", exact=True).click()
+    page.locator("#summary").get_by_text("EDU-based additional language", exact=True).click()
     editor.get_by_label("Name", exact=True).fill("Old Tongue")
     editor.get_by_role("button", name="Save details", exact=True).click()
-    expect(page.locator("#summary")).to_contain_text("Old Tongue · Additional language")
+    expect(page.locator("#summary")).to_contain_text("Old Tongue · EDU-based additional language")
     path = download_to("Éowyn-測試-soc2-character.json", "asa.json")
     exported = json.loads(path.read_text())
-    assert exported["data_version"] == "human-6"
+    assert exported["data_version"] == "species-1" and exported["state"]["species"] == "human"
     assert sum(line["text"].startswith("Background: Peasantry") for line in exported["state"]["log"]) == 2
     assert exported["state"]["phase"] == "done"
     assert exported["state"]["terms"][-1]["end_age"] == 30
     assert exported["state"]["name"] == "Éowyn / 測試"
 
     page.get_by_role("button", name="New character", exact=True).click()
-    expect(page.get_by_role("heading", name="Create a character")).to_be_visible()
+    expect(page.get_by_role("heading", name="Character setup")).to_be_visible()
     page.get_by_label("Resume", exact=True).select_option(exported["id"])
     expect(page.get_by_role("heading", name="Character complete")).to_be_visible()
     page.get_by_label("Import JSON").set_input_files(path)
     expect(page.locator("#saved-character option")).to_have_count(3)
     assert page.locator("#saved-character").input_value() != exported["id"]
     expect(page.get_by_role("heading", name="Character complete")).to_be_visible()
-    expect(page.locator("#summary")).to_contain_text("Old Tongue · Additional language")
+    expect(page.locator("#summary")).to_contain_text("Old Tongue · EDU-based additional language")
 
     button("New character").click()
     page.get_by_label("Name", exact=True).fill("Adela")
-    button("Begin lifepath").click()
+    start_lifepath(page)
     button("Confirm characteristics").click()
     pick("Confirm background", "Athletics", "Peasantry")
     page.locator('[data-career="noble"]').click()
@@ -358,7 +363,7 @@ def exercise(browser, base, viewport, directory, edge_saves, screenshots):
 
     button("New character").click()
     page.get_by_label("Name", exact=True).fill("Iria")
-    button("Begin lifepath").click()
+    start_lifepath(page)
     button("Confirm characteristics").click()
     pick("Confirm background", "Athletics", "Peasantry")
     page.locator('[data-career="sorcerer"]').click()
@@ -490,7 +495,7 @@ def exercise(browser, base, viewport, directory, edge_saves, screenshots):
     page.get_by_label("Import JSON").set_input_files(edge_saves["shaman_injury"])
     expect(page.locator("#event-context")).to_contain_text("Attacked")
     for section in ("#last-roll", "#history"):
-        expect(page.locator(section)).to_contain_text("Lost a finger.")
+        expect(page.locator(section)).to_contain_text("Permanent injury roll 3 · Finger lost.")
         expect(page.locator(section)).not_to_contain_text("Gained Finger lost.")
     injury_id = page.locator("#saved-character").input_value()
     injury_save = page.request.get(f"{base}/api/soc2/characters/{injury_id}/export").json()
@@ -612,7 +617,7 @@ def manage_saved_characters(page, base):
     def create(name):
         button("New character").click()
         page.get_by_label("Name", exact=True).fill(name)
-        button("Begin lifepath").click()
+        start_lifepath(page)
         expect(page.locator("#summary h3").first).to_have_text(name)
         return page.evaluate("(key) => localStorage.getItem(key)", active_key)
 
@@ -682,14 +687,14 @@ def manage_saved_characters(page, base):
         open_manager()
         button("Remove from browser", row("Zed Local")).click()
         expect(status).to_contain_text("Server saves were kept.")
-        expect(other_tab.locator("#phase-title")).to_have_text("Create a character")
+        expect(other_tab.locator("#phase-title")).to_have_text("Character setup")
         assert page.request.get(f"{base}/api/soc2/characters/{local_ids[-1]}").ok
     finally:
         other_tab.close()
     assert page.evaluate("(key) => localStorage.getItem(key)", active_key) is None
     close_manager()
     page.reload()
-    expect(page.locator("#phase-title")).to_have_text("Create a character")
+    expect(page.locator("#phase-title")).to_have_text("Character setup")
 
     open_manager()
     search.fill("deceased")
@@ -712,7 +717,7 @@ def manage_saved_characters(page, base):
     assert dead_id not in snapshot()
     assert page.evaluate("(id) => localStorage.getItem('soc2-spell-draft-' + id)", dead_id) is None
     assert page.evaluate("(key) => localStorage.getItem(key)", active_key) is None
-    expect(page.locator("#phase-title")).to_have_text("Create a character")
+    expect(page.locator("#phase-title")).to_have_text("Character setup")
 
     search.fill(" delete")
     for name in ("Bea Delete", "Rune Delete", "Tara Delete"):
@@ -739,7 +744,7 @@ def manage_saved_characters(page, base):
     assert page.request.get(f'{base}/api/soc2/characters/{backup["id"]}').ok
     close_manager()
     page.reload()
-    expect(page.locator("#phase-title")).to_have_text("Create a character")
+    expect(page.locator("#phase-title")).to_have_text("Character setup")
     assert not {dead_id, *local_ids, *doomed_ids} & snapshot().keys()
 
 
@@ -821,7 +826,44 @@ def edge_characters(base, faces, directory):
         duel.train("Govern", "Riding")
         duel.act("event", faces=(2, 3))
         duel.act("resolve", value="Refuse")
-        return {"legacy_options": legacy_path, "potion": export(potion, "potion.json"), "dead": export(dead, "dead.json"),
+        halfling = JournalGame(client, faces, name="Halfling aging fixture", species="halfling", options={"generation": "points"})
+        halfling.act("assign", scores=[7, 7, 3, 8, 9, 8])
+        halfling.act("enter", value="Halfling")
+        halfling.act("service", value="Sneak")
+        for index in range(4):
+            if index:
+                halfling.act("continue")
+            halfling.train(*(("Scout", "Animals") if index < 3 else ("Scout",)))
+            halfling.act("event", faces=(6, 6))
+            halfling.act("acknowledge")
+        aging_path = export(halfling, "halfling-aging.json")
+        dwarf = JournalGame(client, faces, name="Browser Dwarf", species="dwarf")
+        dwarf.act("assign", scores=[5, 6, 7, 8, 9, 10])
+        dwarf_career = export(dwarf, "dwarf-career.json")
+        dwarf = JournalGame(client, faces, name="Browser Dwarf Sorcerer", species="dwarf",
+                            options={"nonhuman_human_careers": True})
+        dwarf.act("assign", scores=[5, 6, 7, 8, 9, 10])
+        dwarf.act("enter", value="Sorcerer")
+        dwarf.act("service", value="Alchemy")
+        dwarf.train("Artifice", "Insight")
+        dwarf.act("event", faces=(6, 6))
+        dwarf.act("acknowledge")
+        dwarf.act("retire")
+        dwarf_retired = export(dwarf, "dwarf-retired.json")
+        revenant = JournalGame(client, faces, name="Browser Revenant", species="revenant")
+        revenant.act("assign", scores=[10, 8, 6, 9, 7, 5])
+        revenant.act("enter", value="Soldier")
+        revenant.act("service", value="Athletics")
+        revenant.train("Athletics", "Archery")
+        revenant.act("event", faces=(1, 1))
+        revenant.act("roll_step", faces=(3, 4))
+        revenant.act("acknowledge")
+        revenant.act("retire")
+        revenant.act("package")
+        revenant.act("acknowledge")
+        return {"dwarf_career": dwarf_career, "dwarf_retired": dwarf_retired,
+                "revenant_retired": export(revenant, "revenant-retired.json"),
+                "legacy_options": legacy_path, "halfling_aging": aging_path, "potion": export(potion, "potion.json"), "dead": export(dead, "dead.json"),
                 "duel": export(duel, "duel.json"), "shaman_pending": pending, "shaman_success": success,
                 "shaman_injury": injury, "shaman_package": package,
                 "shaman_complete": export(shaman, "shaman-complete.json")}
@@ -856,6 +898,8 @@ def exercise_settings(browser, base, viewport, screenshots, legacy_save):
             page.screenshot(path=screenshot, animations="disabled")
 
     assert page.goto(f"{base}/soc2").ok
+    name_field = page.get_by_label("Name", exact=True)
+    name_field.fill("Talia")
     page.get_by_role("link", name="Generation settings", exact=True).click()
     expect(page.get_by_role("heading", name="Character Generation Settings", exact=True)).to_be_visible()
     term = page.get_by_label("Term length", exact=True)
@@ -911,12 +955,11 @@ def exercise_settings(browser, base, viewport, screenshots, legacy_save):
     page.set_viewport_size(viewport)
     page.get_by_role("link", name="Back to character generator", exact=True).click()
     expect(page.locator("#controls")).to_contain_text("42-Point Allocation")
-    name_field = page.locator("#controls").get_by_label("Name", exact=True)
-    name_field.fill("Talia")
+    expect(name_field).to_have_value("Talia")
     button("Adjust generation settings").click()
     button("Save settings").click()
     expect(name_field).to_have_value("Talia")
-    button("Begin lifepath").click()
+    start_lifepath(page)
     heading("Allocate characteristic points")
     allocation = page.locator("#controls").get_by_role("status")
     strength = page.get_by_label("STR", exact=True)
@@ -1166,10 +1209,19 @@ def exercise_settings(browser, base, viewport, screenshots, legacy_save):
     expect(dialog).to_be_hidden()
     expect(page.locator("#controls")).to_contain_text("Random")
     page.locator("#controls").get_by_label("Name", exact=True).fill("Tomas")
-    button("Begin lifepath").click()
+    start_lifepath(page)
     button("Roll characteristics").click()
     heading("Assign characteristics")
-    expect(page.locator("#last-roll .assignment-rolls span")).to_have_count(6)
+    rolled = page.locator("#last-roll .assignment-rolls span")
+    expect(rolled).to_have_count(6)
+    base_rolls = rolled.all_text_contents()
+    for species in ("Elf", "Human"):
+        button("Change Species").click()
+        page.get_by_role("radio", name=species, exact=True).check()
+        button("Confirm species change").click()
+        heading("Assign characteristics")
+        expect(rolled).to_have_text(base_rolls)
+        expect(button("Roll characteristics")).to_have_count(0)
     assert page.request.get(url).json() == original
     page.locator("#import-character").set_input_files(legacy_save)
     expect(page.locator("#summary > h3").first).to_have_text("Audit character")
@@ -1179,6 +1231,353 @@ def exercise_settings(browser, base, viewport, screenshots, legacy_save):
     expect(saved_settings).to_contain_text("Enabled")
     expect(saved_settings).to_contain_text("Fixed 4 years")
     expect(saved_settings.get_by_text("Legacy default inferred", exact=True)).to_have_count(5)
+    assert not errors, errors
+    context.close()
+
+
+def exercise_species(browser, base, viewport, directory, aging_path, screenshots=None):
+    context = browser.new_context(viewport=viewport)
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base) else route.abort())
+
+    def button(label):
+        return page.get_by_role("button", name=label, exact=True)
+
+    def heading(text):
+        expect(page.locator("#phase-title")).to_have_text(text)
+
+    def choose(label, confirm):
+        page.locator("#controls").get_by_role("radio", name=label, exact=True).first.check()
+        button(confirm).click()
+
+    def capture(name):
+        if screenshots:
+            page.screenshot(path=screenshots / f"{name}-{viewport['width']}.png", animations="disabled")
+
+    # The initial draft is browser-only until the player confirms the species.
+    created = []
+    page.on("request", lambda request: created.append(request.url)
+            if request.method == "POST" and request.url == f"{base}/api/soc2/characters" else None)
+    assert page.goto(f"{base}/soc2").ok
+    heading("Character setup")
+    species = page.locator(".species-picker")
+    expect(species).to_have_count(0)
+    name = page.get_by_label("Name", exact=True)
+    name.fill("Browser Centaur")
+    expect(page.locator("#generation-settings-review")).to_contain_text("Fixed Array")
+    button("Adjust generation settings").click()
+    dialog = page.locator("#generation-settings-dialog")
+    permission = dialog.get_by_role("checkbox", name="Allow non-human characters to pursue human careers")
+    expect(permission).not_to_be_checked()
+    permission.check()
+    dialog.get_by_role("checkbox", name="Determine career ranks").check()
+    button("Save settings").click()
+    expect(name).to_have_value("Browser Centaur")
+    stage = page.locator(".stage")
+    if screenshots and viewport["width"] > 840:
+        page.set_viewport_size({"width": viewport["width"], "height": 1220})
+        stage.evaluate("(stage) => { stage.scrollTop = 0; }")
+    capture("character-setup")
+    if screenshots and viewport["width"] > 840:
+        page.set_viewport_size(viewport)
+    button("Continue to species selection").click()
+    heading("Choose a species")
+    if viewport["width"] > 840:
+        assert stage.evaluate("(stage) => stage.scrollTop") == 0
+    expect(name).to_have_count(0)
+    expect(page.locator("#generation-settings-review")).to_have_count(0)
+    expect(species.get_by_role("radio", name="Human", exact=True)).to_be_checked()
+    ordered_species = [
+        "human", "antediluvian", "centaur", "draconid", "dwarf", "elf", "geckofolk", "gnome",
+        "goblin", "halfling", "insectoid", "revenant", "troll",
+    ]
+
+    def check_species_order():
+        assert species.locator("[data-species]").evaluate_all(
+            "(cards) => cards.map((card) => card.dataset.species)"
+        ) == ordered_species
+
+    check_species_order()
+    capture("species-picker")
+    dwarf = species.locator('[data-species="dwarf"]')
+    dwarf.get_by_role("button", name="Details for Dwarf").click()
+    expect(page.locator("#mechanical-detail")).to_contain_text("Core rulebook · p. 80")
+    expect(page.locator("#mechanical-detail")).to_contain_text("cannot learn Sorcery")
+    expect(page.locator("#mechanical-detail .species-ability-detail strong").first).to_be_visible()
+    assert page.locator("#mechanical-detail").evaluate(
+        "(el) => { const box = el.getBoundingClientRect(); return box.left >= 0 && box.right <= innerWidth && box.bottom <= innerHeight; }"
+    )
+    capture("dwarf-details")
+    expect(dwarf.get_by_role("radio")).not_to_be_checked()
+    expect(species.get_by_role("radio", name="Human", exact=True)).to_be_checked()
+    page.keyboard.press("Escape")
+    species.locator('[data-species="centaur"] > p').first.click()
+    expect(species.get_by_role("radio", name="Centaur", exact=True)).to_be_checked()
+    page.reload()
+    expect(species.get_by_role("radio", name="Centaur", exact=True)).to_be_checked()
+    check_species_order()
+    button("Back to character setup").click()
+    heading("Character setup")
+    expect(name).to_have_value("Browser Centaur")
+    if viewport["width"] > 840:
+        assert stage.evaluate("(stage) => stage.scrollTop") == 0
+    button("Continue to species selection").click()
+    expect(species.get_by_role("radio", name="Centaur", exact=True)).to_be_checked()
+    assert created == []
+    button("Confirm species and begin lifepath").click()
+    heading("Roll species adjustments")
+    assert len(created) == 1
+    if viewport["width"] > 840:
+        assert stage.evaluate("(stage) => stage.scrollTop") == 0
+    button("Roll Centaur adjustments").click()
+    heading("Assign characteristics")
+    expect(page.locator('[data-stat="STR"]')).to_contain_text("5 +6 → 11")
+    expect(page.locator('[data-stat="END"]')).to_contain_text("7 +4 → 11")
+    expect(species).to_have_count(0)
+    page.locator('[data-stat="STR"]').click()
+    page.locator('[data-stat="EDU"]').click()
+    expect(page.locator('[data-stat="STR"]')).to_contain_text("9 +6 → 15")
+    page.reload()
+    heading("Assign characteristics")
+    expect(page.locator('[data-stat="STR"]')).to_contain_text("9 +6 → 15")
+    button("Change Species").click()
+    heading("Change species")
+    check_species_order()
+    expect(species.locator('[data-species="centaur"]')).to_contain_text("STR +6 (rolled)")
+    expect(species.locator('[data-species="centaur"]')).to_contain_text("END +4 (rolled)")
+    expect(button("Confirm species change")).to_be_disabled()
+    species.get_by_role("radio", name="Human", exact=True).check()
+    button("Confirm species change").click()
+    expect(page.locator('[data-stat="STR"]')).to_contain_text("9")
+    button("Change Species").click()
+    species.get_by_role("radio", name="Centaur", exact=True).check()
+    button("Confirm species change").click()
+    expect(page.locator('[data-stat="STR"]')).to_contain_text("9 +6 → 15")
+    expect(page.locator('[data-stat="END"]')).to_contain_text("7 +4 → 11")
+    expect(button("Roll Centaur adjustments")).to_have_count(0)
+    expect(page.locator("#controls")).to_contain_text("Stamina 11 · Lifeblood 22")
+    page.get_by_role("button", name="Reset assignment").click()
+    expect(page.locator('[data-stat="STR"]')).to_contain_text("5 +6 → 11")
+    capture("centaur-assignment")
+    button("Confirm characteristics").click()
+    heading("Choose a career")
+    button("Return to characteristic assignment").click()
+    expect(page.locator('[data-stat="STR"]')).to_contain_text("5 +6 → 11")
+    button("Change Species").click()
+    species.get_by_role("radio", name="Human", exact=True).check()
+    button("Confirm species change").click()
+    button("Change Species").click()
+    species.get_by_role("radio", name="Centaur", exact=True).check()
+    button("Confirm species change").click()
+    button("Confirm characteristics").click()
+    expect(page.locator("#history").get_by_text("Species: Centaur.", exact=True)).to_have_count(1)
+    expect(page.locator("#history").get_by_text("Species: Human.", exact=True)).to_have_count(0)
+    expect(page.locator("#history").get_by_text("Centaur adjustments · STR +6 · DEX −2 · END +4.")).to_have_count(1)
+    expect(page.locator("#history").get_by_text("Assigned base characteristics", exact=False)).to_have_count(1)
+    expect(page.locator("#controls [data-career]")).to_have_count(13)
+    expect(page.locator("#controls [data-career]").first).to_have_attribute("data-career", "centaur")
+    if viewport["width"] == 1280:
+        for width in (1280, 960):
+            page.set_viewport_size({"width": width, "height": viewport["height"]})
+            measures = page.locator("main.layout").evaluate("""(layout) => {
+                const panels = Array.from(layout.children);
+                const widths = panels.map(panel => panel.getBoundingClientRect().width);
+                const combined = widths.reduce((sum, width) => sum + width);
+                return {
+                    fractions: widths.map(width => width / combined),
+                    equalHeights: new Set(panels.map(panel => panel.clientHeight)).size === 1,
+                    independent: panels.every(panel => getComputedStyle(panel).overflowY === "auto"),
+                    fits: panels.every(panel => panel.scrollWidth <= panel.clientWidth + 1),
+                };
+            }""")
+            assert all(abs(actual - target) < 0.025 for actual, target in zip(measures["fractions"], (0.2, 0.6, 0.2)))
+            assert measures["equalHeights"] and measures["independent"] and measures["fits"], measures
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.set_viewport_size(viewport)
+    page.locator('[data-career="noble"]').click()
+    expect(button("Confirm career")).to_be_enabled()
+    page.locator('[data-career="centaur"]').click()
+    expect(page.locator(".selected-career")).to_contain_text("Barding")
+    expect(page.locator(".selected-career")).to_contain_text("50 GP")
+    capture("centaur-preview")
+    button("Confirm career").click()
+    def athletics_card(kind, level):
+        card = page.locator(f".choice-{kind} article").filter(
+            has=page.get_by_role("radio", name="Athletics", exact=True)).first
+        expect(card).to_contain_text(f"{level} → {level + 1}")
+        expect(card).to_contain_text("Perform physical feats such as climbing, running, balancing and throwing.")
+        expect(card).to_contain_text(f"Stamina {11 + level} → {12 + level}; Lifeblood {22 + 2 * level} → {24 + 2 * level}.")
+        return card
+
+    service = athletics_card("service", 0)
+    service.get_by_role("button", name="Details for Athletics").click()
+    expect(page.locator("#mechanical-detail")).to_contain_text("Each level adds 1 Stamina and 2 Lifeblood.")
+    expect(page.locator("#mechanical-detail")).to_contain_text("Core rulebook · pp. 18, 26, 55, 119")
+    expect(service.get_by_role("radio")).not_to_be_checked()
+    page.keyboard.press("Escape")
+    choose("Athletics", "Train Service skill")
+    training = athletics_card("train", 1)
+    training.scroll_into_view_if_needed()
+    capture("athletics-training")
+    choose("STR", "Improve characteristic")
+    choose("Archery", "Improve skill")
+    button("Roll career event").click()
+    expect(page.locator("#event-context")).to_contain_text("Travel")
+    athletics_card("resolve", 1)
+    page.reload()
+    choose("Language", "Confirm choice")
+    button("Acknowledge event").click()
+    heading("Term complete")
+    expect(page.locator("#event-context")).to_contain_text("Travel · Gained an additional language.")
+    expect(page.locator("#history")).to_contain_text("Travel · Gained an additional language.")
+    button("Retire").click()
+    page.locator('[data-benefit-mode="exchange"]').click()
+    athletics_card("exchange", 1)
+    page.locator('[data-benefit-mode="package"]').click()
+    expect(page.locator("#benefit-details")).to_contain_text("50 GP")
+    expect(page.locator("#benefit-details")).to_contain_text("referee-approved")
+    capture("centaur-allowance")
+    button("Confirm: Claim starting equipment allowance").click()
+    expect(page.locator("#last-roll")).to_contain_text("Centaur starting equipment allowance")
+    expect(page.locator("#summary").get_by_text("0 GP", exact=True)).to_be_visible()
+    button("Acknowledge reward").click()
+    page.locator('[data-benefit-mode="gold"]').click()
+    button("Confirm: Roll gold").click()
+    button("Acknowledge reward").click()
+    button("Finish character").click()
+    heading("Character complete")
+    expect(page.locator(".career-sheet")).to_contain_text("no printed rank table")
+    expect(page.locator("#controls")).to_contain_text("Species abilities")
+    expect(page.locator("#controls")).to_contain_text("Standard species language: Centaur")
+    expect(page.locator("#controls")).to_contain_text("Event-granted language")
+    expect(page.locator("#controls")).to_contain_text("Centaur starting equipment allowance")
+    if screenshots:
+        page.locator("#controls").get_by_text("Centaur starting equipment allowance", exact=False).scroll_into_view_if_needed()
+    capture("centaur-sheet")
+
+    with page.expect_download() as download:
+        button("Export JSON").click()
+    portable = directory / f"centaur-{viewport['width']}.json"
+    download.value.save_as(portable)
+    original = json.loads(portable.read_text())
+    page.locator("#import-character").set_input_files(portable)
+    expect(page.locator("#saved-character")).not_to_have_value(original["id"])
+    heading("Character complete")
+    page.reload()
+    heading("Character complete")
+    expect(page.locator("#controls")).to_contain_text("Centaur starting equipment allowance")
+    expect(page.locator("#history")).to_contain_text("Centaur adjustments · STR +6 · DEX −2 · END +4.")
+    imported_id = page.locator("#saved-character").input_value()
+    imported = page.request.get(f"{base}/api/soc2/characters/{imported_id}/export").json()
+    assert imported_id != original["id"] and imported == {**original, "id": imported_id}
+    button("Manage characters").click()
+    expect(page.locator("#character-list")).to_contain_text("Browser Centaur")
+    expect(page.locator("#character-list")).to_contain_text("Centaur · Centaur")
+    page.keyboard.press("Escape")
+
+    page.locator("#import-character").set_input_files(aging_path)
+    heading("Aging")
+    expect(page.locator("#last-roll")).to_contain_text("4 completed terms")
+    button("Roll aging").click()
+    heading("Aging Crisis")
+    expect(page.locator("#last-roll")).to_contain_text("END reached zero")
+    button("Roll aging crisis").click()
+    button("Acknowledge aging").click()
+    heading("Term complete")
+    expect(page.locator("#explanation")).to_contain_text("must retire")
+    assert not errors, errors
+    context.close()
+
+
+def exercise_species_retirement(browser, base, viewport, directory, saves, screenshots):
+    context = browser.new_context(viewport=viewport)
+    page = context.new_page()
+    errors = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    context.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base) else route.abort())
+
+    def button(label):
+        return page.get_by_role("button", name=label, exact=True)
+
+    def heading(text):
+        expect(page.locator("#phase-title")).to_have_text(text)
+
+    def capture(name):
+        if screenshots:
+            page.screenshot(path=screenshots / f"{name}-{viewport['width']}.png", animations="disabled")
+
+    def round_trip(name):
+        with page.expect_download() as download:
+            button("Export JSON").click()
+        portable = directory / f"{name}-{viewport['width']}.json"
+        download.value.save_as(portable)
+        original = json.loads(portable.read_text())
+        page.locator("#import-character").set_input_files(portable)
+        expect(page.locator("#saved-character")).not_to_have_value(original["id"])
+        heading("Character complete")
+        page.reload()
+        heading("Character complete")
+        imported_id = page.locator("#saved-character").input_value()
+        imported = page.request.get(f"{base}/api/soc2/characters/{imported_id}/export").json()
+        assert imported_id != original["id"]
+        assert imported == {**original, "id": imported_id}
+        return imported["state"]
+
+    assert page.goto(f"{base}/soc2").ok
+    page.locator("#import-character").set_input_files(saves["dwarf_career"])
+    heading("Choose a career")
+    expect(page.locator("#controls [data-career]")).to_have_count(1)
+    expect(page.locator(".selected-career")).to_contain_text("Available to Dwarf characters.")
+    expect(page.locator(".selected-career")).to_contain_text("150 GP")
+    expect(button("Confirm career")).to_be_enabled()
+    capture("dwarf-career")
+    button("Confirm career").click()
+    expect(page.get_by_role("button", name="Train Service skill", exact=True)).to_be_disabled()
+
+    page.locator("#import-character").set_input_files(saves["dwarf_retired"])
+    expect(page.locator("#summary")).not_to_contain_text("Dwarven spellcasting")
+    page.locator('[data-benefit-mode="material"]').click()
+    button("Confirm: Roll material benefit").click()
+    button("Acknowledge reward").click()
+    page.locator('[data-benefit-mode="gold"]').click()
+    button("Confirm: Roll gold").click()
+    button("Acknowledge reward").click()
+    expect(page.locator("#controls")).to_contain_text("Dwarven spellcasting")
+    card = page.locator(".spell-results article[data-available='true']").first
+    card.locator("p").first.click()
+    button("Learn selected spells").click()
+    button("Finish character").click()
+    heading("Character complete")
+    expect(page.locator("#controls")).to_contain_text("Dwarven spellcasting")
+    if screenshots:
+        page.locator("#controls").get_by_text("Dwarven spellcasting.", exact=True).scroll_into_view_if_needed()
+    capture("dwarf-spell-sheet")
+    dwarf = round_trip("dwarf")
+    assert "Sorcery" not in dwarf["skills"] and len(dwarf["known_spells"]) == 1
+
+    page.locator("#import-character").set_input_files(saves["revenant_retired"])
+    expect(page.locator("#summary")).to_contain_text("Revenant (pre-transformation)")
+    expect(page.locator("#summary")).to_contain_text("Revenant abilities take effect after retirement spending.")
+    expect(page.locator("#history")).to_contain_text("Injury reduced STR 10 → 9 · DEX 8 → 7 · END 6 → 5.")
+    expect(page.locator("#history")).not_to_contain_text("Returned as a Revenant")
+    page.locator('[data-benefit-mode="gold"]').click()
+    button("Confirm: Roll gold").click()
+    button("Acknowledge reward").click()
+    button("Finish character").click()
+    heading("Character complete")
+    expect(page.locator("#summary")).not_to_contain_text("pre-transformation")
+    expect(page.locator("#controls")).to_contain_text("Stamina 9 · Lifeblood 18")
+    expect(page.locator("#controls")).to_contain_text("Transformation after mustering out · END 5 → 7 · SOC 5 → 3")
+    expect(page.locator("#history").get_by_text(
+        "Returned as a Revenant after mustering out · END 5 → 7 · SOC 5 → 3.", exact=True)).to_have_count(1)
+    expect(page.locator("#controls")).to_contain_text("Revenant’s unfinished mission")
+    capture("revenant-transformation")
+    revenant = round_trip("revenant")
+    assert revenant["species_transformed"] and revenant["characteristics"]["END"] == 7
+    assert revenant["characteristics"]["SOC"] == 3 and revenant["skills"]["Athletics"] == 2
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors, errors
     context.close()
 
@@ -1222,6 +1621,14 @@ def main():
                 exercise_settings(browser, base, {"width": width, "height": height}, screenshots, edge_saves["legacy_options"])
                 assert not faces
                 print(f"{width}×{height}: persistent settings, point editing, Service tables, switch cancellation and log chronology, packages and ranks passed")
+                faces[:] = [6, 4, 3, 3, 1, 1, 1, 3, 3]
+                exercise_species(browser, base, {"width": width, "height": height}, directory, edge_saves["halfling_aging"], screenshots)
+                assert not faces
+                print(f"{width}×{height}: species selection, Centaur lifepath, portable saves, and Halfling aging passed")
+                faces[:] = [2, 1, 1]
+                exercise_species_retirement(browser, base, {"width": width, "height": height}, directory, edge_saves, screenshots)
+                assert not faces
+                print(f"{width}×{height}: sole Dwarf career preview, Dwarf spell notice and selection, Revenant transformation and portable saves passed")
             browser.close()
         finally:
             server.should_exit = True

@@ -29,6 +29,7 @@ Face = Annotated[int, Field(ge=1, le=6)]
 class Create(engine.Model):
     name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
     options: engine.Options = Field(default_factory=engine.Options)
+    species: str | None = Field(default=None, max_length=32)
 
 
 class Command(engine.Model):
@@ -55,6 +56,7 @@ class Save(engine.Model):
     ruleset: Literal["sword-of-cepheus-2e"] = "sword-of-cepheus-2e"
     schema_version: Literal[1, 2]
     origin_name: str | None = Field(default=None, min_length=1, max_length=100)
+    origin_species: str = "human"
     legacy_revision: Revision = 0
     data_version: engine.DataVersion = "barbarian-1"
     id: UuidText
@@ -89,7 +91,7 @@ def replay_dice(faces: list[int]) -> tuple[engine.Die, Iterator[int]]:
 
 
 def replay(save: Save, revision: int, history=None) -> engine.State:
-    state = engine.begin(save.origin_name or save.state.name, save.state.options, save.data_version)
+    state = engine.begin(save.origin_name or save.state.name, save.state.options, save.data_version, save.origin_species)
     seen = set()
     for index, receipt in enumerate(save.journal[:revision]):
         command = receipt.command
@@ -137,6 +139,8 @@ def upgrade_state(state: engine.State):
 
 
 def validate_save(save: Save):
+    if save.origin_species not in engine.SPECIES or (save.data_version != engine.SPECIES_VERSION and save.origin_species != "human"):
+        raise ValueError("The original species does not match the rules profile.")
     if save.revision != len(save.journal):
         raise ValueError("Save revision and history disagree.")
     if save.schema_version == 1:
@@ -260,16 +264,16 @@ def view(save: Save):
             "skill_limit": None if engine.cap(state) == float("inf") else engine.cap(state),
             "benefits": state.balance,
             "benefit_bonuses": state.available_benefit_bonuses if state.career else 0,
-            "trait_allowance": engine.TRAITS[len(state.terms) - 1] if state.terms else 0,
+            "trait_allowance": state.trait_allowance,
+            "species_adjustments": state.adjustments,
+            "prohibited_skills": state.species_rules.prohibited_skills,
+            "species_spells": state.species_rules.spells,
+            "rank_supported": list(engine.RANK_TABLES["titles"]),
             "maximum_terms": engine.MAX_TERMS,
             "next_training_picks": engine.PICKS[len(state.terms)] if len(state.terms) < engine.MAX_TERMS else 0,
             "spell_allowance": state.spell_allowance,
             "career_materials": {career.id: career.materials for career in state.rules.careers},
-            "eligible_careers": {career.name: [
-                key + f" {minimum}+ (current {state.characteristics.get(key, 0)})"
-                for key, minimum in career.prerequisites.items()
-                if state.characteristics.get(key, 0) < minimum
-            ] for career in state.rules.careers},
+            "eligible_careers": {career.name: engine.career_restrictions(state, career) for career in state.rules.careers},
         },
     }
 
@@ -287,8 +291,13 @@ def settings_page(request: Request):
 @router.post("/api/soc2/characters", status_code=201)
 def create(body: Create, root: Annotated[Path, Depends(save_root)],
            data_version: Annotated[engine.DataVersion, Depends(get_rules_version)]):
-    save = Save(id=str(uuid4()), schema_version=2, origin_name=body.name, revision=0,
-                data_version=data_version, state=engine.begin(body.name, body.options, data_version), journal=[])
+    species = body.species or "human"
+    if body.species is not None:
+        if body.species not in engine.SPECIES:
+            raise HTTPException(422, "Choose a supported species.")
+        data_version = engine.SPECIES_VERSION
+    save = Save(id=str(uuid4()), schema_version=2, origin_name=body.name, origin_species=species, revision=0,
+                data_version=data_version, state=engine.begin(body.name, body.options, data_version, species), journal=[])
     write(root, save)
     return view(save)
 
@@ -298,7 +307,7 @@ def import_save(document: dict, root: Annotated[Path, Depends(save_root)]):
     if document.get("ruleset") != "sword-of-cepheus-2e":
         raise HTTPException(422, "Choose a Sword of Cepheus 2e save. Traveller saves are incompatible.")
     version = document.get("schema_version")
-    if type(version) is not int or version not in (1, 2) or document.get("data_version") not in ("barbarian-1", "human-2", "human-3", "human-4", "human-5", "human-6"):
+    if type(version) is not int or version not in (1, 2) or document.get("data_version") not in ("barbarian-1", "human-2", "human-3", "human-4", "human-5", "human-6", engine.SPECIES_VERSION):
         raise HTTPException(422, "This save version is unsupported.")
     try:
         save = Save.model_validate(document)
@@ -326,6 +335,7 @@ def lookup_characters(body: LibraryLookup, root: Annotated[Path, Depends(save_ro
         characters.append({
             "id": key, "revision": save.revision, "name": state.name, "age": state.age,
             "career": state.career_rules.name if state.career else None, "status": status,
+            **({"species": state.species_rules.name} if state.species != "human" else {}),
         })
     return characters
 
