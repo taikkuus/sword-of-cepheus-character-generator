@@ -1,0 +1,15 @@
+services:
+  fantasy:
+    build:
+      context: .
+      dockerfile: Dockerfile.fantasy
+    ports:
+      - "127.0.0.1:${FANTASY_PORT:-2027}:8000"
+    environment:
+      - SOC2_DICE_KEY
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped

@@ -13,12 +13,19 @@ from playwright.sync_api import expect, sync_playwright
 
 from app.main import app
 from app.soc2 import get_die, get_rules_version, save_root
+from app.soc2_browser import get_command_die
 from tests.test_soc2_final_verification import JournalGame
 
 
 def start_lifepath(page):
     page.get_by_role("button", name="Continue to species selection", exact=True).click()
     page.get_by_role("button", name="Confirm species and begin lifepath", exact=True).click()
+
+
+def browser_document(page, key=None):
+    if key is None:
+        key = page.locator("#saved-character").input_value()
+    return page.evaluate("(id) => readBrowserSave(id)", key)
 
 
 def exercise(browser, base, viewport, directory, edge_saves, screenshots):
@@ -416,13 +423,13 @@ def exercise(browser, base, viewport, directory, edge_saves, screenshots):
     expect(page.locator(".spell-toolbar")).to_contain_text("2 pending")
     page.reload()
     expect(page.get_by_role("checkbox", name="Select Banishment", exact=True)).to_be_checked()
-    draft_action_path = f"**/api/soc2/characters/{irias_id}/actions"
+    draft_action_path = "**/api/soc2/local/actions"
     def fail_draft_export(route):
-        assert route.request.post_data_json["action"]["kind"] == "spell_draft"
+        assert route.request.post_data_json["command"]["action"]["kind"] == "spell_draft"
         route.abort()
     page.route(draft_action_path, fail_draft_export, times=1)
     button("Export JSON").click()
-    expect(page.locator("#notice")).to_contain_text("The spell draft could not be included")
+    expect(page.locator("#notice")).to_contain_text("The draft could not be included")
     expect(page.locator(".spell-toolbar")).to_contain_text("2 pending")
     draft = download_to("Iria-soc2-character.json", "iria-draft.json")
     data = json.loads(draft.read_text())
@@ -431,7 +438,7 @@ def exercise(browser, base, viewport, directory, edge_saves, screenshots):
     page.reload()
     expect(page.get_by_role("checkbox", name="Select Banishment", exact=True)).to_be_checked()
     page.get_by_label("Import JSON").set_input_files(draft)
-    expect(page.locator("#notice")).to_have_text("Progress saved.")
+    expect(page.locator("#notice")).to_have_text("Progress saved in this browser.")
     expect(page.get_by_role("checkbox", name="Select Battle Zeal", exact=True)).to_be_checked()
     page.get_by_label("Search spells").fill("Scrying")
     page.get_by_role("checkbox", name="Select Scrying", exact=True).check()
@@ -498,7 +505,7 @@ def exercise(browser, base, viewport, directory, edge_saves, screenshots):
         expect(page.locator(section)).to_contain_text("Permanent injury roll 3 · Finger lost.")
         expect(page.locator(section)).not_to_contain_text("Gained Finger lost.")
     injury_id = page.locator("#saved-character").input_value()
-    injury_save = page.request.get(f"{base}/api/soc2/characters/{injury_id}/export").json()
+    injury_save = browser_document(page, injury_id)
     original_injury = json.loads(edge_saves["shaman_injury"].read_text())
     assert injury_save["journal"] == original_injury["journal"]
     assert injury_save["state"]["log"] == original_injury["state"]["log"]
@@ -590,7 +597,7 @@ def expand_referee_popover(page, viewport):
     expect(first.get_by_label("Name", exact=True)).to_have_value("An unsaved choice")
     second.get_by_role("button", name="Save details", exact=True).click()
     expect(popover).to_be_hidden()
-    expect(page.locator("#notice")).to_have_text("Progress saved.")
+    expect(page.locator("#notice")).to_have_text("Progress saved in this browser.")
     trigger.click()
     reopened = popover.locator("details").nth(1)
     reopened.locator("summary").press("Enter")
@@ -605,8 +612,7 @@ def manage_saved_characters(page, base):
     status = page.locator("#character-manager-status")
     search = page.get_by_label("Search characters", exact=True)
     sort = page.get_by_label("Sort by name", exact=True)
-    browser_library = "soc2-v1-library"
-    active_key = "soc2-v1-active"
+    active_key = "soc2-browser-active"
 
     def button(name, scope=page):
         return scope.get_by_role("button", name=name, exact=True)
@@ -632,7 +638,7 @@ def manage_saved_characters(page, base):
         expect(manager).to_be_hidden()
 
     def snapshot():
-        return page.evaluate("(key) => JSON.parse(localStorage.getItem(key))", browser_library)
+        return page.evaluate("async () => (await readBrowserStore('characters', 'getAll')).map(row => row.id)")
 
     dead_id = page.evaluate("(key) => localStorage.getItem(key)", active_key)
     open_manager()
@@ -672,10 +678,10 @@ def manage_saved_characters(page, base):
     search.fill("mira")
     manager.get_by_role("checkbox", name="Select Mira Local").check()
     expect(page.locator("#character-selection")).to_have_text("2 selected")
-    button("Remove selected from browser", manager).click()
-    expect(status).to_have_text("Removed 2 characters from this browser. Server saves were kept.")
-    assert not set(local_ids[:2]) & snapshot().keys()
-    assert all(page.request.get(f"{base}/api/soc2/characters/{key}").ok for key in local_ids[:2])
+    button("Permanently delete selected", manager).click()
+    button("Delete permanently", confirmation).click()
+    expect(status).to_have_text("Permanently deleted 2 characters from this browser.")
+    assert not set(local_ids[:2]) & set(snapshot())
 
     search.fill("zed")
     button("Resume", row("Zed Local")).click()
@@ -685,10 +691,11 @@ def manage_saved_characters(page, base):
         other_tab.goto(f"{base}/soc2")
         expect(other_tab.locator("#summary h3").first).to_have_text("Zed Local")
         open_manager()
-        button("Remove from browser", row("Zed Local")).click()
-        expect(status).to_contain_text("Server saves were kept.")
+        button("Delete permanently", row("Zed Local")).click()
+        button("Delete permanently", confirmation).click()
+        expect(status).to_contain_text("Permanently deleted 1 character")
         expect(other_tab.locator("#phase-title")).to_have_text("Character setup")
-        assert page.request.get(f"{base}/api/soc2/characters/{local_ids[-1]}").ok
+        assert browser_document(page, local_ids[-1]) is None
     finally:
         other_tab.close()
     assert page.evaluate("(key) => localStorage.getItem(key)", active_key) is None
@@ -708,12 +715,12 @@ def manage_saved_characters(page, base):
     expect(button("Cancel", confirmation)).to_be_focused()
     page.keyboard.press("Escape")
     expect(confirmation).to_be_hidden()
-    assert page.request.get(f"{base}/api/soc2/characters/{dead_id}").ok
+    assert browser_document(page, dead_id) is not None
     page.evaluate("(id) => localStorage.setItem('soc2-spell-draft-' + id, '[]')", dead_id)
     button("Delete permanently", dead).click()
     button("Delete permanently", confirmation).click()
-    expect(status).to_have_text("Permanently deleted 1 character.")
-    assert page.request.get(f"{base}/api/soc2/characters/{dead_id}").status == 404
+    expect(status).to_have_text("Permanently deleted 1 character from this browser.")
+    assert browser_document(page, dead_id) is None
     assert dead_id not in snapshot()
     assert page.evaluate("(id) => localStorage.getItem('soc2-spell-draft-' + id)", dead_id) is None
     assert page.evaluate("(key) => localStorage.getItem(key)", active_key) is None
@@ -725,27 +732,31 @@ def manage_saved_characters(page, base):
     button("Permanently delete selected", manager).click()
     expect(confirmation.locator("li")).to_have_count(3)
     # A save updated elsewhere after confirmation opened must survive this attempt.
-    edited = page.request.post(f"{base}/api/soc2/characters/{doomed_ids[-1]}/actions", data={
-        "revision": 0, "action_id": "831d26c0-1f69-4a12-a8b9-de012715c687",
-        "action": {"kind": "rename", "value": "Tara Delete Later"},
-    })
-    assert edited.ok
+    other_tab = page.context.new_page()
+    try:
+        other_tab.goto(f"{base}/soc2")
+        updated = other_tab.evaluate("(id) => applyBrowserCommand(id, {"
+                                     "revision: 0, action_id: actionId(), "
+                                     "action: {kind: 'rename', value: 'Tara Delete Later'}})", doomed_ids[-1])
+        assert updated["revision"] == 1
+    finally:
+        other_tab.close()
     button("Delete permanently", confirmation).click()
-    expect(status).to_contain_text("Permanently deleted 2 characters.")
-    expect(status).to_contain_text("Review the latest save before deleting it.")
-    assert all(page.request.get(f"{base}/api/soc2/characters/{key}").status == 404 for key in doomed_ids[:2])
-    assert page.request.get(f"{base}/api/soc2/characters/{doomed_ids[-1]}").ok
+    expect(status).to_contain_text("Permanently deleted 2 characters from this browser.")
+    expect(status).to_contain_text("changed in another tab")
+    assert all(browser_document(page, key) is None for key in doomed_ids[:2])
+    assert browser_document(page, doomed_ids[-1]) is not None
     expect(manager.get_by_role("checkbox", name="Select Tara Delete Later")).to_be_checked()
     button("Delete permanently", row("Tara Delete Later")).click()
     button("Delete permanently", confirmation).click()
-    expect(status).to_have_text("Permanently deleted 1 character.")
+    expect(status).to_have_text("Permanently deleted 1 character from this browser.")
     expect(button("Permanently delete selected", manager)).to_be_disabled()
-    assert page.request.get(f"{base}/api/soc2/characters/{doomed_ids[-1]}").status == 404
-    assert page.request.get(f'{base}/api/soc2/characters/{backup["id"]}').ok
+    assert browser_document(page, doomed_ids[-1]) is None
+    assert browser_document(page, backup["id"]) == backup
     close_manager()
     page.reload()
     expect(page.locator("#phase-title")).to_have_text("Character setup")
-    assert not {dead_id, *local_ids, *doomed_ids} & snapshot().keys()
+    assert not {dead_id, *local_ids, *doomed_ids} & set(snapshot())
 
 
 def edge_characters(base, faces, directory):
@@ -1060,15 +1071,14 @@ def exercise_settings(browser, base, viewport, screenshots, legacy_save):
     if screenshots and viewport["width"] > 840:
         button("Confirm career switch").scroll_into_view_if_needed()
         capture("career-switch-confirmation")
-    export_url = f"{base}/api/soc2/characters/{page.locator('#saved-character').input_value()}/export"
-    before_switch = page.request.get(export_url).json()
+    before_switch = browser_document(page)
     top_cancel = page.locator("#controls > button").filter(has_text="Cancel career switch")
     bottom_cancel = preview.get_by_role("button", name="Cancel career switch", exact=True)
     for cancel in (top_cancel, bottom_cancel):
         cancel.click()
         heading("Term complete")
         expect(page.locator("#controls [data-career]")).to_have_count(0)
-        assert page.request.get(export_url).json() == before_switch
+        assert browser_document(page) == before_switch
         button("Switch career").click()
         page.locator('[data-career="noble"]').click()
     button("Confirm career switch").click()
@@ -1084,7 +1094,7 @@ def exercise_settings(browser, base, viewport, screenshots, legacy_save):
         expect(items.nth(2)).to_have_text("Career switch cost · Barbarian −1 benefit.")
 
     verify_switch_log("Career term 2 · Noble · Age 17")
-    switched = page.request.get(export_url).json()
+    switched = browser_document(page)
     assert switched["journal"][:-1] == before_switch["journal"]
     assert switched["journal"][-1]["dice"] == []
     switch_record, _, deduction_record = switched["state"]["log"][-3:]
@@ -1196,8 +1206,7 @@ def exercise_settings(browser, base, viewport, screenshots, legacy_save):
     expect(page.locator("#history")).to_contain_text("Exploration campaign package · Riding 0 → 1")
     expect(page.locator("#history")).to_contain_text("Barbarian gold roll 1")
     original_id = page.locator("#saved-character").input_value()
-    url = f"{base}/api/soc2/characters/{original_id}/export"
-    original = page.request.get(url).json()
+    original = browser_document(page, original_id)
     assert original["state"]["options"]["term_length"] == "2d3"
     assert original["state"]["campaign_skill"] == "Riding"
 
@@ -1222,7 +1231,7 @@ def exercise_settings(browser, base, viewport, screenshots, legacy_save):
         heading("Assign characteristics")
         expect(rolled).to_have_text(base_rolls)
         expect(button("Roll characteristics")).to_have_count(0)
-    assert page.request.get(url).json() == original
+    assert browser_document(page, original_id) == original
     page.locator("#import-character").set_input_files(legacy_save)
     expect(page.locator("#summary > h3").first).to_have_text("Audit character")
     saved_settings = page.locator("#summary").locator("details").filter(has_text="Generation settings used")
@@ -1259,7 +1268,7 @@ def exercise_species(browser, base, viewport, directory, aging_path, screenshots
     # The initial draft is browser-only until the player confirms the species.
     created = []
     page.on("request", lambda request: created.append(request.url)
-            if request.method == "POST" and request.url == f"{base}/api/soc2/characters" else None)
+            if request.method == "POST" and request.url == f"{base}/api/soc2/local/characters" else None)
     assert page.goto(f"{base}/soc2").ok
     heading("Character setup")
     species = page.locator(".species-picker")
@@ -1470,7 +1479,7 @@ def exercise_species(browser, base, viewport, directory, aging_path, screenshots
     expect(page.locator("#controls")).to_contain_text("Centaur starting equipment allowance")
     expect(page.locator("#history")).to_contain_text("Centaur adjustments · STR +6 · DEX −2 · END +4.")
     imported_id = page.locator("#saved-character").input_value()
-    imported = page.request.get(f"{base}/api/soc2/characters/{imported_id}/export").json()
+    imported = browser_document(page, imported_id)
     assert imported_id != original["id"] and imported == {**original, "id": imported_id}
     button("Manage characters").click()
     expect(page.locator("#character-list")).to_contain_text("Browser Centaur")
@@ -1520,7 +1529,7 @@ def exercise_species_retirement(browser, base, viewport, directory, saves, scree
         page.reload()
         heading("Character complete")
         imported_id = page.locator("#saved-character").input_value()
-        imported = page.request.get(f"{base}/api/soc2/characters/{imported_id}/export").json()
+        imported = browser_document(page, imported_id)
         assert imported_id != original["id"]
         assert imported == {**original, "id": imported_id}
         return imported["state"]
@@ -1596,6 +1605,7 @@ def main():
 
         app.dependency_overrides[save_root] = lambda: directory / "saves"
         app.dependency_overrides[get_die] = lambda: die
+        app.dependency_overrides[get_command_die] = lambda: lambda save, command: die
         server = uvicorn.Server(uvicorn.Config(app, log_level="error"))
         thread = threading.Thread(target=server.run, kwargs={"sockets": [listener]}, daemon=True)
         thread.start()
