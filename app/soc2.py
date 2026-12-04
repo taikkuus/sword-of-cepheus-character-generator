@@ -20,6 +20,7 @@ from app.engine import soc2 as engine
 from app.engine import soc2_presentation as presentation
 
 router = APIRouter()
+pages = APIRouter()
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 UuidText = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")]
 Revision = Annotated[int, Field(ge=0, le=512)]
@@ -223,13 +224,13 @@ def character_lock(root: Path, key: UUID):
     # Keep the lock inode available for requests that already opened it.
 
 
-def view(save: Save):
+def view(save: Save, *, include_save=True):
     state = save.state
     history = {}
     if state.campaign_skill or any(entry.success or presentation.STAT_OUTCOME.fullmatch(entry.text) for entry in state.log):
         replay(save, save.revision, history)
     return {
-        **save.model_dump(exclude={"journal"}),
+        **(save.model_dump(exclude={"journal"}) if include_save else {}),
         "actions": engine.selections(state),
         "initial_assignment": next((receipt.command.action.scores for receipt in reversed(save.journal)
                                     if receipt.command.action.kind == "assign"), None),
@@ -278,44 +279,62 @@ def view(save: Save):
     }
 
 
-@router.get("/soc2", response_class=HTMLResponse)
+@pages.get("/soc2", response_class=HTMLResponse)
 def page(request: Request):
-    return templates.TemplateResponse(request, "soc2.html", {"catalog": presentation.catalog()})
+    return templates.TemplateResponse(request, "soc2.html", {
+        "catalog": presentation.catalog(),
+        "legacy_saves": getattr(request.app.state, "soc2_legacy_saves", False),
+    })
 
 
-@router.get("/soc2/settings", response_class=HTMLResponse)
+@pages.get("/soc2/settings", response_class=HTMLResponse)
 def settings_page(request: Request):
     return templates.TemplateResponse(request, "soc2-settings.html")
 
 
-@router.post("/api/soc2/characters", status_code=201)
-def create(body: Create, root: Annotated[Path, Depends(save_root)],
-           data_version: Annotated[engine.DataVersion, Depends(get_rules_version)]):
+router.include_router(pages)
+
+
+def start_save(body: Create, data_version: engine.DataVersion) -> Save:
     species = body.species or "human"
     if body.species is not None:
         if body.species not in engine.SPECIES:
             raise HTTPException(422, "Choose a supported species.")
         data_version = engine.SPECIES_VERSION
-    save = Save(id=str(uuid4()), schema_version=2, origin_name=body.name, origin_species=species, revision=0,
+    return Save(id=str(uuid4()), schema_version=2, origin_name=body.name, origin_species=species, revision=0,
                 data_version=data_version, state=engine.begin(body.name, body.options, data_version, species), journal=[])
+
+
+@router.post("/api/soc2/characters", status_code=201)
+def create(body: Create, root: Annotated[Path, Depends(save_root)],
+           data_version: Annotated[engine.DataVersion, Depends(get_rules_version)]):
+    save = start_save(body, data_version)
     write(root, save)
     return view(save)
 
 
-@router.post("/api/soc2/import", status_code=201)
-def import_save(document: dict, root: Annotated[Path, Depends(save_root)]):
+def checked_save(document: dict) -> Save:
     if document.get("ruleset") != "sword-of-cepheus-2e":
         raise HTTPException(422, "Choose a Sword of Cepheus 2e save. Traveller saves are incompatible.")
     version = document.get("schema_version")
-    if type(version) is not int or version not in (1, 2) or document.get("data_version") not in ("barbarian-1", "human-2", "human-3", "human-4", "human-5", "human-6", engine.SPECIES_VERSION):
+    profile = document.get("data_version", "barbarian-1" if version == 1 else None)
+    if type(version) is not int or version not in (1, 2) or profile not in (
+        "barbarian-1", "human-2", "human-3", "human-4", "human-5", "human-6", engine.SPECIES_VERSION,
+    ):
         raise HTTPException(422, "This save version is unsupported.")
     try:
         save = Save.model_validate(document)
         if save.schema_version == 2:
             validate_save(save)
         save = migrate(save)
-    except (ValueError, TypeError, KeyError) as exc:
+    except (ValueError, TypeError, KeyError, IndexError, RecursionError) as exc:
         raise HTTPException(422, "Invalid save or inconsistent character history.") from exc
+    return save
+
+
+@router.post("/api/soc2/import", status_code=201)
+def import_save(document: dict, root: Annotated[Path, Depends(save_root)]):
+    save = checked_save(document)
     save.id = str(uuid4())
     write(root, save)
     return view(save)
@@ -367,29 +386,35 @@ def action(key: UUID, body: Command, root: Annotated[Path, Depends(save_root)],
            die: Annotated[engine.Die, Depends(get_die)]):
     with character_lock(root, key):
         save = read(root, key)
-        for index, receipt in enumerate(save.journal):
-            if receipt.command.action_id == body.action_id:
-                if receipt.command != body:
-                    raise HTTPException(409, "This action ID was already used for another command.")
-                return view(save.model_copy(update={
-                    "revision": index + 1, "state": replay(save, index + 1),
-                }))
-        if save.revision != body.revision:
-            raise HTTPException(409, "The character changed. Reload the current state.")
-        if save.revision >= 512:
-            raise HTTPException(409, "This save has reached its action limit.")
-        faces = []
+        result = advance_save(save, body, die)
+        if result is save:
+            write(root, result)
+        return view(result)
 
-        def record(sides):
-            face = die(sides)
-            faces.append(face)
-            return face
 
-        try:
-            engine.advance(save.state, body.action, record, interactive=True)
-        except ValueError as exc:
-            raise HTTPException(422, str(exc)) from exc
-        save.revision += 1
-        save.journal.append(Receipt(command=body, dice=faces))
-        write(root, save)
-        return view(save)
+def advance_save(save: Save, body: Command, die: engine.Die) -> Save:
+    for index, receipt in enumerate(save.journal):
+        if receipt.command.action_id == body.action_id:
+            if receipt.command != body:
+                raise HTTPException(409, "This action ID was already used for another command.")
+            return save.model_copy(update={
+                "revision": index + 1, "state": replay(save, index + 1), "journal": save.journal[:index + 1],
+            })
+    if save.revision != body.revision:
+        raise HTTPException(409, "The character changed. Reload the current state.")
+    if save.revision >= 512:
+        raise HTTPException(409, "This save has reached its action limit.")
+    faces = []
+
+    def record(sides):
+        face = die(sides)
+        faces.append(face)
+        return face
+
+    try:
+        engine.advance(save.state, body.action, record, interactive=True)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    save.revision += 1
+    save.journal.append(Receipt(command=body, dice=faces))
+    return save

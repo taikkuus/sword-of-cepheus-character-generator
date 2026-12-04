@@ -1,8 +1,7 @@
 "use strict";
 
 const API = "/api/soc2";
-const ACTIVE = "soc2-v1-active";
-const LIBRARY = "soc2-v1-library";
+const ACTIVE = "soc2-browser-active";
 const CREATION_DRAFT = "soc2-creation-draft";
 const CHARACTER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const STATS = ["STR", "DEX", "END", "INT", "EDU", "SOC"];
@@ -64,12 +63,24 @@ function element(tag, text, className) {
 }
 
 function library() {
+  return Object.fromEntries([...saveIndex.values()].map(row => [
+    row.id, row.name + (row.status === "deceased" ? " (deceased)" : ""),
+  ]));
+}
+
+function activeBrowserSave() {
+  try { return localStorage.getItem(ACTIVE); }
+  catch { return null; }
+}
+
+function setActiveBrowserSave(id) {
   try {
-    const saved = JSON.parse(localStorage.getItem(LIBRARY)) || {};
-    return Object.fromEntries(Object.entries(saved).filter(([id, name]) =>
-      CHARACTER_ID.test(id) && typeof name === "string"));
+    if (id) localStorage.setItem(ACTIVE, id);
+    else localStorage.removeItem(ACTIVE);
+  } catch {
+    return false;
   }
-  catch { return {}; }
+  return true;
 }
 
 function renderLibrary() {
@@ -78,13 +89,6 @@ function renderLibrary() {
   const saves = Object.entries(library()).sort((a, b) => a[1].localeCompare(b[1]));
   for (const [id, name] of saves) select.add(new Option(name, id));
   select.value = character?.id || "";
-}
-
-function rememberCharacter(data) {
-  const saves = library();
-  saves[data.id] = data.state.name + (data.state.phase === "dead" ? " (deceased)" : "");
-  localStorage.setItem(LIBRARY, JSON.stringify(saves));
-  renderLibrary();
 }
 
 function clearCharacter() {
@@ -97,21 +101,13 @@ function clearCharacter() {
   render();
 }
 
-function forgetCharacters(ids, {deleted = false} = {}) {
-  const saves = library();
-  for (const id of ids) {
-    delete saves[id];
-    if (deleted) {
-      localStorage.removeItem(draftStorageKey(id));
-      volatileSpellDrafts.delete(id);
-      forgetTraitDraft(id);
-      sessionStorage.removeItem(assignmentDraftKey(id));
-    }
-  }
-  localStorage.setItem(LIBRARY, JSON.stringify(saves));
-  if (ids.includes(localStorage.getItem(ACTIVE))) localStorage.removeItem(ACTIVE);
-  if (ids.includes(character?.id)) clearCharacter();
-  else renderLibrary();
+function clearSaveDrafts(id) {
+  volatileSpellDrafts.delete(id);
+  forgetTraitDraft(id);
+  try {
+    localStorage.removeItem(draftStorageKey(id));
+    sessionStorage.removeItem(assignmentDraftKey(id));
+  } catch { /* Optional drafts may be unavailable. */ }
 }
 
 function stageKey(game) {
@@ -145,16 +141,19 @@ function useCharacter(data) {
   }
   character = data;
   retry = null;
-  rememberCharacter(data);
-  localStorage.setItem(ACTIVE, data.id);
+  const activeStored = setActiveBrowserSave(data.id);
+  renderLibrary();
   render(changedCharacter);
   if (previousStage !== stageKey(character)) resetStagePosition();
-  notice.textContent = "Progress saved.";
+  notice.textContent = activeStored ? "Progress saved in this browser."
+    : "Character saved in this browser. Select it under Resume after reloading.";
 }
 
 async function api(path, payload, method = "POST") {
   const response = await fetch(API + path, payload === undefined ? {} : {
     method, headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload),
+  }).catch(() => {
+    throw new Error("The server could not be reached. Your saved progress is still in this browser. Try again.");
   });
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
@@ -162,7 +161,9 @@ async function api(path, payload, method = "POST") {
     error.status = response.status;
     throw error;
   }
-  if (response.status !== 204) return response.json();
+  if (response.status !== 204) return response.json().catch(() => {
+    throw new Error("The server did not return valid JSON. Your browser save was kept.");
+  });
 }
 
 async function perform(operation, status = notice) {
@@ -196,7 +197,7 @@ function submit(action) {
   }
   return perform(async () => {
     try {
-      const updated = await api(`/characters/${id}/actions`, retry.command);
+      const updated = await applyBrowserCommand(id, retry.command);
       if (!Object.hasOwn(library(), id) || character?.id !== id) return;
       drafts.delete(action.kind);
       if (action.kind === "change_species") {
@@ -240,7 +241,6 @@ function submit(action) {
           notice.textContent = "This character changed in another request. Current progress loaded.";
         }
       } else {
-        if (error.status === 404) forgetCharacters([id], {deleted: true});
         throw error;
       }
     }
@@ -2188,6 +2188,7 @@ function renderStage() {
 
 function characterSetup() {
   byId("phase-title").textContent = "Character setup";
+  byId("explanation").textContent = "Characters are saved in this browser. Export JSON to keep a portable backup.";
   const form = element("form", undefined, "settings-start-form");
   const name = element("input");
   name.required = true;
@@ -2230,9 +2231,9 @@ function characterSpeciesSelection() {
   form.addEventListener("submit", event => {
     event.preventDefault();
     perform(async () => {
-      const save = await api("/characters", {
+      const save = await keepBrowserPacket(await api("/local/characters", {
         name: creationDraft.name, options: savedGenerationSettings(), species: picker.value(),
-      });
+      }));
       clearCreationDraft();
       useCharacter(save);
       byId("phase-title").focus({preventScroll: true});
@@ -2329,7 +2330,7 @@ function exportName(name) {
 
 byId("new-character").addEventListener("click", () => {
   if (busy) return;
-  if (localStorage.getItem(ACTIVE) === character?.id) localStorage.removeItem(ACTIVE);
+  if (activeBrowserSave() === character?.id) setActiveBrowserSave(null);
   clearCreationDraft();
   clearCharacter();
   resetStagePosition();
@@ -2337,38 +2338,62 @@ byId("new-character").addEventListener("click", () => {
   byId("phase-title").focus({preventScroll: true});
 });
 
-async function loadCharacter(id) {
-  try {
-    const data = await api(`/characters/${id}`);
-    if (!Object.hasOwn(library(), id)) return false;
-    useCharacter(data);
-    return true;
-  } catch (error) {
-    if (error.status === 404) forgetCharacters([id], {deleted: true});
-    throw error;
+async function readSaveView(id) {
+  const save = await readBrowserSave(id);
+  if (!save) throw new Error("This character is no longer in this browser.");
+  const data = validBrowserPacket(await api("/local/resume", save));
+  if (data.id !== id || !sameBrowserRevision(await readBrowserSave(id), save) || !sameBrowserRevision(save, data)) {
+    throw staleBrowserSave();
   }
+  return data;
+}
+
+async function loadCharacter(id) {
+  if (!await readBrowserSave(id)) {
+    saveIndex.delete(id);
+    if (activeBrowserSave() === id) setActiveBrowserSave(null);
+    if (character?.id === id) clearCharacter();
+    else renderLibrary();
+    notice.textContent = "This character is no longer in this browser.";
+    return false;
+  }
+  useCharacter(await readSaveView(id));
+  return true;
 }
 
 function resume(id) {
-  if (id && Object.hasOwn(library(), id)) return perform(() => loadCharacter(id));
+  if (id) return perform(() => loadCharacter(id));
 }
 
-window.addEventListener("storage", event => {
-  if (event.key !== LIBRARY && event.key !== null) return;
-  if (character && !Object.hasOwn(library(), character.id)) {
-    clearCharacter();
-    notice.textContent = "The active character was removed from this browser’s list.";
-  } else {
-    renderLibrary();
+saveChanges?.addEventListener("message", async ({data: id}) => {
+  if (!CHARACTER_ID.test(id)) return;
+  try {
+    const row = await readBrowserStore("characters", "get", id);
+    if (row) saveIndex.set(id, row.summary);
+    else saveIndex.delete(id);
+    if (character?.id === id && !row) {
+      clearCharacter();
+      notice.textContent = "This character was deleted in another tab.";
+    } else if (character?.id === id && character.revision !== row?.save.revision) {
+      notice.textContent = "This character changed in another tab. Resume it to see the latest progress.";
+    }
+    document.dispatchEvent(new Event("soc2-library-change"));
+  } catch (error) {
+    notice.textContent = error.message;
   }
 });
+
+document.addEventListener("soc2-library-change", renderLibrary);
 
 byId("saved-character").addEventListener("change", event => resume(event.target.value));
 byId("import-character").addEventListener("change", event => {
   const input = event.target;
   const file = input.files[0];
   if (file) perform(async () => {
-    try { useCharacter(await api("/import", JSON.parse(await file.text()))); }
+    try {
+      if (file.size > 2 * 1024 * 1024) throw new Error("This character file exceeds 2 MiB.");
+      useCharacter(await keepBrowserPacket(await api("/local/import", JSON.parse(await file.text()))));
+    }
     finally { input.value = ""; }
   });
 });
@@ -2376,7 +2401,7 @@ byId("import-character").addEventListener("change", event => {
 async function syncSpellDraft(id) {
   if (localSpellDraft(id) === null) return;
   for (let attempt = 0; attempt < 3; attempt++) {
-    const latest = await api(`/characters/${id}`);
+    const latest = await readSaveView(id);
     if (!latest.actions.spell) return;
     const spells = [...pendingSpells(latest)];
     if (spells.length === latest.state.spell_draft.length &&
@@ -2385,7 +2410,7 @@ async function syncSpellDraft(id) {
       return;
     }
     try {
-      const updated = await api(`/characters/${id}/actions`, {
+      const updated = await applyBrowserCommand(id, {
         action_id: actionId(), revision: latest.revision, action: {kind: "spell_draft", spells},
       });
       if (character?.id === id) useCharacter(updated);
@@ -2401,7 +2426,7 @@ async function syncSpellDraft(id) {
 async function syncTraitDraft(id) {
   if (readTraitDraft(id) === null) return;
   for (let attempt = 0; attempt < 3; attempt++) {
-    const latest = await api(`/characters/${id}`);
+    const latest = await readSaveView(id);
     if (!latest.actions.trait) return;
     const picks = [...traitSelections(latest).values()];
     if (JSON.stringify(picks) === JSON.stringify(latest.state.trait_draft)) {
@@ -2409,7 +2434,7 @@ async function syncTraitDraft(id) {
       return;
     }
     try {
-      const updated = await api(`/characters/${id}/actions`, {
+      const updated = await applyBrowserCommand(id, {
         action_id: actionId(), revision: latest.revision, action: {kind: "trait_draft", trait_choices: picks},
       });
       if (character?.id === id) useCharacter(updated);
@@ -2422,25 +2447,14 @@ async function syncTraitDraft(id) {
 }
 
 async function downloadCharacter(id) {
-  let data;
   try {
-    try {
-      await syncSpellDraft(id);
-    } catch (error) {
-      if (error.status === 404) throw error;
-      throw new Error("The spell draft could not be included in the export. Your selections are still in this browser. Try exporting again.");
-    }
-    try {
-      await syncTraitDraft(id);
-    } catch (error) {
-      if (error.status === 404) throw error;
-      throw new Error("The trait draft could not be included in the export. Your selections are still in this browser. Try exporting again.");
-    }
-    data = await api(`/characters/${id}/export`);
-  } catch (error) {
-    if (error.status === 404) forgetCharacters([id], {deleted: true});
-    throw error;
+    await syncSpellDraft(id);
+    await syncTraitDraft(id);
+  } catch {
+    throw new Error("The draft could not be included in the export. Your selections are still in this browser. Try exporting again.");
   }
+  const data = await readBrowserSave(id);
+  if (!data) throw new Error("This character is no longer in this browser.");
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {type: "application/json"}));
   const link = element("a");
   link.href = url;
@@ -2456,6 +2470,9 @@ byId("export-character").addEventListener("click", () => {
 
 renderLibrary();
 render();
-const savedActive = localStorage.getItem(ACTIVE);
-if (savedActive && !Object.hasOwn(library(), savedActive)) localStorage.removeItem(ACTIVE);
-else resume(savedActive);
+perform(async () => {
+  await initializeBrowserSaves();
+  renderLibrary();
+  const savedActive = activeBrowserSave();
+  if (savedActive) await loadCharacter(savedActive);
+});

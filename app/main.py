@@ -20,6 +20,7 @@ from .engine import lifepath, rules, dice as _dice
 from .engine.character import Character, new_character
 from .engine import pdf_export, pdf_sheet, foundry_export
 from .soc2 import router as soc2_router
+from .soc2_browser import router as soc2_browser_router
 from .visitors import VisitorCounter
 
 
@@ -35,7 +36,9 @@ except FileNotFoundError:
     APP_VERSION = "dev"
 
 app = FastAPI(title="Traveller Character Creator", version=APP_VERSION)
+app.state.soc2_legacy_saves = True
 app.include_router(soc2_router)
+app.include_router(soc2_browser_router)
 
 # Distinct-visitor counter shown in the terminal-id badge. Stored as salted IP
 # hashes (no raw IPs). Put VISITORS_FILE on a persistent volume so the count

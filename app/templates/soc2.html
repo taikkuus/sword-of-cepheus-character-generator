@@ -9,8 +9,9 @@
   <script id="soc2-catalog" type="application/json">{{ catalog | tojson }}</script>
   <script src="/static/js/soc2-details.js?v=2" defer></script>
   <script src="/static/js/soc2-settings.js?v=4" defer></script>
-  <script src="/static/js/soc2.js?v=13" defer></script>
-  <script src="/static/js/soc2-library.js?v=3" defer></script>
+  <script src="/static/js/soc2-storage.js?v=1" defer></script>
+  <script src="/static/js/soc2.js?v=14" defer></script>
+  <script src="/static/js/soc2-library.js?v=4" defer></script>
 </head>
 <body class="soc2">
   <header class="terminal-header">
@@ -57,7 +58,12 @@
       <h2 id="character-manager-title">Manage characters</h2>
       <form method="dialog"><button type="submit" class="btn">Close</button></form>
     </div>
-    <p>Remove from this browser leaves the server save intact. Permanent deletion erases the server save. Export a JSON backup first if you want to keep a copy.</p>
+    <p>Characters are saved in this browser for this site address, including its port and protocol. They don’t sync between browsers or devices. Clearing site data, private browsing, or storage restrictions may remove or prevent saves. Export JSON for a portable backup.</p>
+    <p id="legacy-save-notice" hidden>Older server saves are still listed by this browser. Use the local migration tool or import your JSON backups to recover them here.</p>
+    {% if legacy_saves %}
+    <button class="btn" id="migrate-characters" type="button">Migrate older saves</button>
+    <p>Copies server saves from the old browser list and keeps the original files.</p>
+    {% endif %}
     <div class="manager-toolbar">
       <label>Search characters <input id="character-search" type="search" autofocus></label>
       <label>Sort by name
@@ -66,7 +72,6 @@
     </div>
     <div class="manager-toolbar">
       <button class="btn" id="select-matching" type="button" disabled>Select all matching</button>
-      <button class="btn" id="remove-selected" type="button" disabled>Remove selected from browser</button>
       <button class="btn delete-save" id="delete-selected" type="button" disabled>Permanently delete selected</button>
       <button class="btn" id="clear-selected" type="button" disabled>Clear selection</button>
     </div>
@@ -77,7 +82,7 @@
   </dialog>
   <dialog class="character-dialog" id="confirm-deletion" aria-labelledby="confirm-deletion-title" aria-describedby="confirm-deletion-warning">
     <h2 id="confirm-deletion-title">Permanently delete character saves?</h2>
-    <p id="confirm-deletion-warning">This erases the listed server saves and removes them from this browser. You can only restore a deleted save from a separate JSON backup.</p>
+    <p id="confirm-deletion-warning">This removes the listed characters from this browser. Keep separate JSON backups if you might want to restore them.</p>
     <ul id="confirm-deletion-list"></ul>
     <form method="dialog">
       <button class="btn" value="cancel" autofocus>Cancel</button>
