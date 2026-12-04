@@ -4,19 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Fantasy Lifepath · Character Creator</title>
+  <link rel="icon" type="image/png" href="/static/fantasy-lifepath.png">
   <link rel="stylesheet" href="/static/css/style.css">
-  <link rel="stylesheet" href="/static/css/soc2.css?v=12">
+  <link rel="stylesheet" href="/static/css/soc2.css?v=13">
   <script id="soc2-catalog" type="application/json">{{ catalog | tojson }}</script>
   <script src="/static/js/soc2-details.js?v=2" defer></script>
   <script src="/static/js/soc2-settings.js?v=4" defer></script>
   <script src="/static/js/soc2-storage.js?v=1" defer></script>
-  <script src="/static/js/soc2.js?v=14" defer></script>
+  <script src="/static/js/soc2.js?v=15" defer></script>
   <script src="/static/js/soc2-library.js?v=4" defer></script>
 </head>
 <body class="soc2">
   <header class="terminal-header">
     <h1>Fantasy Lifepath</h1>
     <p>Unofficial fantasy character creator · Human and non-human careers</p>
+    <nav class="fantasy-info-links" aria-label="App information">
+      <a href="/soc2/help">Help</a>
+      <a href="/soc2/about">About <span>v{{ fantasy_version }}</span></a>
+    </nav>
   </header>
   <nav class="save-controls" aria-label="Character saves">
     <button class="btn" id="new-character">New character</button>

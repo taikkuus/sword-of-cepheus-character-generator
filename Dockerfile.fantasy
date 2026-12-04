@@ -1,24 +1,50 @@
-FROM python:3.12-slim
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
+ARG FANTASY_VERSION=1.0.0-rc.1
 WORKDIR /code
 
+RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends \
+        libssl3t64=3.5.10-1~deb13u1 openssl=3.5.10-1~deb13u1 openssl-provider-legacy=3.5.10-1~deb13u1 \
+        libzstd1=1.5.7+dfsg-1+deb13u1 login.defs=1:4.17.4-2+deb13u1 passwd=1:4.17.4-2+deb13u1 \
+    && rm -rf /var/lib/apt/lists/*
 COPY --chown=10001:10001 requirements-fantasy.txt .
-RUN pip install -r requirements-fantasy.txt
+RUN python -m pip install --upgrade pip==26.3 \
+    && python -m pip install --no-deps -r requirements-fantasy.txt \
+    && python -m pip check \
+    && python -m pip uninstall --yes pip \
+    && rm -rf /usr/local/lib/python3.12/ensurepip
 
-COPY --chown=10001:10001 app/fantasy.py app/soc2.py app/soc2_browser.py ./app/
+COPY --chown=10001:10001 app/fantasy.py app/fantasy_meta.py app/soc2.py app/soc2_browser.py ./app/
 COPY --chown=10001:10001 app/engine/soc2*.py ./app/engine/
-COPY --chown=10001:10001 app/data/soc2/ ./app/data/soc2/
+COPY --chown=10001:10001 app/data/soc2/barbarian.json app/data/soc2/generation-options.json \
+    app/data/soc2/human-3-corrections.json app/data/soc2/human-careers.json app/data/soc2/human-shared.json \
+    app/data/soc2/magical-careers.json app/data/soc2/reward-reference.json app/data/soc2/skill-reference.json \
+    app/data/soc2/species-careers.json app/data/soc2/species-mishaps.json app/data/soc2/species.json \
+    app/data/soc2/spell-reference.json app/data/soc2/traits.json ./app/data/soc2/
 COPY --chown=10001:10001 app/templates/soc2*.html ./app/templates/
 COPY --chown=10001:10001 app/static/css/style.css app/static/css/soc2.css ./app/static/css/
+COPY --chown=10001:10001 app/static/fantasy-lifepath.png ./app/static/
 COPY --chown=10001:10001 app/static/js/soc2*.js ./app/static/js/
 COPY --chown=10001:10001 LICENSE .
-COPY --chown=10001:10001 licenses/ ./licenses/
+COPY --chown=10001:10001 licenses/OGL-1.0a.txt licenses/RULES-CONTENT.md ./licenses/
+RUN printf '%s\n' "$FANTASY_VERSION" > /code/app/FANTASY_VERSION
+
+ARG VCS_REF=unknown
+LABEL org.opencontainers.image.title="Fantasy Lifepath" \
+      org.opencontainers.image.description="An unofficial fantasy lifepath character generator" \
+      org.opencontainers.image.version="${FANTASY_VERSION}" \
+      org.opencontainers.image.revision="${VCS_REF}" \
+      org.opencontainers.image.source="https://github.com/taikkuus/sword-of-cepheus-character-generator" \
+      org.opencontainers.image.documentation="https://github.com/taikkuus/sword-of-cepheus-character-generator/blob/main/docs/DEPLOYMENT.md" \
+      org.opencontainers.image.licenses="MIT"
 
 USER 10001:10001
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=3s CMD ["python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/healthz', timeout=2).close()"]
-CMD ["uvicorn", "app.fantasy:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+CMD ["uvicorn", "app.fantasy:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log", "--no-server-header", "--limit-concurrency", "32"]

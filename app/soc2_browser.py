@@ -24,6 +24,11 @@ DICE_KEY = os.environ.get("SOC2_DICE_KEY", "").encode() or secrets.token_bytes(3
 async def document(request: Request) -> dict:
     if request.headers.get("content-type", "").partition(";")[0].strip().lower() != "application/json":
         raise HTTPException(415, "Send this character request as application/json.")
+    content_length = request.headers.get("content-length")
+    if content_length and content_length.isascii() and content_length.isdecimal():
+        significant = content_length.lstrip("0") or "0"
+        if len(significant) > len(str(MAX_REQUEST)) or int(significant) > MAX_REQUEST:
+            raise HTTPException(413, "This character request exceeds 1 MiB.")
     body = bytearray()
     try:
         async for chunk in request.stream():

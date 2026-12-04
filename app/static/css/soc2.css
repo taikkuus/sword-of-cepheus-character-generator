@@ -386,3 +386,16 @@
 }
 .soc2 :is(.choice-form, .species-picker) .option-card > .reference-trigger { margin-top: auto; }
 .soc2 .species-ability-detail { margin-block: .65rem; }
+
+.soc2 .fantasy-info-links { display: flex; flex-wrap: wrap; gap: .45rem 1rem; margin-top: .35rem; }
+.soc2 .fantasy-info-links span { font-size: .85em; }
+.soc2 :is(.fantasy-info-links, .fantasy-info-main) a { color: var(--amber-bright, #f5d78e); }
+.soc2 :is(.fantasy-info-links, .fantasy-info-main) a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.soc2.fantasy-info { height: auto; min-height: 100dvh; overflow: visible; }
+.soc2 .fantasy-info-main {
+  width: min(48rem, 100%);
+  margin: 0 auto;
+  padding: 1rem clamp(1rem, 4vw, 2rem) 2rem;
+  overflow-wrap: anywhere;
+}
+.soc2 .fantasy-info-main h2 { margin-top: 1.1rem; }

@@ -1,33 +1,33 @@
-name: Rules/data correction
-description: Report a likely rules, table, career, species, or data issue.
-title: "[Rules/Data]: "
-labels:
-  - rules-data
+name: Rules discrepancy
+description: Report a rules or table discrepancy in Fantasy Lifepath.
+title: "[Rules]: "
+labels: [rules-data]
 body:
-  - type: textarea
-    id: issue
-    attributes:
-      label: What looks wrong?
-      description: Describe the data or behavior that should be corrected.
-    validations:
-      required: true
   - type: input
     id: source
     attributes:
-      label: Source reference
-      description: Book and section/page reference only. Do not paste copyrighted rule text.
-      placeholder: "Core Rulebook, career chapter, p. XX"
-    validations:
-      required: false
-  - type: textarea
-    id: expected
-    attributes:
-      label: Expected behavior or data
-      description: Paraphrase the correction without copying rules text.
+      label: Source edition and printed page
+      description: Cite the title, edition and page. Paraphrase the rule in the next field.
     validations:
       required: true
   - type: textarea
-    id: context
+    id: comparison
     attributes:
-      label: Additional context
-      description: Screenshots, generated character JSON, or notes that help verify the correction.
+      label: Expected and actual behavior
+      description: Explain the difference in your own words.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Generation settings and steps to reproduce
+      description: Include the app version, species, career, term, chosen options and visible roll if relevant.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Before submitting
+      options:
+        - label: I have omitted rulebook PDFs, copied rule text, personal information and private character files.
+          required: true
