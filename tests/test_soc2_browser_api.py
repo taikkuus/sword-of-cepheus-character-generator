@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from app import soc2, soc2_browser
 from app.fantasy import app
+from app.fantasy_meta import VERSION
 
 
 PREFIX = "/api/soc2/local"
@@ -88,3 +89,28 @@ def test_production_routes_and_body_limit():
         assert client.post(PREFIX + "/resume", content=b"[[[", headers=json_type).status_code == 422
         assert client.post(PREFIX + "/resume", content=b"{}", headers={"Content-Type": "text/plain"}).status_code == 415
         assert client.post(PREFIX + "/actions", json={"save": [], "command": {}}).status_code == 422
+
+
+def test_release_metadata_notices_and_security_headers():
+    with TestClient(app) as client:
+        assert app.version == VERSION
+        page = client.get("/soc2")
+        assert f"v{VERSION}" in page.text
+        assert "script-src 'self'" in page.headers["content-security-policy"]
+        assert "frame-ancestors 'none'" in page.headers["content-security-policy"]
+        assert page.headers["x-content-type-options"] == "nosniff"
+        assert page.headers["referrer-policy"] == "no-referrer"
+        assert client.get("/static/fantasy-lifepath.png").headers["content-type"] == "image/png"
+        assert client.get("/soc2/notices/software").text.startswith("MIT License")
+        assert "Stellagama Publishing" in client.get("/soc2/notices/ogl").text
+        assert "CC BY 4.0" in client.get("/soc2/notices/rules").text
+        assert client.get("/soc2/notices/unknown").status_code == 404
+        assert client.get("/not-a-page", headers={"accept": "text/html"}).status_code == 404
+        assert client.get("/not-a-page", headers={"accept": "text/html"}).text.find("Fantasy Lifepath") >= 0
+        rejected = client.post(PREFIX + "/resume", json={})
+        assert rejected.status_code == 422
+        assert rejected.headers["cache-control"] == "no-store"
+        preflight = client.options(PREFIX + "/resume", headers={
+            "origin": "https://example.com", "access-control-request-method": "POST",
+        })
+        assert "access-control-allow-origin" not in preflight.headers

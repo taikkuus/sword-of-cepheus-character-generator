@@ -1,0 +1,58 @@
+name: Verification
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  regressions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install Python and Chromium test dependencies
+        run: |
+          python -m pip install -r requirements.txt playwright==1.65.2
+          python -m playwright install --with-deps chromium
+      - name: Run unit and API tests, including fantasy regression tests
+        run: python -m pytest -q
+      - name: Run inherited Traveller smoke paths
+        run: python tests/smoke_all_careers.py
+      - name: Run desktop and mobile lifepath and persistence tests
+        run: |
+          python -m tests.soc2_browser_smoke
+          python -m tests.soc2_persistence_smoke
+          python -m tests.fantasy_release_smoke
+
+  standalone-image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Validate Compose configurations
+        run: |
+          docker compose config -q
+          docker compose -f compose.fantasy.yml config -q
+          docker compose -f compose.release.yml config -q
+      - name: Build the standalone image for verification
+        run: docker build --build-arg "VCS_REF=$GITHUB_SHA" -f Dockerfile.fantasy -t fantasy-lifepath:ci .
+      - name: Check image metadata and run read-only smoke test with no network or volumes
+        run: |
+          [[ "$(docker image inspect -f '{{.Config.User}}' fantasy-lifepath:ci)" == 10001:10001 ]]
+          [[ "$(docker image inspect -f '{{json .Config.Volumes}}' fantasy-lifepath:ci)" == null ]]
+          version=$(sed -n 's/^ARG FANTASY_VERSION=//p' Dockerfile.fantasy)
+          [[ "$(docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.version"}}' fantasy-lifepath:ci)" == "$version" ]]
+          docker run --read-only --network none --cap-drop ALL --rm --entrypoint python -i fantasy-lifepath:ci - < tests/soc2_container_smoke.py
