@@ -1,0 +1,76 @@
+name: Publish Fantasy Lifepath image
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Approved tag version without the leading v
+        type: string
+        required: true
+      confirm:
+        description: Release authorization and readiness checklist are complete
+        type: boolean
+        required: true
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fantasy-registry-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main' && inputs.confirm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: registry-release
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Validate the requested version
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          semver='^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-rc\.[1-9][0-9]*)?$'
+          [[ "$RELEASE_VERSION" =~ $semver ]]
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: refs/tags/v${{ inputs.version }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify the tag and prepare registry metadata
+        id: release
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          version=$(sed -n 's/^ARG FANTASY_VERSION=//p' Dockerfile.fantasy)
+          [[ "$version" == "$RELEASE_VERSION" ]]
+          git merge-base --is-ancestor HEAD refs/remotes/origin/main
+          revision=$(git rev-parse HEAD)
+          tags=$(bash scripts/fantasy-image-tags.sh "$version" "$revision")
+          {
+            printf 'revision=%s\n' "$revision"
+            printf 'tags<<IMAGE_TAGS\n%s\nIMAGE_TAGS\n' "$tags"
+          } >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+        id: image
+        with:
+          context: .
+          file: Dockerfile.fantasy
+          platforms: linux/amd64
+          build-args: VCS_REF=${{ steps.release.outputs.revision }}
+          tags: ${{ steps.release.outputs.tags }}
+          push: true
+      - name: Record the published digest
+        env:
+          IMAGE_DIGEST: ${{ steps.image.outputs.digest }}
+        run: printf 'Standalone image digest `%s`\n' "$IMAGE_DIGEST" >> "$GITHUB_STEP_SUMMARY"
