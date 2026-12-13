@@ -2,31 +2,35 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  {% if browser_rules %}<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">{% endif %}
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Fantasy Lifepath · Character Creator</title>
-  <link rel="icon" type="image/png" href="/static/fantasy-lifepath.png">
-  <link rel="stylesheet" href="/static/css/style.css">
-  <link rel="stylesheet" href="/static/css/soc2.css?v=13">
+  <meta name="description" content="Create and save Sword of Cepheus 2e characters with Fantasy Lifepath, an unofficial community character generator.">
+  <title>Fantasy Lifepath · Sword of Cepheus 2e Character Creator</title>
+  <link rel="icon" type="image/png" href="{{ asset('fantasy-lifepath.png') }}">
+  <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/soc2.css?v=13') }}">
+  {% if browser_rules %}<script src="{{ asset('js/soc2-worker-client.js') }}" defer></script>{% endif %}
   <script id="soc2-catalog" type="application/json">{{ catalog | tojson }}</script>
-  <script src="/static/js/soc2-details.js?v=2" defer></script>
-  <script src="/static/js/soc2-settings.js?v=4" defer></script>
-  <script src="/static/js/soc2-storage.js?v=1" defer></script>
-  <script src="/static/js/soc2.js?v=15" defer></script>
-  <script src="/static/js/soc2-library.js?v=4" defer></script>
+  <script src="{{ asset('js/soc2-details.js?v=2') }}" defer></script>
+  <script src="{{ asset('js/soc2-settings.js?v=4') }}" defer></script>
+  <script src="{{ asset('js/soc2-storage.js?v=1') }}" defer></script>
+  <script src="{{ asset('js/soc2.js?v=15') }}" defer></script>
+  <script src="{{ asset('js/soc2-library.js?v=4') }}" defer></script>
 </head>
 <body class="soc2">
   <header class="terminal-header">
     <h1>Fantasy Lifepath</h1>
-    <p>Unofficial fantasy character creator · Human and non-human careers</p>
+    <p>Sword of Cepheus 2e Character Creator · Unofficial community tool</p>
     <nav class="fantasy-info-links" aria-label="App information">
-      <a href="/soc2/help">Help</a>
-      <a href="/soc2/about">About <span>v{{ fantasy_version }}</span></a>
+      <a href="{{ route('help') }}">Help</a>
+      <a href="{{ route('about') }}">About <span>v{{ fantasy_version }}</span></a>
     </nav>
   </header>
   <nav class="save-controls" aria-label="Character saves">
     <button class="btn" id="new-character">New character</button>
     <label>Resume <select id="saved-character" aria-label="Resume"><option value="">Choose a saved character</option></select></label>
-    <a class="btn" href="/soc2/settings">Generation settings</a>
+    <a class="btn" href="{{ route('settings') }}">Generation settings</a>
     <button class="btn" id="manage-characters" type="button">Manage characters</button>
     <button class="btn" id="export-character" disabled>Export JSON</button>
     <label>Import JSON <input id="import-character" type="file" accept=".json,application/json"></label>

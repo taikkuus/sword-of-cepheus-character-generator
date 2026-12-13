@@ -1,0 +1,53 @@
+{
+  "version": "314.0.8",
+  "source": "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/",
+  "packages": [
+    "pydantic",
+    "typing-extensions",
+    "pydantic-core",
+    "annotated-types",
+    "typing-inspection"
+  ],
+  "files": {
+    "pyodide.mjs": {
+      "sha256": "1bb8cc14f9405aaa7cd4e00c12edd0a8539de9cc026618d6ee5a9663f367dc70",
+      "bytes": 17758
+    },
+    "pyodide.asm.mjs": {
+      "sha256": "22514b8be6980e28a02c8b1d6387ce8dfe666fc4edf8d547cff5dce29ff4d972",
+      "bytes": 1250259
+    },
+    "pyodide.asm.wasm": {
+      "sha256": "e14d49ceca9b4a0e274ea918f3a898de2d3880b6e5573a6cfe1a2267ecc70329",
+      "bytes": 9597892
+    },
+    "python_stdlib.zip": {
+      "sha256": "2bd3394a145bfbbe5bbc9d9d6ab9136abbb986c6fef6c142b3a2962227aa5c28",
+      "bytes": 2545550
+    },
+    "pyodide-lock.json": {
+      "sha256": "5dc2fc119108bc148c7457dc86e7675b5c87e1cafd420b9c34c1eaef7b36c010",
+      "bytes": 119077
+    },
+    "pydantic-2.12.5-py3-none-any.whl": {
+      "sha256": "04854875001e07a8a74d87b7c80296cba168773d8c9804e232d695f82484d7d7",
+      "bytes": 463578
+    },
+    "typing_extensions-4.15.0-py3-none-any.whl": {
+      "sha256": "4fec68770a05408e668a4fa53d6bf4f0f684b9dacf820c7c5d6e97d3ad225e29",
+      "bytes": 44613
+    },
+    "pydantic_core-2.41.5-cp314-cp314-pyemscripten_2026_0_wasm32.whl": {
+      "sha256": "54703fa42a0d4d574283cfb8f08050ba7820c9a42b0a21bc1286407d9a9e54da",
+      "bytes": 1310164
+    },
+    "annotated_types-0.7.0-py3-none-any.whl": {
+      "sha256": "6541523b4b16c1953d2fc9b82fb86c540eea9f78fca329ab371ed13a8b0faa51",
+      "bytes": 11963
+    },
+    "typing_inspection-0.4.2-py3-none-any.whl": {
+      "sha256": "deb989630985f7a7296b90357a947a804a7612cecbb6439d6e71128e01f61051",
+      "bytes": 14610
+    }
+  }
+}

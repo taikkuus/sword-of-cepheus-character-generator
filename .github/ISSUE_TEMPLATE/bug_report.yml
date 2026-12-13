@@ -30,7 +30,7 @@ body:
     id: version
     attributes:
       label: Fantasy Lifepath version
-      description: Copy the version from the About page.
+      description: Copy the version from About and say whether you used the static site or the local HTTP fallback.
   - type: input
     id: browser
     attributes:

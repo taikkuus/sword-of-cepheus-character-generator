@@ -12,7 +12,7 @@ from fastapi.testclient import TestClient
 
 from app import soc2 as api
 from app.engine import soc2 as rules
-from app.main import app
+from tests.fantasy_dev import app
 from tests.test_soc2_human import command, ready, start_event
 
 

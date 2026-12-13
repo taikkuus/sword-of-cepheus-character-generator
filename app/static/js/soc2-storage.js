@@ -105,7 +105,7 @@ function validBrowserPacket(packet) {
       !state.skills || !state.characteristics || !state.options ||
       !view?.derived || !view.actions || !view.narrative || !view.trait_choices ||
       !view.asset_categories || !view.annotation_slots || !view.reward_references) {
-    throw new Error("The server returned an incomplete character. The browser save was kept.");
+    throw new Error("The rules engine returned an incomplete character. The browser save was kept.");
   }
   return {...view, ...save};
 }
@@ -116,7 +116,7 @@ async function keepBrowserPacket(packet, {previous, command, migration = false} 
   if (previous && (save.id !== previous.id || save.revision !== previous.revision + 1 ||
       save.journal.at(-1)?.command.action_id !== command.action_id ||
       JSON.stringify(save.journal.slice(0, -1)) !== JSON.stringify(previous.journal))) {
-    throw new Error("The server returned an unexpected action receipt. The browser save was kept.");
+    throw new Error("The rules engine returned an unexpected action receipt. The browser save was kept.");
   }
   const state = save.state;
   const summary = {

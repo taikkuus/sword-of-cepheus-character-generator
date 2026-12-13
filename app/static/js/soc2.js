@@ -150,6 +150,10 @@ function useCharacter(data) {
 }
 
 async function api(path, payload, method = "POST") {
+  if (globalThis.fantasyRules) {
+    if (method !== "POST" || !path.startsWith("/local/")) throw new Error("Unsupported browser operation.");
+    return globalThis.fantasyRules.request(path.slice("/local/".length), payload);
+  }
   const response = await fetch(API + path, payload === undefined ? {} : {
     method, headers: {"Content-Type": "application/json"}, body: JSON.stringify(payload),
   }).catch(() => {
@@ -2474,5 +2478,10 @@ perform(async () => {
   await initializeBrowserSaves();
   renderLibrary();
   const savedActive = activeBrowserSave();
+  if (globalThis.fantasyRules) {
+    notice.textContent = "Loading the browser rules engine…";
+    await globalThis.fantasyRules.connect();
+    notice.textContent = "";
+  }
   if (savedActive) await loadCharacter(savedActive);
 });

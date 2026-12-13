@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 
 from app.engine import soc2 as rules
 from app.engine import soc2_presentation as presentation
-from app.main import app
+from tests.fantasy_dev import app
 from app import soc2 as api
 
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.0-rc.2 · Browser execution and source separation
+
+- Runs the existing Python rules engine in a dedicated browser worker with pinned, same-origin Pyodide and Python packages.
+- Keeps IndexedDB, historical save replay, generation settings, and the existing lifepath without changing the save schema or rules profiles.
+- Identifies Fantasy Lifepath as an unofficial Sword of Cepheus 2e Character Creator with publisher permission and retains separate software, rules and runtime notices.
+- Adds a fantasy-only snapshot, static verification and an owner-dispatched GitHub Pages workflow.
+
 ## 1.0.0-rc.1 · Release preparation
 
 - Gives Fantasy Lifepath an independent application version, favicon, About and Help pages, and links to the applicable notices.

@@ -25,12 +25,18 @@ Use **Manage characters** to search, rename, resume, export, or delete a save. C
 
 When the sheet marks a reward for referee review, open its details and record the result agreed at your table. Examples include a named language, a relationship, the use of an equipment allowance, a Revenant mission, or the nature of a magic item.
 
-## Storage and privacy
+## Browser storage and privacy
 
-The library is in IndexedDB. Browser storage also keeps generation and interface preferences. Browsers and devices have separate libraries, as do different hostnames, ports and protocols. Clearing site data, privacy mode, or storage limits can remove or prevent saves. A failed write leaves the last valid revision in the library.
+Fantasy Lifepath generates characters and validates exports within the browser. It uses IndexedDB for characters and browser storage for settings and drafts. A static host serves the program and rules catalog and may log file requests. Character contents and dice are processed locally. The optional HTTP/Docker fallback sends the save and action to the rules server.
 
-Character data is sent to the backend for new actions, validation and rebuilding the active view. The standalone service keeps no character save files and has no accounts, analytics or advertising. Hosting providers and reverse proxies can keep their own logs. Already saved JSON can be downloaded from an open character while offline when there is no pending draft to validate.
+Browsers, devices, and addresses with different hostnames, ports or protocols have separate libraries. Paths on one origin share site storage, so the previous `/soc2` library can carry forward to the static site on that same origin. Clearing site data, privacy mode and quota changes can affect saves. A failed action or write leaves the previous valid revision in place.
 
-## Migrate older server saves
+### Move from /soc2 or to a new device
 
-Back up the original files and start the updated **combined** app with access to the old save directory at the original browser address. Use **Manage characters → Migrate older saves** and check the results. The migration retains original IDs and files. Export JSON before switching to a different address or browser. When the old list or server is unavailable, import individual JSON backups on the new installation. [Detailed migration and recovery procedure](MILESTONE_7_1.md#backup-and-migration)
+1. Open the old address and choose **Manage characters**. Export the characters you want to keep and save the downloaded JSON files outside browser storage.
+2. Open the new site and choose **Import JSON** for each backup. Each import is validated and added as a separate copy.
+3. Resume each imported character, check its current step, and verify annotations on completed sheets. Keep the backups until the new setup is verified.
+
+If you still have pre-IndexedDB filesystem saves, back up the original files and use **Manage characters → Migrate older saves** on the old combined app before exporting. The standalone test harness exposes the local legacy migration route for maintainer testing. Prefer JSON import if you already have exports.
+
+[Setup](../README.md) · [Release notes](RELEASE_1_0_0_RC_2.md)
