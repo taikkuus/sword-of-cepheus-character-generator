@@ -45,6 +45,14 @@ def serve_static(directory):
             thread.join()
 
 
+def loaded(response):
+    # Firefox exposes conditional navigation responses even when the cached page
+    # loads successfully. The caller still verifies the displayed content.
+    assert response and (response.ok or response.status == 304), (
+        (response.status, response.url) if response else "No navigation response"
+    )
+
+
 def send(page, operation, body):
     value = page.evaluate(
         """async ([operation, serialized]) =>
@@ -103,7 +111,7 @@ def verify_failures(page, origin):
     assert committed["revision"] == previous["revision"] + 1
 
     other = context.new_page()
-    assert other.goto(origin).ok
+    loaded(other.goto(origin))
     heading(other, "Choose a background")
     command = {"revision": committed["revision"], "action_id": str(uuid4()),
                "action": {"kind": "rename", "value": "Local Warden"}}
@@ -148,7 +156,7 @@ def exercise(browser, origin, viewport, screenshots):
             if "Content Security Policy" in message.text else None)
 
     start = perf_counter()
-    assert page.goto(app).ok
+    loaded(page.goto(app))
     page.evaluate("() => fantasyRules.connect()")
     cold = (perf_counter() - start) * 1000
     expect(page).to_have_title("Fantasy Lifepath · Sword of Cepheus 2e Character Creator")
@@ -186,7 +194,7 @@ def exercise(browser, origin, viewport, screenshots):
             }
           };
         })();""")
-        assert broken.goto(app).ok
+        loaded(broken.goto(app))
         expect(broken.locator("#notice")).to_contain_text("saved progress was kept")
         broken.evaluate("() => fantasyRules.connect()")
         broken.close()
@@ -202,9 +210,9 @@ def exercise(browser, origin, viewport, screenshots):
     for route, phrase in (("settings/", "Character Generation Settings"), ("about/", "unofficial"),
                           ("help/", "Character generation and validation run on this device."),
                           ("notices/ogl.txt", "Stellagama"), ("notices/runtime.txt", "Pyodide")):
-        assert page.goto(app + route).ok
+        loaded(page.goto(app + route))
         expect(page.locator("body")).to_contain_text(phrase)
-        assert page.reload().ok
+        loaded(page.reload())
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors and not external, (errors, external)
     assert all(method == "GET" and url.startswith(origin + "/") and "/api/" not in url
