@@ -113,7 +113,7 @@ def test_delete_rejects_foreign_and_mismatched_files(journal_api, tmp_path):
     assert all(path.exists() for path in [target, wrong_name, link, foreign])
     assert client.get(game.url).status_code == 200
     assert delete(client, "not-a-uuid").status_code == 422
-    assert client.get("/").status_code == 200
+    assert client.get("/soc2").status_code == 200
 
 
 def test_action_and_delete_share_a_lock(journal_api):

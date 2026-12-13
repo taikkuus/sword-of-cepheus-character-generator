@@ -10,7 +10,8 @@ licenses/*
 app/*
 !app/fantasy.py
 !app/fantasy_meta.py
-!app/soc2.py
+!app/soc2_service.py
+!app/soc2_pages.py
 !app/soc2_browser.py
 !app/engine
 app/engine/*

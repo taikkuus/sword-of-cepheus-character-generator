@@ -158,7 +158,7 @@ def main():
         for width, height in ((1280, 900), (390, 844)):
             profile = directory / f"browser-{width}"
             viewport = {"width": width, "height": height}
-            with serve("app.main:app", port, environment):
+            with serve("tests.fantasy_dev:app", port, environment):
                 context = playwright.chromium.launch_persistent_context(
                     profile, executable_path=chromium, viewport=viewport, accept_downloads=True,
                 )

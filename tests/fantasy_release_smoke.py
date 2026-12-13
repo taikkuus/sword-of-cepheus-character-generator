@@ -66,7 +66,7 @@ def exercise(browser, origin, viewport, screenshots):
 
     assert page.goto(origin).ok
     heading(page, "Assign characteristics")
-    expect(page).to_have_title("Fantasy Lifepath · Character Creator")
+    expect(page).to_have_title("Fantasy Lifepath · Sword of Cepheus 2e Character Creator")
     expect(page.get_by_role("link", name=f"About v{VERSION}")).to_be_visible()
     expect(page.locator("#summary h3").first).to_have_text("<b>Warden</b>")
     expect(page.locator("#summary h3 b")).to_have_count(0)

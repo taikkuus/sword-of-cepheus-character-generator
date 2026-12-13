@@ -11,7 +11,7 @@ import httpx
 import uvicorn
 from playwright.sync_api import expect, sync_playwright
 
-from app.main import app
+from tests.fantasy_dev import app
 from app.soc2 import get_die, get_rules_version, save_root
 from app.soc2_browser import get_command_die
 from tests.test_soc2_final_verification import JournalGame

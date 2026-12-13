@@ -2,7 +2,7 @@ import pytest
 
 from app import soc2 as api
 from app.engine import soc2 as rules
-from app.main import app
+from tests.fantasy_dev import app
 from tests.test_soc2_final_verification import JournalGame, journal_api
 
 

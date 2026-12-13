@@ -8,7 +8,7 @@ from fastapi.responses import FileResponse, RedirectResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.fantasy_meta import VERSION
-from app.soc2 import pages, templates
+from app.soc2_pages import pages, templates
 from app.soc2_browser import router
 
 app = FastAPI(title="Fantasy Lifepath", version=VERSION, docs_url=None, redoc_url=None, openapi_url=None)

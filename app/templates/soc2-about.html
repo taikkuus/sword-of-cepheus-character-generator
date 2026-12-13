@@ -2,18 +2,20 @@
 {% block title %}About{% endblock %}
 {% block heading %}About Fantasy Lifepath{% endblock %}
 {% block content %}
-  <p>Fantasy Lifepath v{{ fantasy_version }} is an unofficial character generator for tabletop fantasy games. Build a character through careers, events, and retirement, then keep a portable copy of the lifepath.</p>
-  <p>Fantasy Lifepath is an independent project. Its interface builds on the original Traveller Character Creator by avorial.</p>
+  <p>Fantasy Lifepath v{{ fantasy_version }} is an unofficial Sword of Cepheus 2e character creator. Build a character through careers, events, and retirement, then keep a portable copy of the lifepath.</p>
+  <p>Fantasy Lifepath is an independent project. Its interface builds on the original Traveller Character Creator by avorial. Sword of Cepheus 2e is published by Stellagama Publishing, which has granted permission for the project as described in the rules-content notice.</p>
   <ul>
-    <li><a href="https://github.com/taikkuus/sword-of-cepheus-character-generator">Fantasy Lifepath source repository</a></li>
-    <li><a href="https://github.com/taikkuus/sword-of-cepheus-character-generator/issues/new/choose">Report a bug or rules discrepancy</a></li>
+    <li><a href="{{ project_url }}">Fantasy Lifepath source repository</a></li>
+    <li><a href="{{ project_url }}/issues/new/choose">Report a bug or rules discrepancy</a></li>
+    <li><a href="https://www.drivethrurpg.com/browse/pub/9571/Stellagama-Publishing">Stellagama Publishing’s official catalog</a></li>
     <li><a href="https://github.com/avorial/MG-traveller-character-generator">Original Traveller Character Creator</a></li>
   </ul>
   <h2>Licensing</h2>
   <p>The MIT notice covers the software. The rules-content notice identifies Open Game Content and attribution for the rules material.</p>
   <ul>
-    <li><a href="/soc2/notices/software">MIT software license</a></li>
-    <li><a href="/soc2/notices/ogl">Open Game License 1.0a and Section 15</a></li>
-    <li><a href="/soc2/notices/rules">Rules-content notices and SRD 5.1 attribution</a></li>
+    <li><a href="{{ route('notices/software') }}">MIT software license</a></li>
+    <li><a href="{{ route('notices/ogl') }}">Open Game License 1.0a and Section 15</a></li>
+    <li><a href="{{ route('notices/rules') }}">Rules-content notices and SRD 5.1 attribution</a></li>
+    {% if browser_rules %}<li><a href="{{ route('notices/runtime') }}">Browser runtime licenses and source</a></li>{% endif %}
   </ul>
 {% endblock %}

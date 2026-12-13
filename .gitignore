@@ -83,3 +83,6 @@ tmp/
 # Local rules references and source extracts
 /references/
 *.[Pp][Dd][Ff]
+
+# Fantasy Lifepath static build and local release artifacts
+/.cache/

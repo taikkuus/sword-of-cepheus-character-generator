@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 
 from app import soc2 as api
 from app.engine import soc2 as rules
-from app.main import app
+from tests.fantasy_dev import app
 
 
 def act(state, kind, value=None, faces=(), **kwargs):
