@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · Fantasy Lifepath</title>
+  <link rel="icon" type="image/png" href="/static/fantasy-lifepath.png">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/soc2.css?v=13">
+</head>
+<body class="soc2 fantasy-info">
+  <header class="terminal-header">
+    <h1>{% block heading %}{% endblock %}</h1>
+    <nav class="fantasy-info-links" aria-label="App information">
+      <a href="/soc2">Character generator</a>
+      <a href="/soc2/help">Help</a>
+      <a href="/soc2/about">About <span>v{{ fantasy_version }}</span></a>
+    </nav>
+  </header>
+  <main class="fantasy-info-main">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

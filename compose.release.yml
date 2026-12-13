@@ -1,0 +1,22 @@
+services:
+  fantasy:
+    image: "ghcr.io/taikkuus/fantasy-lifepath:${FANTASY_VERSION:-1.0.0-rc.1}"
+    ports:
+      - "${FANTASY_BIND_ADDRESS:-127.0.0.1}:${FANTASY_PORT:-2027}:8000"
+    environment:
+      - SOC2_DICE_KEY
+    user: "10001:10001"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    cpus: 2
+    pids_limit: 128
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/healthz', timeout=2).close()"]
+      interval: 30s
+      timeout: 3s
+      start_period: 10s

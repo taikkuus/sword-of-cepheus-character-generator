@@ -2325,7 +2325,7 @@ function exportName(name) {
   let prefix = name.normalize("NFC").replace(/[<>:"/\\|?*\p{Cc}\p{Cf}]/gu, " ")
     .replace(/[\s.-]+/gu, "-").replace(/^-+|-+$/g, "");
   prefix = [...prefix].slice(0, 48).join("").replace(/-+$/g, "");
-  return prefix ? `${prefix}-soc2-character.json` : "soc2-character.json";
+  return prefix ? `${prefix}-fantasy-lifepath-character.json` : "fantasy-lifepath-character.json";
 }
 
 byId("new-character").addEventListener("click", () => {

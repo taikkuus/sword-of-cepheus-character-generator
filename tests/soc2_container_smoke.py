@@ -23,9 +23,12 @@ def request(path, payload=None):
 
 
 assert os.getuid() == 10001
-assert not any(importlib.util.find_spec(module) for module in ("anthropic", "reportlab"))
+assert not any(importlib.util.find_spec(module)
+               for module in ("anthropic", "reportlab", "opentelemetry", "pip", "ensurepip"))
 assert all((Path("/code") / name).is_file() for name in ("LICENSE", "licenses/OGL-1.0a.txt", "licenses/RULES-CONTENT.md"))
 assert {path.name for path in Path("/code/app/data").iterdir()} == {"soc2"}
+for name in ("main.py", "engine/lifepath.py", "static/js/app.js", "templates/index.html"):
+    assert not (Path("/code/app") / name).exists()
 assert not any(path.suffix.lower() == ".pdf" or path.name in {"references", "attachments", "saves"}
                for path in Path("/code").rglob("*"))
 
@@ -49,9 +52,16 @@ def ready():
 server = start()
 try:
     ready()
-    assert b"Fantasy Lifepath" in request("/")[1]
+    version = Path("/code/app/FANTASY_VERSION").read_text().strip()
+    status, home = request("/")
+    assert status == 200 and b"Fantasy Lifepath" in home and f"v{version}".encode() in home
+    assert request("/soc2/about")[0] == 200
+    assert b"IndexedDB" in request("/soc2/help")[1]
+    assert request("/soc2/notices/software")[1].startswith(b"MIT License")
+    assert b"Stellagama Publishing" in request("/soc2/notices/ogl")[1]
+    assert b"CC BY 4.0" in request("/soc2/notices/rules")[1]
     assert request("/soc2/settings")[0] == 200
-    for path in ("/static/js/soc2-storage.js", "/static/js/soc2.js", "/static/css/soc2.css"):
+    for path in ("/static/fantasy-lifepath.png", "/static/js/soc2-storage.js", "/static/js/soc2.js", "/static/css/soc2.css"):
         assert request(path)[0] == 200
     for path in ("/api/species", "/static/js/app.js", f"/api/soc2/characters/{uuid4()}/export"):
         assert request(path)[0] == 404

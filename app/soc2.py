@@ -12,16 +12,24 @@ from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from fastapi.responses import HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.templating import Jinja2Templates
 from pydantic import Field, StringConstraints
 
 from app.engine import soc2 as engine
 from app.engine import soc2_presentation as presentation
+from app.fantasy_meta import VERSION
 
 router = APIRouter()
 pages = APIRouter()
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
+templates.env.globals["fantasy_version"] = VERSION
+NOTICE_ROOT = Path(__file__).resolve().parents[1]
+NOTICES = {
+    "software": NOTICE_ROOT / "LICENSE",
+    "ogl": NOTICE_ROOT / "licenses/OGL-1.0a.txt",
+    "rules": NOTICE_ROOT / "licenses/RULES-CONTENT.md",
+}
 UuidText = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")]
 Revision = Annotated[int, Field(ge=0, le=512)]
 Face = Annotated[int, Field(ge=1, le=6)]
@@ -290,6 +298,24 @@ def page(request: Request):
 @pages.get("/soc2/settings", response_class=HTMLResponse)
 def settings_page(request: Request):
     return templates.TemplateResponse(request, "soc2-settings.html")
+
+
+@pages.get("/soc2/about", response_class=HTMLResponse)
+def about_page(request: Request):
+    return templates.TemplateResponse(request, "soc2-about.html")
+
+
+@pages.get("/soc2/help", response_class=HTMLResponse)
+def help_page(request: Request):
+    return templates.TemplateResponse(request, "soc2-help.html")
+
+
+@pages.get("/soc2/notices/{notice}")
+def license_notice(notice: str):
+    path = NOTICES.get(notice)
+    if path is None:
+        raise HTTPException(404)
+    return FileResponse(path, media_type="text/plain; charset=utf-8")
 
 
 router.include_router(pages)

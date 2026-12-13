@@ -1,5 +1,5 @@
 name: Bug report
-description: Report something that is broken or behaving unexpectedly.
+description: Report unexpected Fantasy Lifepath behavior.
 title: "[Bug]: "
 labels:
   - bug
@@ -27,6 +27,11 @@ body:
     validations:
       required: true
   - type: input
+    id: version
+    attributes:
+      label: Fantasy Lifepath version
+      description: Copy the version from the About page.
+  - type: input
     id: browser
     attributes:
       label: Browser
@@ -37,4 +42,4 @@ body:
     id: notes
     attributes:
       label: Notes or screenshots
-      description: Add any extra context that may help.
+      description: Use generated examples. Crop names and omit personal saves and private rulebooks.

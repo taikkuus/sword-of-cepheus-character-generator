@@ -1,0 +1,14 @@
+{% extends "soc2-info.html" %}
+{% block title %}Help{% endblock %}
+{% block heading %}Fantasy Lifepath help{% endblock %}
+{% block content %}
+  <h2>Start or resume a character</h2>
+  <p>Choose <strong>New character</strong>, review generation settings, then select a species and assign characteristics. Use <strong>Resume</strong> to reopen a saved character. Generation settings set defaults for future characters. Each existing character keeps its own settings.</p>
+  <h2>Manage, back up, and move characters</h2>
+  <p><strong>Manage characters</strong> lists your saved lifepaths and lets you resume, rename, export, or delete them. Export JSON before deleting a character or changing browsers. Import JSON validates a backup and adds a separate copy.</p>
+  <p>Rewards that need a referee are marked on the sheet. Open the reward details to record the equipment, person, language, or other outcome agreed at your table. See the <a href="https://github.com/taikkuus/sword-of-cepheus-character-generator/blob/main/docs/RULES.md">rules reference</a> for documented interpretations and limitations.</p>
+  <h2>Browser storage and privacy</h2>
+  <p>Complete characters are stored in IndexedDB in this browser. Generation and interface preferences also use browser storage. There are no accounts or synchronization between browsers or devices. A change to the hostname, port, or protocol opens a separate library.</p>
+  <p>Clearing site data can remove characters. Private browsing and storage restrictions can prevent saving. Keep JSON backups for characters you want to retain.</p>
+  <p>Character information is sent to the server to process new actions and validate saves. The standalone server does not persist character saves. Fantasy Lifepath has no analytics or tracking scripts. Hosting providers and reverse proxies may keep their own logs.</p>
+{% endblock %}

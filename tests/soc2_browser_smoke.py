@@ -241,7 +241,7 @@ def exercise(browser, base, viewport, directory, edge_saves, screenshots):
         return path
 
     rename_to("? / *")
-    download_to("soc2-character.json", "fallback.json")
+    download_to("fantasy-lifepath-character.json", "fallback.json")
     rename_to("Éowyn / 測試")
     page.locator("#summary").get_by_text("Ally", exact=True).first.click()
     editor = page.locator("#summary details[open]")
@@ -253,7 +253,7 @@ def exercise(browser, base, viewport, directory, edge_saves, screenshots):
     editor.get_by_label("Name", exact=True).fill("Old Tongue")
     editor.get_by_role("button", name="Save details", exact=True).click()
     expect(page.locator("#summary")).to_contain_text("Old Tongue · EDU-based additional language")
-    path = download_to("Éowyn-測試-soc2-character.json", "asa.json")
+    path = download_to("Éowyn-測試-fantasy-lifepath-character.json", "asa.json")
     exported = json.loads(path.read_text())
     assert exported["data_version"] == "species-1" and exported["state"]["species"] == "human"
     assert sum(line["text"].startswith("Background: Peasantry") for line in exported["state"]["log"]) == 2
@@ -431,7 +431,7 @@ def exercise(browser, base, viewport, directory, edge_saves, screenshots):
     button("Export JSON").click()
     expect(page.locator("#notice")).to_contain_text("The draft could not be included")
     expect(page.locator(".spell-toolbar")).to_contain_text("2 pending")
-    draft = download_to("Iria-soc2-character.json", "iria-draft.json")
+    draft = download_to("Iria-fantasy-lifepath-character.json", "iria-draft.json")
     data = json.loads(draft.read_text())
     assert data["state"]["spell_draft"] == ["Banishment", "Battle Zeal"]
     assert not data["state"]["known_spells"]
@@ -448,7 +448,7 @@ def exercise(browser, base, viewport, directory, edge_saves, screenshots):
     expect(page.locator(".spell-results input").first).not_to_be_checked()
     expect(page.locator(".spell-toolbar")).to_contain_text("3 pending")
     button("Learn selected spells").click()
-    saved = download_to("Iria-soc2-character.json", "iria-learned.json")
+    saved = download_to("Iria-fantasy-lifepath-character.json", "iria-learned.json")
     assert json.loads(saved.read_text())["state"]["known_spells"] == ["Banishment", "Battle Zeal", "Scrying"]
     button("Finish character").click()
     heading("Character complete")
@@ -661,7 +661,7 @@ def manage_saved_characters(page, base):
     assert page.evaluate("(key) => localStorage.getItem(key)", active_key) == dead_id
     with page.expect_download() as download:
         button("Export JSON", row("Noble Rowan")).click()
-    assert download.value.suggested_filename == "Noble-Rowan-soc2-character.json"
+    assert download.value.suggested_filename == "Noble-Rowan-fantasy-lifepath-character.json"
     backup = json.loads(download.value.path().read_text())
     assert backup["state"]["name"] == "Noble Rowan"
     button("Resume", row("Noble Rowan")).click()

@@ -4,15 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Character Generation Settings · Fantasy Lifepath</title>
+  <link rel="icon" type="image/png" href="/static/fantasy-lifepath.png">
   <link rel="stylesheet" href="/static/css/style.css">
-  <link rel="stylesheet" href="/static/css/soc2.css?v=12">
+  <link rel="stylesheet" href="/static/css/soc2.css?v=13">
   <script src="/static/js/soc2-settings.js?v=4" defer></script>
 </head>
 <body class="soc2">
   <header class="terminal-header">
     <h1>Character Generation Settings</h1>
     <p>Saved settings apply to new characters in this browser.</p>
-    <nav aria-label="Main navigation"><a class="btn" href="/soc2">Back to character generator</a></nav>
+    <nav class="fantasy-info-links" aria-label="Main navigation">
+      <a href="/soc2">Back to character generator</a>
+      <a href="/soc2/help">Help</a>
+      <a href="/soc2/about">About <span>v{{ fantasy_version }}</span></a>
+    </nav>
   </header>
   <main id="generation-settings-page" class="settings-page"></main>
 </body>

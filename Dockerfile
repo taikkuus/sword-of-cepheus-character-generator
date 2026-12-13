@@ -15,6 +15,7 @@ RUN pip install -r requirements.txt
 # Copy the application code and version file
 COPY app ./app
 COPY VERSION ./VERSION
+COPY Dockerfile.fantasy ./Dockerfile.fantasy
 COPY LICENSE ./LICENSE
 COPY licenses ./licenses
 
