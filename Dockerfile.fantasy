@@ -10,6 +10,7 @@ WORKDIR /code
 RUN sed -i 's|http://deb.debian.org|https://deb.debian.org|g' /etc/apt/sources.list.d/debian.sources \
     && apt-get update \
     && apt-get install -y --no-install-recommends \
+        libc6=2.41-12+deb13u6 libc-bin=2.41-12+deb13u6 \
         libssl3t64=3.5.10-1~deb13u1 openssl=3.5.10-1~deb13u1 openssl-provider-legacy=3.5.10-1~deb13u1 \
         libzstd1=1.5.7+dfsg-1+deb13u1 login.defs=1:4.17.4-2+deb13u1 passwd=1:4.17.4-2+deb13u1 \
     && rm -rf /var/lib/apt/lists/*
@@ -37,7 +38,7 @@ RUN printf '%s\n' "$FANTASY_VERSION" > /code/app/FANTASY_VERSION
 
 ARG VCS_REF=unknown
 LABEL org.opencontainers.image.title="Fantasy Lifepath" \
-      org.opencontainers.image.description="An unofficial fantasy lifepath character generator" \
+      org.opencontainers.image.description="Unofficial Sword of Cepheus 2e Character Creator" \
       org.opencontainers.image.version="${FANTASY_VERSION}" \
       org.opencontainers.image.revision="${VCS_REF}" \
       org.opencontainers.image.source="https://github.com/taikkuus/sword-of-cepheus-character-generator" \

@@ -36,11 +36,11 @@ The harness reports time from navigation to the worker becoming ready on a cold 
 
 | Browser and viewport | Cold boot | Cached boot | Create | Action | Replay |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Chromium 156, 1280 px | 7.18 s | 5.08 s | 22 ms | 52 ms | 65 ms |
-| Chromium 156, 390 px | 6.77 s | 6.25 s | — | — | — |
+| Chromium 156, 1280 px | 6.89 s | 7.04 s | 18 ms | 49 ms | 68 ms |
+| Chromium 156, 390 px | 7.36 s | 7.00 s | — | — | — |
 | Firefox ESR 153.8, 1280 px | 8.07 s | 5.51 s | 12 ms | 21 ms | 19 ms |
 | Firefox ESR 153.8, 390 px | 7.44 s | 7.85 s | — | — | — |
 
-Chromium DevTools measured approximately 8.4 MiB used JavaScript heap and 37.3 MiB backing storage in the dedicated worker just after initialization. That sample omits tab, renderer and browser overhead. Firefox process memory was not isolated for this measurement. The timing samples vary with contention and reload behavior, as the 390 px Firefox sample shows. The hosted install could have additional download time.
+Chromium DevTools measured approximately 8.4 MiB used JavaScript heap and 37.3 MiB backing storage in the dedicated worker just after initialization. That sample omits tab, renderer and browser overhead. Firefox process memory was not isolated for this measurement. The timing samples vary with contention and reload behavior, as the timing samples show. The hosted install could have additional download time.
 
 A main-thread microtask completes while a replay request is queued, and the rules run in the worker. Local measurements exclude WAN latency and represent viewport emulation on desktop hardware. Long-history saves and browsers clearing cache can have different timings. Real mobile hardware remains a release acceptance item.

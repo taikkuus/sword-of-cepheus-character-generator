@@ -18,6 +18,7 @@ Schema 1 Barbarian files migrate to schema 2 using existing migration rules. The
 - The independently generated snapshot built and passed all **764 fantasy tests** with pinned native dependencies.
 - HTTP browser regressions passed at 1280 and 390 px, including life and career events, setting changes, species and spell restrictions, historical save import, quota errors, migration, competing tabs, JSON export, and privacy notices.
 - The static artifact passed Chromium and Firefox ESR verification at desktop and 390 px widths under `/fantasy-lifepath/`. Chromium covered shared worker recovery, storage failures and competing tabs. Both browsers completed the four desktop parity lifepaths and exercised mobile-width setup. [Test coverage and measurements](BROWSER_EXECUTION.md)
+- A same-origin upgrade from the accepted Milestone 7.2 HTTP app preserved IndexedDB, resumed the character and recorded and exported a new action. The supplied historical JSON validated, imported and resumed after migration from schema 1 to 2.
 - The five WebAssembly Python distributions returned zero known PyPI vulnerabilities during audit. [CPython, compiled dependency and container review](SECURITY_REVIEW.md)
 
 | Desktop | Mobile-width |
@@ -35,6 +36,6 @@ Schema 1 Barbarian files migrate to schema 2 using existing migration rules. The
 
 ## Public release decisions
 
-The Debian proxy certificate blocked a fresh Docker image build in Cloud. The native HTTP fallback passed its browser regressions. Physical devices and Safari remain unverified.
+The optional Linux AMD64 image built and passed its non-root, read-only smoke test. The Cloud build used its trusted CA as a temporary build secret for package downloads. Physical devices and Safari remain unverified.
 
 The project owner still needs to authorize the new repository and public distribution, decide how to signpost the original fork, finish the third-party and compiled dependency review, and approve Pages deployment and release tagging. [Licensing review](LICENSING_REVIEW.md) · [Security review](SECURITY_REVIEW.md) · [Release procedure](RELEASING.md)

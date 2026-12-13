@@ -46,7 +46,12 @@ def serve_static(directory):
 
 
 def send(page, operation, body):
-    return page.evaluate("([operation, body]) => fantasyRules.request(operation, body)", [operation, body])
+    value = page.evaluate(
+        """async ([operation, serialized]) =>
+          JSON.stringify(await fantasyRules.request(operation, JSON.parse(serialized)))""",
+        [operation, json.dumps(body)],
+    )
+    return json.loads(value)
 
 
 def verify_history(page):
@@ -171,7 +176,16 @@ def exercise(browser, origin, viewport, screenshots):
     if viewport["width"] > 800:
         # Block the runtime on a fresh page, then resume normally on retry.
         broken = context.new_page()
-        broken.route("**/pyodide.mjs", lambda route: route.abort(), times=1)
+        broken.add_init_script("""(() => {
+          const NativeWorker = globalThis.Worker;
+          let first = true;
+          globalThis.Worker = class extends NativeWorker {
+            constructor(url, options) {
+              super(first ? new URL('missing-worker.js', location.href) : url, options);
+              first = false;
+            }
+          };
+        })();""")
         assert broken.goto(app).ok
         expect(broken.locator("#notice")).to_contain_text("saved progress was kept")
         broken.evaluate("() => fantasyRules.connect()")
