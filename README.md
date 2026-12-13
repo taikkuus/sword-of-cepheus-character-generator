@@ -1,61 +1,31 @@
 # Fantasy Lifepath
 
-Fantasy Lifepath is an unofficial character generator for players and referees running fantasy lifepath campaigns. Choose a species and a career, resolve the events of each term, then use the completed history at your table. The first standalone release candidate is being prepared for local acceptance.
+**Sword of Cepheus 2e Character Creator** is an unofficial community tool for creating human and non-human characters. Choose a species and career, resolve each term, then keep the lifepath and character summary for your table. The `1.0.0-rc.2` candidate runs the existing Python rules engine inside the browser and saves characters locally.
 
-| Character setup and assignment | Career training | Browser library |
-|---|---|---|
-| ![Centaur characteristics](docs/screenshots/milestone-4/centaur-assignment-1280.png) | ![Career training](docs/screenshots/milestone-4/athletics-training-1280.png) | ![Browser library](docs/screenshots/milestone-7.1/browser-library-1280.png) |
-
-## Supported play
-
-- **Human careers:** Barbarian, Commoner, Noble, Pirate, Priest, Rogue, Sailor, Scholar, Shaman, Soldier, Sorcerer, and Vagabond.
-- **Non-human species:** Antediluvian, Centaur, Draconid, Dwarf, Elf, Geckofolk, Gnome, Goblin, Halfling, Insectoid, Revenant, and Troll.
-- **Lifepath:** Training, career events, injuries, aging, retirement benefits, traits, spell entitlements, and referee annotations.
-- **Options:** Fixed, rolled, or 42-point characteristics, chosen or rolled training, fixed or variable term length, skill ceilings, permitted human careers for non-humans, career switching, rank, and campaign packages.
-- **Character library:** Resume, rename, delete, annotate, and move characters with portable JSON backups.
-
-The completed summary supports character generation and reference during play. Dedicated playable sheets, printable PDFs, advanced export formats, Foundry VTT, and NPC or batch generation remain optional future work. The combined development app still contains the inherited Traveller tools. [Traveller documentation](docs/TRAVELLER.md)
+![Fantasy Lifepath characteristics](docs/screenshots/milestone-7.3/characteristics-1280.png)
 
 ## Run locally
 
-### Standalone image from source
-
-Requires Docker with the Compose plugin. From a checkout of this fork:
-
-```sh
-docker compose -f compose.fantasy.yml up -d --build
-curl -fsS http://localhost:2027/healthz
-```
-
-Open [Fantasy Lifepath](http://localhost:2027/). Set `FANTASY_PORT` in the shell or a local `.env` file to change the port. After backing up characters, update the checkout and rebuild with the same command. Run `docker compose -f compose.fantasy.yml down` to stop and remove its containers.
-
-### Standalone app without Docker
-
-Use Python 3.12 and an isolated virtual environment:
+With Python 3.12 or 3.14, from a checkout:
 
 ```sh
 python -m venv .venv
 . .venv/bin/activate
-python -m pip install -r requirements-fantasy.txt
-python -m uvicorn app.fantasy:app --host 127.0.0.1 --port 2027 --no-access-log
+python -m pip install -r requirements-fantasy-dev.txt
+python scripts/build_fantasy.py
+python -m http.server 2027 --bind 127.0.0.1 --directory dist/site
 ```
 
-In PowerShell, activate with `.venv\Scripts\Activate.ps1`. The app serves `/`, `/soc2`, Help, About, and the generation settings page.
+In PowerShell, use `.venv\Scripts\Activate.ps1` to activate. Open [the character creator](http://127.0.0.1:2027/fantasy-lifepath/). The build downloads and verifies its runtime once. At run time the static host serves every necessary file. [Deployment and fallback](docs/DEPLOYMENT.md) · [Development and tests](docs/DEVELOPMENT.md)
 
-### Combined development stack
+## Characters and backups
 
-Run `docker compose up -d --build` from the checkout. Traveller is at [port 2026](http://localhost:2026/) and Fantasy Lifepath is at [the /soc2 path](http://localhost:2026/soc2). Set `HOST_PORT` to choose another port. Run `docker compose down` to stop and remove the development containers. [Development and test setup](docs/DEVELOPMENT.md)
+The library is in IndexedDB. Use **Manage characters** to resume, rename, delete or export a character. Moving from `/soc2` at the same protocol, hostname and port reuses that library. If any part of that address changes, export JSON from the old site and import it on the new site. [User guide](docs/USER_GUIDE.md)
 
-### Install a published image
+## Project and attribution
 
-Once a release tag is available in GitHub Container Registry, download [compose.release.yml](compose.release.yml), choose its image version, and run `docker compose -f compose.release.yml up -d`. This configuration needs no source checkout or character volume. The candidate configuration is ready for release review. [Deployment, upgrade, rollback and health checks](docs/DEPLOYMENT.md)
+This repository is the historical fork. A fantasy-only source snapshot is prepared for the independent project at `taikkuus/fantasy-lifepath`. The historical fork continues to serve the inherited Traveller app and fantasy `/soc2` during the transition. [Source transition](docs/SOURCE_TRANSITION.md) · [Inherited Traveller documentation](docs/TRAVELLER.md)
 
-## Character storage and backups
+Fantasy Lifepath builds on avorial’s Traveller Character Creator. Stellagama Publishing granted permission for this independent project to identify its compatibility with Sword of Cepheus 2e. The software, rules content and browser runtime carry separate notices. [Stellagama Publishing](https://www.drivethrurpg.com/browse/pub/9571/Stellagama-Publishing) · [Original project](https://github.com/avorial/MG-traveller-character-generator) · [MIT software notice](LICENSE) · [Rules-content and SRD notices](licenses/RULES-CONTENT.md) · [Open Game License 1.0a](licenses/OGL-1.0a.txt) · [Browser runtime notices](licenses/BROWSER-RUNTIME.md)
 
-Complete characters stay in IndexedDB in the active browser profile. The standalone server receives character data for rules actions and validation and keeps no character save files. Clearing site data or changing the hostname, port, or protocol can separate you from a library. Export JSON from **Manage characters** before upgrading, moving addresses, or switching browsers. Older server saves can be copied using the combined app at their original origin. [User guide and migration](docs/USER_GUIDE.md)
-
-## Rules and attribution
-
-Fantasy Lifepath builds on avorial’s Traveller Character Creator. The software and third-party rules content have separate notices. Fantasy Lifepath is an independent project. [Original project](https://github.com/avorial/MG-traveller-character-generator) · [MIT](LICENSE) · [Rules-content notices](licenses/RULES-CONTENT.md) · [OGL 1.0a and Section 15](licenses/OGL-1.0a.txt)
-
-[Rules reference and decisions](docs/RULES.md) · [Changelog](CHANGELOG.md) · [Release process](docs/RELEASING.md) · [Release candidate report](docs/MILESTONE_7_2.md)
+[Rules reference](docs/RULES.md) · [Changelog](CHANGELOG.md) · [Release candidate](docs/RELEASE_1_0_0_RC_2.md) · [Milestone report](docs/MILESTONE_7_3.md)

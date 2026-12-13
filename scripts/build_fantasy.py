@@ -19,13 +19,22 @@ sys.path.insert(0, str(ROOT))
 from app.engine.soc2_presentation import catalog
 from app.fantasy_meta import VERSION
 
-ENGINE_PATTERNS = (
-    "app/engine/soc2*.py", "app/data/soc2/*.json",
+ENGINE_FILES = (
+    "app/engine/soc2.py", "app/engine/soc2_mishaps.py",
+    "app/engine/soc2_presentation.py", "app/engine/soc2_reference.py",
     "app/soc2_service.py", "app/soc2_worker.py",
+    *("app/data/soc2/" + name + ".json" for name in (
+        "barbarian", "generation-options", "human-3-corrections", "human-careers",
+        "human-shared", "magical-careers", "reward-reference", "skill-reference",
+        "species-careers", "species-mishaps", "species", "spell-reference", "traits",
+    )),
 )
-ASSET_PATTERNS = (
-    "app/static/css/style.css", "app/static/css/soc2.css",
-    "app/static/js/soc2*.js", "app/static/fantasy-lifepath.png",
+ASSET_FILES = (
+    "app/static/css/style.css", "app/static/css/soc2.css", "app/static/fantasy-lifepath.png",
+    *("app/static/js/" + name + ".js" for name in (
+        "soc2", "soc2-details", "soc2-library", "soc2-settings",
+        "soc2-storage", "soc2-worker", "soc2-worker-client",
+    )),
 )
 TEMPLATES = {
     "index.html": "soc2.html",
@@ -47,7 +56,7 @@ def paths(patterns):
 
 def write_engine(destination):
     with ZipFile(destination, "w", compression=ZIP_DEFLATED) as archive:
-        for path in paths(ENGINE_PATTERNS):
+        for path in sorted(ROOT / name for name in ENGINE_FILES):
             entry = ZipInfo(path.relative_to(ROOT).as_posix())
             archive.writestr(entry, path.read_bytes(), compress_type=ZIP_DEFLATED)
 
@@ -82,7 +91,7 @@ def build(output, base, cache):
         write_engine(engine)
         asset_hash = hashlib.sha256(engine.read_bytes())
         asset_hash.update((ROOT / "licenses/pyodide-runtime.json").read_bytes())
-        for path in paths(ASSET_PATTERNS):
+        for path in sorted(ROOT / name for name in ASSET_FILES):
             target = site / path.relative_to(ROOT / "app")
             target.parent.mkdir(parents=True, exist_ok=True)
             content = path.read_bytes()
