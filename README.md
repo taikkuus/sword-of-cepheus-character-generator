@@ -1,5 +1,10 @@
 # Fantasy Lifepath
 
+> [!IMPORTANT]
+> **Fantasy Lifepath development has moved.** Use the independent repository for current releases, documentation and issue reports. This fork preserves the original project history, documentation and attribution.
+>
+> [Open Fantasy Lifepath](https://taikkuus.github.io/fantasy-lifepath/) · [Visit the maintained repository](https://github.com/taikkuus/fantasy-lifepath)
+
 **Sword of Cepheus 2e Character Creator** is an unofficial community tool for creating human and non-human characters. Choose a species and career, resolve each term, then keep the lifepath and character summary for your table. The `1.0.0-rc.2` candidate runs the existing Python rules engine inside the browser and saves characters locally.
 
 ![Fantasy Lifepath characteristics](docs/screenshots/milestone-7.3/characteristics-1280.png)
